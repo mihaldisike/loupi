@@ -1,0 +1,399 @@
+{{{DEFAULT_HEADER}}}
+<style>
+    .select2-container {
+        display: inline-block !important;
+    }
+</style>
+</head>
+
+{{{MAIN_MENU}}}
+
+{{{PANEL_HEADER}}}
+
+<div class="main-container">
+    <div class="main-header anim" style="--delay: 0s; margin-top: 10px;">DiTeR at it's best</div>
+
+    <div class="bottone-container phpbuttons anim" style="--delay: 0.2s">
+        <a class='button' href="/containers/new"> Add New Website</a>
+        {{{regenHTAccess}}}
+        <div class="small-header anim" style="--delay: .3s"> <span> {{{CONTAINER_COUNT}}} </span> Active</div>
+        <div class="small-header anim" style="--delay: .3s">Select a domain to tweak </div>
+        <form method="post">
+            <select id="domain" name="domain" class="domain" required></select>
+            <a class='button' onclick="filesGallery()"> File Manager</a>
+            <a class='button' onclick="adminerLogin()"> Database</a>
+            <!-- <a class='button' onclick="remove('container')"> Remove Container</a> -->
+            <a class='button' onclick="toggleContent('smtp')"> Setup Internal SMTP</a>
+            <br>
+            <!-- <a class='button' onclick="remove('regen')"> Fully regenerate Container</a> -->
+            <a class='button' onclick="remove('reconfigure')"> Reconfigure Container</a>
+            <a class='button' onclick="remove('all')"> Remove all Website Data</a>
+            <!-- <a class='button' onclick="seeePHPversion()">Change PHP Version</a> 
+            <a class='button' onclick="seePHPini()">Edit PHP INI</a> -->
+    </div>
+
+    <div id="b3" class="demo hideseek">
+        <div id="wpLiveSwitch" class="addform bottone-container">
+            <a class='button' onclick="removeDemo()">Remove Demo Domain</a>
+        </div>
+    </div>
+
+    <div id="b1" class="phpversion hideseek">
+
+        <div class="addform">
+            <section class="domain">
+                <label for="phpversion">PHP Version Management</label>
+                <select id="phpversion" name="phpversion" class="phpversion" required>
+                    <option value=" ">Select Version</option>
+                    <option value="8.2">8.2</option>
+                    <option value="8.1">8.1</option>
+                    <option value="8.0">8.0</option>
+                </select>
+            </section>
+        </div>
+        <a onClick="changePHPVersion()">Set PHP Version</a>
+
+    </div>
+
+    <div class="phpini hideseek" id="b2">
+        <form method="post">
+            <div class="addform">
+                <section>
+                    <label for="post_max_size">post_max_size </label>
+                    <input type="text" placeholder="200M" name="post_max_size" required>
+                </section>
+
+                <section>
+                    <label for="upload_max_filesize">upload_max_filesize </label>
+                    <input type="text" placeholder="200M" name="upload_max_filesize" required>
+                </section>
+
+
+                <section>
+                    <label for="max_execution_time">max_execution_time </label>
+                    <input type="text" placeholder="180" name="max_execution_time" required>
+                </section>
+            </div>
+            <div class="addform">
+
+                <section>
+                    <label for="max_input_time">max_input_time </label>
+                    <input type="text" placeholder="1800" name="max_input_time" required>
+                </section>
+
+                <section>
+                    <label for="max_input_vars">max_input_vars </label>
+                    <input type="text" placeholder="1000" name="max_input_vars" required>
+                </section>
+
+                <section>
+                    <label for="memory_limit">memory_limit </label>
+                    <input type="text" placeholder="128M" name="memory_limit" required>
+                </section>
+            </div>
+
+            <a onClick="commitPHPini()">Commit Changes</a>
+    </div>
+
+
+    <div class="hideseek" id="bsmtp">
+        <div class="smtp-buttons anim" style="--delay: 0.7s;">
+            <a id="create" type="button" required onClick="displaybrevoBlock()">Insert Brevo given block</a>
+            <a id="create" type="button" required onClick="displayUserPass()">Insert Just User and Passwords</a>
+
+            </form>
+        </div>
+
+        <div id="smtpi-brevo" class="hideseek">
+            <textarea name="brevosmtp-initial" id="brevosmtp-initial" cols="60" rows="7"></textarea>
+        </div>
+
+        <div id="smtpi-brevo-userpass" class="brevo-user-pass hideseek">
+            <br>
+            <section class="script">
+                <label for="user-brevo">Brevo Username</label>
+                <input type="text" id="user-brevo" placeholder="you@mail.co" name="domain" required>
+            </section>
+            <section class="script">
+                <label for="pass-brevo">Brevo Password</label>
+                <input type="password" id="pass-brevo" placeholder="***********" name="pass-brevo" required>
+            </section>
+            <br>
+        </div>
+
+
+        <div id='submitb' style="display:none;">
+            <a id="create" required onClick="sendInternalSMTPData()">Submit</a>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    //we do not know what is the domain that is currently active, so we store as global once the result is sent beack, so we can populate the fileManger and database links
+    var currentDomain = '';
+
+    $(document).on('select2:open', () => {
+        document.querySelector('.select2-search__field').focus();
+    });
+
+    $(document).ready(function () {
+        //forever broken -.- https://stackoverflow.com/questions/25882999/set-focus-to-search-text-field-when-we-click-on-select-2-drop-down
+        $(document).on('select2:open', (e) => {
+            const selectId = e.target.id;
+            $(".select2-search__field[aria-controls='select2-" + selectId + "-results']").each(function (key, value,) {
+                value.focus();
+            });
+        });
+
+
+        var domain = $("#domain").select2({
+            placeholder: 'Domain',
+            ajax: {
+                url: '/ajax/userContainerList?assigned=1&format=json',
+                dataType: 'json',
+                data: function (params) {
+                    var query = {
+                        search: params.term
+                    };
+                    return query;
+                },
+                processResults: processResults,
+                error: errorHandler1
+            }
+
+        }).on('select2:select', function (e) {
+            //maybe is possible to return all the data and avoid this, but this is just way easier
+            var domainId = $(this).select2('data')[0].id;
+            //load via ajax this domain has the demo mode toggable
+            $.ajax({
+                type: 'GET',
+                url: '/ajax/domainDemoInfo',
+                data: {
+                    domainId: domainId
+                },
+                dataType: 'json',
+                success: function (data) {
+                    currentDomain = data.currentDomain;
+                    if (data.okToShow) {
+                        let element = document.getElementById('wpLiveSwitch_bt1');
+                        if (element) {
+                            element.remove();
+                        }
+
+                        let el = document.getElementById("wpLiveSwitch");
+                        var a = document.createElement('a');
+                        a.setAttribute('class', 'button');
+                        a.setAttribute('onclick', data.mode);
+                        a.setAttribute('id', 'wpLiveSwitch_bt1');
+                        a.textContent = data.text;
+                        el.appendChild(a);
+
+
+                        $("#b3").removeClass("hideseek");
+                    }else{
+                        $("#b3").addClass("hideseek");
+                    }
+                }, error: errorHandler1
+            });
+
+
+        });
+
+
+        var userName = $("#userName").select2({
+            placeholder: 'email',
+            ajax: {
+                url: '{{BASE_PATH}}ajax/emailList',
+                dataType: 'json',
+                data: function (params) {
+                    var query = {
+                        search: params.term,
+                        domain: $('#domain').val()
+                    };
+                    return query;
+                },
+                processResults: processResults,
+                error: errorHandler1
+            }
+        });
+
+    });
+
+    //check if domain is selected and prompt user
+
+    function checkSelectedDomain() {
+        if ($("#domain").select2('data')[0] === undefined) {
+            alert("Please select a website if you forgot. We are not Magicians. We wouldn't know what you want to manage!");
+            return false;
+        }
+        return true;
+    }
+
+    function adminerLogin() {
+        checkSelectedDomain();
+        window.open(`https://${currentDomain}:2083/adminerLogin.php`, '_blank');
+    }
+
+    function filesGallery() {
+        checkSelectedDomain();
+        window.open(`https://${currentDomain}:2083/filesGallery.php`, '_blank');
+    }
+
+    function seePHPini() {
+        if (checkSelectedDomain()) {
+            $("#domain").addClass("redlight");
+        } else {
+            toggleContent(2);
+        }
+    }
+
+    function seeePHPversion() {
+        if (checkSelectedDomain()) {
+            $("#domain").addClass("redlight");
+        } else {
+            toggleContent(1);
+        }
+    }
+
+    function remove(what) {
+        var containerId = $("#domain").select2('data')[0].id;
+        var ok = confirm("Are you sure you want to remove " + what + " for this domain?");
+        if (!ok) {
+            return;
+        }
+        $.ajax({
+            type: 'GET',
+            url: '/containers/removeContainer',
+            data: {
+                containerId: containerId,
+                what: what
+            },
+            dataType: 'json',
+            success: function (data) {
+                alert(data.message);
+            }, error: errorHandler1
+        });
+    }
+
+    function setUrl(mode) {
+        let ok = confirm("Are you sure you want to set the URL in wordpress for " + mode + " mode ?");
+        if (!ok) {
+            return;
+        }
+        var domainId = $("#domain").select2('data')[0].id;
+
+        $.ajax({
+            type: 'GET',
+            url: '/ajax/domainSetDemo',
+            data: {
+                mode: mode,
+                domainId: domainId
+            },
+            dataType: 'json',
+            success: function (data) {
+                if (data.okToShow) {
+                    alert("URL successfully set");
+                }
+            }, error: errorHandler1
+        });
+    }
+
+    function removeDemo(){
+        let ok = confirm("Are you sure you want to remove the demo mode for this domain?");
+        if (!ok) {
+            return;
+        }
+        var domainId = $("#domain").select2('data')[0].id;
+
+        $.ajax({
+            type: 'GET',
+            url: '/ajax/domainRemoveDemo',
+            data: {
+                domainId: domainId
+            },
+            dataType: 'json',
+            success: function (data) {
+                if (data.okToShow) {
+                    alert("Demo mode removed");
+                }
+            }, error: errorHandler1
+        });
+    }
+
+
+    function displaybrevoBlock() {
+        var form = document.getElementById("smtpi-brevo");
+        var opp = document.getElementById("smtpi-brevo-userpass");
+        var submitb = document.getElementById("submitb");
+        if (form.style.display === "none") {
+            form.style.display = "block";
+            opp.style.display = "none";
+            submitb.style.display = "block";
+        } else {
+            form.style.display = "none";
+            submitb.style.display = "none";
+        }
+    }
+
+    function displayUserPass() {
+        var form = document.getElementById("smtpi-brevo-userpass");
+        var opp = document.getElementById("smtpi-brevo");
+        var submitb = document.getElementById("submitb");
+        if (form.style.display === "none") {
+            form.style.display = "inline";
+            opp.style.display = "none";
+            submitb.style.display = "block";
+        } else {
+            form.style.display = "none";
+            submitb.style.display = "none";
+        }
+    }
+
+    //smtp form submission
+    function sendInternalSMTPData() {
+        if(!checkSelectedDomain()){
+            return;
+        }
+        
+        var domainId = $("#domain").select2('data')[0].id;
+        
+        var data = {
+            domainId: domainId,
+            smtpBrevoGrezzo: document.getElementById("brevosmtp-initial").value,
+            smtpUser: document.getElementById("user-brevo").value,
+            smtpPass: document.getElementById("pass-brevo").value
+        };
+
+        $.ajax({
+            type: 'POST',
+            url: '/ajax/impostaDomainSMTP',
+            data: JSON.stringify(data),
+            dataType: 'json',
+            contentType: false,
+            processData: false,
+            success: function (data) {
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    alert(data.result);
+                    // Get the domain input value
+                    window.location.href = '/';
+                }
+            },
+            error: errorHandler1
+        });
+    };
+
+    function regenHTAccess(){
+        $.ajax({
+            type: 'GET',
+            url: '/containers/regenHTAccess',
+            dataType: 'json',
+            success: function (data) {
+                alert(data.message);
+            }, error: errorHandler1
+        });
+    }
+
+</script>

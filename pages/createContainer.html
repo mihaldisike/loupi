@@ -1,0 +1,217 @@
+{{{DEFAULT_HEADER}}}
+</head>
+
+{{{MAIN_MENU}}}
+
+{{{PANEL_HEADER}}}
+
+<div class="main-container">
+    <div class="main-header anim" style="--delay: 0s">Initiate Greatness with DiTeR</div>
+    <div class="small-header anim" style="--delay: .2s">Create a Website in Container Environment</div>
+
+    <form method="post" name="createWebsite">
+        <label for="domainstatus">Domain State</label>
+        <select id="domainstatus" name="domainstatus" class="domainstatus" onchange="toggleBySelect(this.value)"
+                required>
+            <option value="invalid" selected disabled>Select Status</option>
+            <option value="live">Live</option>
+            <option value="demo">Demo/In Development </option>
+        </select>
+        <div id="secondPart" class="hidden">
+            <div class="small-header anim" style="--delay: .3s"> Fill in domain and select script type</div>
+            <div class="addform">
+                <section id="demo" class="demo hideseek">
+                    <label for="demodomain">Demo domain</label>
+                    <input type="text" id="demodomain"
+                           pattern="[a-zA-Z0-9]([a-zA-ZäöüÄÖÜ0-9\-]{0,61}[a-zA-Z0-9])?\.+[a-zA-Z]{2,6}$"
+                           placeholder="demo.diter.com" name="demodomain" required>
+                </section>
+                <section class="domain">
+                    <label for="domain">Domain</label>
+                    <input type="text" id="domain"
+                           pattern="[a-zA-Z0-9]([a-zA-ZäöüÄÖÜ0-9\-]{0,61}[a-zA-Z0-9])?\.+[a-zA-Z]{2,6}$"
+                           placeholder="diter.com" name="domain" required>
+                </section>
+
+                <section class="script">
+                    <label for="script">Script</label>
+                    <select id="script" name="script" class="script" required>
+                        <option value="Wordpress">Wordpress</option>
+                        <option value="PHP">PHP</option>
+                        <option value="Gitclone">Git Repository</option>
+                    </select>
+                </section>
+                <section class="script">
+                    <label for="language">Language</label>
+                    <select id="language" name="language" class="script" required>
+                        <option value="Italian">Italiano</option>
+                        <option value="English">English</option>
+                    </select>
+                </section>
+            </div>
+            <div class="wwwCry">
+                <section class="domain">
+                    <label for="both"> both  <span></span></label>
+                    <input selected type="radio" id="wwwBoth" name="wwwOption" value="both" checked>
+                </section>
+
+                <section class="domain">
+                    <label for="wwwNo"> NO WWW <span>(Flag this for subdomains)</span></label>
+                    <input type="radio" id="wwwNo" name="wwwOption" value="wwwNo">
+                </section>
+            
+                
+            </div>
+            
+
+
+            <a id="create" type="button" required onClick="validateDomains()">Create Website</a>
+
+            <div id="containerAdvancement"> 
+                <div id="containerAdvancementMessage"></div>
+                <div id="greenBar" class="greenBar" > 
+                    <div id="progressFill" class="progressFill"></div>
+                    <span id="countdowntimer"> </span>
+                </div>
+            </div>
+    </form>
+</div>
+</div>
+
+
+<script>
+
+    onload = function () {
+        //check if the domainstatus is NOT the invalid condition
+        if (document.getElementById('domainstatus').value !== 'invalid') {
+            toggleBySelect(document.getElementById('domainstatus').value);
+            //show the id: secondPart removing the hidden class
+            document.getElementById('secondPart').classList.remove('hidden');
+
+        }
+    };
+
+    function validateDomains() {
+        var form = document.createWebsite;
+        var domainstatus = form.domainstatus.value;
+        var domain = form.domain.value;
+        var demodomain = form.demodomain.value;
+        //var domainPattern = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z]{2,})+$/;
+        var domainPattern = /^([a-zA-Z0-9-]+\.)*[a-zA-Z0-9-]+\.[a-zA-Z]{2,}$/;
+
+        //check to select status
+        if (domainstatus === '') {
+            alert('Please select a status for your website.');
+        }
+
+        if (!isValidDomain(domain, domainPattern)) {
+            alert('Live Domain is not a valid domain!');
+            return;
+        }
+
+        if (domainstatus === 'demo') {
+            // Validate both domains for "Demo"
+            if (!isValidDomain(demodomain, domainPattern)) {
+                alert('SEPPEKKU! I guess I have to tell you to check the Demo domain. Something seems wrong with the demo domain! I already did all I can to help you! ');
+                return;
+            }
+        }
+
+        const result = confirm('Continue to creating Website?');
+        if (!result) {
+            return;
+
+        } else {
+            createNewContainer();
+        }
+    }
+
+    //yes is ugly make a shared state class
+    var containerId = 0;
+
+    function createNewContainer() {
+        var form = document.createWebsite;
+        var domainstatus = form.domainstatus.value;
+        var domain = form.domain.value;
+        var demodomain = form.demodomain.value;
+        var script = form.script.value;
+        var language = form.language.value;
+        var wwwOption = form.wwwOption.value;
+
+        var data = {
+            domainstatus: domainstatus,
+            domain: domain,
+            demodomain: demodomain,
+            script: script,
+            language: language,
+            wwwOption: wwwOption
+        };
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/containers/createFromJson', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.send(JSON.stringify(data));
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+                var response = JSON.parse(xhr.responseText);
+                containerId = response.containerId;
+                alert(response.message);
+                if (response.status == "ok") {
+                    //start after 300ms the function pollContainerStatus with the containerId as parameter
+                    setTimeout(pollContainerStatus, 300, containerId);
+                }
+            }
+        };
+    }
+
+
+    function pollContainerStatus(containerId) {
+        // Set up the polling interval
+        let intervalId = setInterval(function () {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', '/containers/getContainerStatus?containerId=' + containerId, true);
+            xhr.send();
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    var response = JSON.parse(xhr.responseText);
+                    var progress = response.progress;
+                    var block = document.getElementById('containerAdvancement');
+                    var greenBar = document.getElementById('greenBar');
+                    var progressFill = document.getElementById('progressFill');
+                    if (block) {
+                        block.style.display = 'block';
+                        progressFill.style.width = `${progress}%`;
+                    }
+                    document.getElementById('containerAdvancementMessage').innerHTML = response.message;
+
+                    // Check if the condition to stop polling is met
+                    if (response.status != "ok") {
+                        alert("Error: " + response.message);
+                        clearInterval(intervalId);// Stop polling
+                        containerRedirector(5); //refresh page actually
+                    }
+                    if (response.done == true) {
+                        clearInterval(intervalId); // Stop polling
+                        containerRedirector(5); //redirect to manage
+                    }
+                }
+            };
+        }, 500); // Adjust the polling interval as needed
+    }
+
+
+    function isValidDomain(domain, pattern) {
+        // Check if the domain matches the specified pattern
+        return pattern.test(domain);
+    }
+
+    function containerRedirector(timeleft) {
+        if (timeleft === 0) {
+            window.location = '/containers/manage';
+            return;
+        }
+
+        document.getElementById("countdowntimer").textContent = "Redirecting in " + timeleft;
+        setInterval(containerRedirector, 1000, --timeleft);
+    }
+</script>

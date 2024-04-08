@@ -1,0 +1,32 @@
+<RCC>
+    <qresource prefix="/">
+        <file>pages/createContainer.html</file>
+        <file>pages/credits.html</file>
+        <file>pages/default_header.html</file>
+        <file>pages/email.html</file>
+        <file>pages/help.html</file>
+        <file>pages/index.html</file>
+        <file>pages/login.html</file>
+        <file>pages/manageContainer.html</file>
+        <file>pages/users.html</file>
+        <file>pages/js/dynamicInterface.js</file>
+        <file>template/adminer.php</file>
+        <file>template/adminerLogin.php</file>
+        <file>template/container.postfix.cf</file>
+        <file>template/fileGalleryConfig.php</file>
+        <file>template/filesGallery.php</file>
+        <file>template/main.cf</file>
+        <file>template/vhosts.nginx.conf</file>
+        <file>template/wp-config.php</file>
+        <file>static/DiTeR.png</file>
+        <file>static/favicon.ico</file>
+        <file>static/js/interface.js</file>
+        <file>static/js/jquery.min.js</file>
+        <file>static/img/chrootibg.jpg</file>
+        <file>static/css/bootstrap.min.css</file>
+        <file>static/css/default-main.css</file>
+        <file>static/css/help-support.css</file>
+        <file>static/css/interface.css</file>
+        <file>static/css/login.css</file>
+    </qresource>
+</RCC>

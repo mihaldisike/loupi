@@ -1,0 +1,166 @@
+{{{DEFAULT_HEADER}}}
+</head>
+
+{{{MAIN_MENU}}}
+
+{{{PANEL_HEADER}}}
+
+<div class="main-container">
+    <div class="main-header anim" style="--delay: 0s">Email Accounts & Settings</div>
+    {{{NO_SMTP_PROXY}}}
+    
+    <h2>Select the domain you want to Manage</h2>
+
+    <form method="post">
+
+        <section class="domain">
+            <label for="domain">Domain</label>
+            <select id="domain" name="domain" class="domain" required>
+            </select>
+        </section>
+
+        <section class="bottone-container phpbuttons">
+            <a class='button' onclick="toggleContent(1)"> Create New </a>
+            <a class='button' onclick="toggleContent(2)"> Update Existing Password</a> 
+        </section>
+
+        <div id="b1" class="createEmail hideseek">
+            <div class="addform">
+                <section class="username">
+                    <label for="user" >User (without "@")</label>
+                    <input type="text" id="user" placeholder="diter" name="user">
+                </section>
+
+                <section class="domain">
+                    <label for="password" >Password</label>
+                    <input type="password" id="password" placeholder="*******" name="password">
+                </section>
+            </div>
+
+            <a id="create" type="button" onClick="createMailForm()">Create Mail Account</a>
+        </div>
+
+        <div id="b2" class="updateEmail hideseek">
+            <div class="addform">
+                <section class="domain">
+                    <label for="userName">User</label>
+                    <select id="userName" name="userName" class="domain">
+                    </select>
+                </section>
+                <section class="domain">
+                    <label for="newPassword" >Password</label>
+                    <input type="password" id="newPassword" placeholder="*******" name="newPassword">
+                </section>
+            </div>
+            <a id="updatePassword" type="button" onClick="updatePassword()">Update eMail Password</a>
+
+        </div>
+    </form>
+
+
+</div>
+</div>
+
+<script>
+
+// Create Email  Form submission
+    function createMailForm() {
+        const data = {
+            user: document.getElementById("user").value,
+            domainId: document.getElementById("domain").value,
+            password: document.getElementById("password").value
+        };
+
+        $.ajax({
+            type: 'POST',
+            url: "{{BASE_PATH}}email/createEmail",
+            data: JSON.stringify(data),
+            dataType: 'json',
+            contentType: false,
+            processData: false,
+            success: function (data) {
+                if (data.error) {
+                    errorHandler2(data);
+                } else {
+                    alert(data.message);
+                }
+            },
+            error: errorHandler1
+        });
+    };
+
+    function updatePassword() {
+        const result = confirm('Are you sure you want to CHANGE the password');
+        if (!result) {
+            return;
+        }
+
+        const userName = $('#userName').val();
+        const newPassword = $('#newPassword').val();
+        const domainId = $('#domain').val();
+
+        $.ajax({
+            type: "POST",
+            url: "{{BASE_PATH}}email/updateEmailPassword",
+            //dataType: 'json',
+            //do not ask me why here I can not use an inline function
+            data: {userName: userName, newPassword: newPassword, domainId: domainId}
+        }).done(function (res) {
+            alert(res);
+        }).fail(function (jqXHR, msg) {
+            alert(msg);
+            console.log(msg);
+        });
+    }
+
+    $(document).on('select2:open', () => {
+        document.querySelector('.select2-search__field').focus();
+    });
+
+    $(document).ready(function () {
+        //forever broken -.- https://stackoverflow.com/questions/25882999/set-focus-to-search-text-field-when-we-click-on-select-2-drop-down
+        $(document).on('select2:open', (e) => {
+            const selectId = e.target.id;
+            $(".select2-search__field[aria-controls='select2-" + selectId + "-results']").each(function (key, value, ) {
+                value.focus();
+            });
+        });
+
+
+        var domain = $("#domain").select2({
+            placeholder: 'Domain',
+            ajax: {
+                url: '{{BASE_PATH}}ajax/domainList?assigned=1&format=json',
+                dataType: 'json',
+                data: function (params) {
+                    var query = {
+                        search: params.term
+                    };
+                    return query;
+                },
+                processResults: processResults,
+                error: errorHandler1
+            }
+        });
+
+
+        var userName = $("#userName").select2({
+            placeholder: 'email',
+            ajax: {
+                url: '{{BASE_PATH}}ajax/emailList',
+                dataType: 'json',
+                data: function (params) {
+                    var query = {
+                        search: params.term,
+                        domain: $('#domain').val()
+                    };
+                    return query;
+                },
+                processResults: processResults,
+                error: errorHandler1
+            }
+        });
+
+
+    });
+</script>
