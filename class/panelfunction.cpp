@@ -39,7 +39,7 @@ std::string panelHeader() {
     json["MAIL_ICON"]   = mailIcon();
     json["ADD_USER_PLUS"] = addManageUserPlus();
     json["USER_NAME"]   = dk().user->getName();
-    json["WEBMAIL_PATH"] = "webmail." + conf().myhostname;
+    
 
 	return mustache(html, json);
 }

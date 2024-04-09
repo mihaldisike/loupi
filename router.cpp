@@ -1,13 +1,11 @@
 #include "router.h"
 #include "class/adminfunction.h"
-#include "class/container.h"
 #include "class/datakart.h"
 #include "class/diteruser.h"
 #include "class/panelfunction.h"
 #include "config.h"
 #include "function.h"
 #include "handler/ajax.h"
-#include "handler/container.h"
 
 #include "rbk/HTTP/PMFCGI.h"
 #include "rbk/HTTP/beast.h"
@@ -115,34 +113,11 @@ void index(PMFCGI& status, Payload& payload) {
 	json["ALL_DB"]         = allDatabaseAccess();
 	json["PANEL_HEADER"]   = panelHeader();
 	json["MAIN_MENU"]      = mainMenu();
-	json["WEBMAIL_PATH"]   = conf().webMailPath;
 	json["USERS_BUTTON"]   = userManageButton();
 	json["COGS_ICON"]      = cogsIcon();
 	json["PLUS_ICON"]      = plusIcon();
 	json["BACKUP_ICON"]    = backupIcon();
 	json["MAIL_ICON"]      = mailIcon();
-
-	(void)status;
-	payload.statusCode = 200;
-	mustache(res.content, payload.html, json);
-}
-
-void emailManager(PMFCGI& status, Payload& payload) {
-	payload.setStandardHeaders();
-
-	auto       res = fileGetContents2("pages/email.html"s, false, 0);
-	bj::object json;
-	json["DEFAULT_HEADER"] = defaultHeader();
-	json["PANEL_HEADER"]   = panelHeader();
-	json["MAIN_MENU"]      = mainMenu();
-	json["BASE_PATH"]      = conf().http.basePath;
-	//check if brevo is configured
-	if (!isSmtpProxyConfigured()) {
-		json["NO_SMTP_PROXY"] = R"(
-Attention! There is no smtp proxy registered, the email you are sending will most probably go in spam!<br>
-<a href="/help?requestSmtpHelp=1">You must register here a smtp proxy account in order to send emails from your domain.</a>
-)";
-	}
 
 	(void)status;
 	payload.statusCode = 200;
@@ -307,35 +282,15 @@ void listeningLoop() {
 	r.insert({"", index});
 	b1.conf.routingSimple.insert({"index", index});
 	b1.conf.routingSimple.insert({"login", login});
-	b1.conf.routingSimple.insert({"email", emailManager});
+
 	b1.conf.routingSimple.insert({"help", help});
 	b1.conf.routingSimple.insert({"credits", credits});
 
-	b1.conf.routingSimple.insert({"email/createEmail", createEmailFromForm});
-	b1.conf.routingSimple.insert({"email/updateEmailPassword", updatePassword});
-
-	b1.conf.routingSimple.insert({"ajax/domainList", userContainerList});
-	b1.conf.routingSimple.insert({"ajax/emailList", emailList});
 	b1.conf.routingSimple.insert({"ajax/userList", userList});
-	b1.conf.routingSimple.insert({"ajax/checkDomain", checkDomain});
-	b1.conf.routingSimple.insert({"ajax/getContainerCreationProgress", getContainerCreationProgress});
-	b1.conf.routingSimple.insert({"ajax/userContainerList", userContainerList});
-	b1.conf.routingSimple.insert({"ajax/userContainerAssign", userContainerAssign});
-	b1.conf.routingSimple.insert({"ajax/impostaMainSMTP", impostaMainSMTP});
-	b1.conf.routingSimple.insert({"ajax/domainDemoInfo", domainDemoInfo});
-	b1.conf.routingSimple.insert({"ajax/domainSetDemo", domainSetDemo});
-	b1.conf.routingSimple.insert({"ajax/impostaDomainSMTP", impostaMainSMTP});
-	b1.conf.routingSimple.insert({"ajax/domainRemoveDemo", domainRemoveDemo});
 
 	b1.conf.routingSimple.insert({"users/manage", manageUsers});
 	b1.conf.routingSimple.insert({"users/createUser", createUser});
 	b1.conf.routingSimple.insert({"users/updateUserPassword", updateUserPassword});
-
-	b1.conf.routingSimple.insert({"containers/new", createContainer});
-	b1.conf.routingSimple.insert({"containers/manage", manageContainer});
-	b1.conf.routingSimple.insert({"containers/getContainerStatus", getContainerStatus});
-	b1.conf.routingSimple.insert({"containers/removeContainer", removeContainer});
-	b1.conf.routingSimple.insert({"containers/regenHTAccess", regenHTAccess});
 
 	b1.conf.routingSimple.insert({"js/dynamicInterface.js", dynamicInterfaceJs});
 
@@ -343,7 +298,6 @@ void listeningLoop() {
 	// b1.conf.routingSimple.insert({"js/dynamicActions.js", actionsJs});
 
 	b1.conf.routing = getDefaultRouting();
-	b1.conf.routing.insert({"containers/createFromJson", new CreateContainerFromJson});
 
 	b1.conf.prePhase1    = prePhase1;
 	b1.conf.loginManager = loginManager;

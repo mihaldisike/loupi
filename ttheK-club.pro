@@ -32,25 +32,16 @@ QMAKE_CXXFLAGS += -Werror #-Wno-error=unused-variable
 
 SOURCES += \
         class/adminfunction.cpp \
-        class/container.cpp \
         class/datakart.cpp \
         class/diteruser.cpp \
-        class/dovecot.cpp \
-        class/eventlistener.cpp \
         class/panelfunction.cpp \
-        class/sslpath.cpp \
         class/useraudittrail.cpp \
         config.cpp \
         function.cpp \
         handler/ajax.cpp \
-        handler/container.cpp \
-        lxcfunction.cpp \
-        mail/MailAccountManager.cpp \
         mail/httphandler.cpp \
         main.cpp \
         router.cpp \
-        test/container.cpp \
-        test/mail.cpp \
         test/test.cpp \
         test/user.cpp
 
@@ -61,28 +52,18 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 
 HEADERS += \
     class/ErrorCode.h \
-    class/Script.h \
     class/adminfunction.h \
-    class/container.h \
     class/datakart.h \
     class/diteruser.h \
-    class/dovecot.h \
-    class/eventlistener.h \
     class/panelfunction.h \
-    class/sslpath.h \
     class/useraudittrail.h \
     config.h \
     enums.h \
     function.h \
     handler/ajax.h \
-    handler/container.h \
-    lxcfunction.h \
-    mail/MailAccountManager.h \
     mail/httphandler.h \
     misc/describe.h \
     router.h \
-    test/container.h \
-    test/mail.h \
     test/test.h \
     test/user.h
 

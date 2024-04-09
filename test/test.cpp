@@ -1,10 +1,8 @@
 #include "test.h"
 #include "class/datakart.h"
 #include "config.h"
-#include "mail.h"
 #include "rbk/minMysql/min_mysql.h"
-#include "test/container.h"
-#include "user.h"
+#include "test/user.h"
 
 extern DB* mainDB;
 
@@ -21,10 +19,7 @@ void Test() {
 	dk().user->setIP("127.0.0.1");
 	dk().user->setUA("test UA");
 
-	//userTest();
-	//containerTest();
-	
-	mailTest();
-	
+	userTest();
+
 	exit(1);
 }

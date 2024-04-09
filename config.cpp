@@ -78,10 +78,6 @@ void initConfig(const QString& configFile) {
 	mainDB->setConf(config.dbConf);
 	runnable.setConf(mainDB);
 
-	if (config.devel.useLocalOverride.value_or(false)) {
-		config.devel.httpPort = 81;
-	}
-
 	//certain parameter are set in RBK as global because... cry
 	Execute_logStackTrace = config.devel.logStackTrace;
 	Execute_printOnError = config.devel.testMODE = true;
@@ -116,11 +112,6 @@ Path::Path() {
 	//this is the only one in plural as template is a reserved word
 	templates = main / "template";
 	temp      = main / "temp";
-
-	htacces = "/srv/access";
-
-	acmeShPath   = "/home/diter/.acme.sh/acme.sh";
-	acmeCertPath = "/home/diter/.acme.sh";
 }
 
 void Path::createFolder() {
@@ -132,22 +123,4 @@ void Path::createFolder() {
 	RBK::mkdir(script);
 	RBK::mkdir(templates);
 	RBK::mkdir(temp);
-}
-
-WPs::WPs() {
-	en = "https://wordpress.org/latest.tar.gz";
-	it = "https://it.wordpress.org/latest-it_IT.tar.gz";
-}
-
-std::string_view WPs::get(Language lang) const {
-	switch (lang) {
-	case Language::English:
-		return en;
-
-	case Language::Italian:
-		return it;
-
-	default:
-		throw ExceptionV2(F("Language not set or invalid : ", lang));
-	}
 }

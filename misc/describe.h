@@ -14,16 +14,11 @@
 
 BOOST_DESCRIBE_STRUCT(Http, (BeastConf), (basePath))
 
-BOOST_DESCRIBE_STRUCT(Devel, (), (sqlCache, logStackTrace, testMODE, updateHosts, forceSslOn, useSystemCachedRepo, develUser, noAuditTrailOnLogin, useWebsocket, useLocalOverride))
-
-BOOST_DESCRIBE_STRUCT(WPs, (), (en, it))
-
-//A few element are skipped, there is no reason to have them in the config as they are pretty static
-BOOST_DESCRIBE_STRUCT(Path, (), (acmeShPath, acmeCertPath, htacces, wordpress))
+BOOST_DESCRIBE_STRUCT(Devel, (), (sqlCache, logStackTrace, testMODE, develUser, noAuditTrailOnLogin))
 
 BOOST_DESCRIBE_STRUCT(DBMaintainance, (), (checkCongruency, refreshDBSchema))
 
-BOOST_DESCRIBE_STRUCT(Config, (), (dbConf, devel, pp, myhostname, mainAdmin, userSessionTTL, hostIP, webMailPath, spamConf, path, dbMaintainance, http))
+BOOST_DESCRIBE_STRUCT(Config, (), (dbConf, devel, pp, mainAdmin, userSessionTTL, spamConf, dbMaintainance, http))
 
 namespace boost {
 namespace json {

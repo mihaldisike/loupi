@@ -11,7 +11,6 @@ extern DB* mainDB;
 
 void clearDBFromUser() {
 	//you CAN NOT truncate a table with foreign key -.-
-	mainDB->query("DELETE FROM user_has_container;");
 	mainDB->query("DELETE FROM users;");
 	//so we have to reset the next autoinc
 	mainDB->query("ALTER TABLE users AUTO_INCREMENT = 1;");

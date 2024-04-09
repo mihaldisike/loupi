@@ -9,9 +9,6 @@
 #include "test/test.h"
 #include <QCoreApplication>
 #include <rbk/misc/QCommandLineParserV2.h>
-#include "class/container.h"
-#include "class/eventlistener.h"
-#include "lxcfunction.h"
 
 const QCoreApplication* applicationP = nullptr;
 
@@ -19,17 +16,17 @@ const QCoreApplication* applicationP = nullptr;
 
 int main(int argc, char* argv[]) {
 	preInit();
-	StackerMinLevel = "/diter/";
+	StackerMinLevel = "/../";
 
 	//use for the Qt machinery to signal the application is beeing closed
 	QCoreApplication application(argc, argv);
 	applicationP = &application;
 
-    QCoreApplication::setApplicationName("DiTeR");
+	QCoreApplication::setApplicationName("ttheKClub");
 	QCoreApplication::setApplicationVersion("0.1");
 
 	QCommandLineParserV2 parser;
-	parser.setApplicationDescription("DiTeR");
+	parser.setApplicationDescription("ttheKClub");
 	parser.addHelpOption();
 	parser.addVersionOption();
 	parser.addOption({"ListenOn", "set to enable HTTP handler"});
@@ -60,17 +57,13 @@ int main(int argc, char* argv[]) {
 	//there are no valid reason to not listen to lxd websocket event stream, which is trash but at least we have a log
 	ThreadVector tv;
 
-	if (conf().devel.useWebsocket) {
-		tv.emplace_back(std::thread(LXD_WS_Listener::handler));
-	}
-
 	tv.emplace_back(std::thread(maintainance));
 
 	if (parser.isSet("test")) {
 		Test();
 	}
 
-	checkFileLock("diter.lock");
+	checkFileLock("ttheKClub.lock");
 	checkInitialSetup();
 	if (parser.isSet("ListenOn")) {
 		tv.emplace_back(std::thread(listeningLoop));
