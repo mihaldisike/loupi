@@ -1,2 +1,6 @@
 build/*
 ttheK-club.pro.user*
+pages/nbproject
+static/nbproject
+config.json
+
