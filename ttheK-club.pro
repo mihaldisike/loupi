@@ -70,4 +70,5 @@ HEADERS += \
 DISTFILES += \
     local.pri
 
-RESOURCES +=
+RESOURCES += \
+    db.qrc

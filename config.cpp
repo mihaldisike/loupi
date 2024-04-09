@@ -93,9 +93,9 @@ Config::Config() {
 	config.http.port               = 8082;
 	config.http.worker             = 10;
 	config.http.basePath           = F("http://{}:{}/", config.http.address, config.http.port);
-	config.pp                      = "7Vmyp9voD09BIkEx";
+	config.pp                      = "";
 
-	config.dbConf.defaultDB = "diter";
+	config.dbConf.defaultDB = "ttheKClub";
 
 	config.path.createFolder();
 }
