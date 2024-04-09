@@ -19,6 +19,30 @@
     --border-color: rgb(128 129 145 / 24%);
     --video-bg: #252936;
     --delay: 0s;
+    --olive: #9FF61D;
+}
+
+
+input {
+    height: 40px;
+    display: flex;
+    max-width: 300px;
+    border: none;
+    background-color: var(--button-bg);
+    border-radius: 8px;
+    font-family: var(--body-font);
+    font-size: 18px;
+    font-weight: 500;
+    padding: 0 40px 0 16px;
+    box-shadow: 0 0 0 2px rgba(134, 140, 160, 0.02);
+    color: #fff;
+    margin: 10px 10px 10px 0;
+
+}
+
+input.login-button {
+    padding: 0 20px 0 20px;
+
 }
 
 body {
@@ -54,9 +78,6 @@ body::before {
 
 }
 
-.container label {
-    font-size: 4vmin;
-}
 .container {
     background-color: var(--body-primary);
     /*background: linear-gradient(180deg, #000, #00000052);*/
@@ -318,6 +339,11 @@ html, body {
 
 .button.register {
     margin-top: 1vmin;
+}
+
+.main-header.register {
+    display: inline;
+    margin-right: 15px;
 }
 
 .button:hover {

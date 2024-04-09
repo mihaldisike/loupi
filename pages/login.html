@@ -9,15 +9,15 @@
             <div class="main-header anim" style="--delay: 0s">ttheK Club - Login</div>
             {{{errorMessage}}}
             <form action="/login" method="post">
-                <label for="email">Email:</label><br>
-                <input type="text" id="email" name="email" required><br>
-                <label for="password">Password:</label><br>
-                <input type="password" id="password" name="password" required>
-                <input type="submit" value="Login">
+                <!--- label for="email">Email:</label--->
+                <input type="text" id="email" name="email" placeholder="romeo@tthek.com" required>
+                <!---label for="password">Password:</label--->
+                <input type="password" id="password" name="password" placeholder="************" required>
+                <input class="login-button" type="submit" value="Login">
             </form>
             <br>
             <br>
-            <div class="main-header anim" style="--delay: 0s">New here? </div>
+            <div class="main-header anim register" style="--delay: 0s">New here? </div>
             <a class="button register" href="https://join.tthek.com" value="Login" target="_blank"> REGISTER</a>
         </div>
 
