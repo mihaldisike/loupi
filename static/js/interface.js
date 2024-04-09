@@ -1,34 +1,3 @@
-// Floating button
-
-$(function () {
-    var flag = 0;
-    $('.addstuff').on('click', function () {
-        if (flag == 0)
-        {
-            $(this).siblings('.one').animate({
-                /*top: '550px',*/
-                left: '28%',
-            }, 200);
-            $(this).siblings('.two').delay(200).animate({
-                /*top: '600px',*/
-                left: '32%'
-            }, 200);
-            $(this).siblings('.three').delay(300).animate({
-                /*top: '600px',*/
-                left: '36%'
-            }, 200);
-            $('.one i,.two i, .three i').delay(500).fadeIn(200);
-            flag = 1;
-        } else {
-            $('.one, .two, .three').animate({
-                /*top: '8%',*/
-                left: "-90"
-            }, 200);
-            $('.one i,.two i, .three i').delay(500).fadeOut(200);
-            flag = 0;
-        }
-    });
-});
 // Designs
 
 $(function () {
@@ -88,21 +57,7 @@ function  errorHandler1(jqXHR, status, error) {
     return {results: []}; // Return dataset to load after error
 }
 ;
-// Update the Diter app
-function updateDiTeR() {
-    $.ajax({
-        type: 'POST',
-        url: 'switch.php?f=updateDiTeR',
-        contentType: false,
-        processData: false,
-        success: function () {
-            // check domain inserted
-            // Get the domain input value
-            window.location.href = '/';
-        }
-    });
-}
-;
+
 // Create New Container form submission
 function createNewContainer() {
     var data = {
