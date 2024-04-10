@@ -2,34 +2,55 @@
 #define HOME_ROY_PUBLIC_DITER_CLASS_DITERUSER_H
 
 #include "class/ErrorCode.h"
+#include "rbk/BoostJson/fwd.h"
 #include "rbk/caching/cachable.h"
 #include "rbk/mapExtensor/vectorV2.h"
 #include "rbk/misc/intTypes.h"
 #include "rbk/string/stringoso.h"
 
 class sqlRow;
-class DiterUser;
-using DiterUserPtr = std::shared_ptr<DiterUser>;
+class TUser;
+using DiterUserPtr = std::shared_ptr<TUser>;
 
-class DiterUser : public Cachable {
+enum class Action : u32 {
+	manageStaff = 1,
+	manageUser  = 2,
+};
+
+class TUser : public Cachable {
       public:
-	enum Level {
-		NA,
-		client,
-		manager,
-		admin
-	} level = NA;
+	enum class Duty : u32 {
+		invalid  = 0,
+		sudosu   = 1,
+		sudo     = 2,
+		sOrange  = 3,
+		sRed     = 4,
+		sGreen   = 5,
+		sYellow  = 6,
+		consumer = 7,
+		NA       = 999,
+	};
 
-	static vectorV2<DiterUser> getAdminAndManager();
-	static vectorV2<DiterUser> getUser4Container(u64 id);
+	enum class Type : u32 {
+		invalid   = 0,
+		Private   = 1,
+		Freelance = 2,
+		Business  = 3,
+		Manager   = 4,
+		NA        = 999,
+	};
 
-	//here you have to handle the userAuditTrail
-	[[nodiscard]] bool canManage(u64 containerId);
-	//this one will handle for you
-	[[nodiscard]] bool canManage(u64 containerId, const std::string& action);
+	[[nodiscard]] bool can(Action action) const;
+	[[nodiscard]] bool isA(std::vector<Duty> _duties) const;
+	[[nodiscard]] bool isA(Duty _duty) const;
+	//For the moment we ASSUME the order of the duties is the same as the hierarchy
+	[[nodiscard]] bool isAtLeast(Duty _duty) const;
+
+	[[nodiscard]]
+
+	static vectorV2<TUser> getAdminAndManager();
+
 	[[nodiscard]] bool isLogged() const;
-	[[nodiscard]] bool isManager() const;
-	[[nodiscard]] bool isAdmin() const;
 
 	QByteArray serialize() override;
 	void       deserialize(const QByteArray& in) override;
@@ -42,19 +63,17 @@ class DiterUser : public Cachable {
 	std::string                       registerSession();
 	void                              logout();
 
-	ErrorCode associateContainer(u64 containerId, DiterUser& user);
-	ErrorCode dissociateContainer(u64 containerId, DiterUser& user);
+	ErrorCode fromJson(const boost::json::object& json);
 
-	DiterUser createUser(const QString& _email, const QString& password, Level _level);
-	bool      changePassword(const QString& password);
-	void      deleteUser();
+	TUser& createUser(TUser& tU, const QString& password);
+	bool   changePassword(const QString& password);
+	void   deleteUser();
 
 	u64              getId() const;
 	ErrorCode        getErrorCode() const;
 	std::string_view getErrorString() const;
 	QString          getErrorString(QString) const;
 	std::string      getName() const;
-	std::string      getCrypt() const;
 
 	void setIP(const std::string& newIP);
 	void setUA(const std::string& newUA);
@@ -70,24 +89,43 @@ class DiterUser : public Cachable {
 
 	QString getEmail() const;
 
+	Duty getDuty() const;
+	bool isSudosu() const;
+
       protected:
 	QString email;
+	Duty    duty    = Duty::NA;
+	Type    type    = Type::NA;
+	bool    enabled = false;
+	friend class TestUser;
 
       private:
 	vectorV2<u64> allowedContainers;
 	bool          logged = false;
 
-	u64  id      = 0;
-	bool enabled = false;
-
+	u64         id          = 0;
+	u32         geoname_cid = 0;
+	std::string phone;
+	std::string name;
+	std::string surname;
 	std::string IP;
 	std::string UA;
+	bool        is_verified_email = false;
+	bool        is_verified_phone = false;
+
+	//only loaded on demand
+	QString notes;
+
+	/**
+	Loaded just for a moment during the login stage or if needed, they are NOT stored during normal execution
+	        std::string hashed;
+	        std::string hashedOTP;
+	        std::string otpRecoveryCodes;
+	*/
 	//double check done by the server but need JS cooperation on the client side (as is stored into the session storage)
 	std::string sessionToken;
 	//this is the user cookie
 	std::string sessionId;
-	//this is the user password for the htaccess file
-	std::string crypt;
 
 	ErrorCode errorCode = ErrorCode::invalidState;
 
@@ -99,10 +137,9 @@ class DiterUser : public Cachable {
 };
 
 class QStringAdt;
-class DiterAdmin : public DiterUser {
+class DiterAdmin : public TUser {
       public:
 	void initialAdminSetup(const QStringAdt& _email, const QString& password);
-	void promoteToAdmin();
 };
 
 #endif // HOME_ROY_PUBLIC_DITER_CLASS_DITERUSER_H

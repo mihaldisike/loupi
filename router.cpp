@@ -1,8 +1,8 @@
 #include "router.h"
 #include "class/adminfunction.h"
 #include "class/datakart.h"
-#include "class/diteruser.h"
 #include "class/panelfunction.h"
+#include "class/tuser.h"
 #include "config.h"
 #include "function.h"
 #include "handler/ajax.h"
@@ -62,6 +62,7 @@ void login(PMFCGI& status, Payload& payload) {
 	auto       res = fileGetContents2("pages/login.html"s, false, 0);
 	bj::object json;
 	json["DEFAULT_HEADER"] = defaultHeader();
+	json["BASE_PATH"]      = conf().http.basePath;
 
 	if (auto error = status.get.get("error"); error) {
 		auto errorCode = error.val->toUInt();
@@ -85,7 +86,8 @@ void login(PMFCGI& status, Payload& payload) {
 }
 
 void manageUsers(PMFCGI& status, Payload& payload) {
-	if (!dk().user->isManager()) {
+
+	if (!dk().user->can(Action::manageUser)) {
 		dk().user->auditTrail("tried to access user management", ErrorCode::privilegeError);
 		dk().user->logout();
 	}
@@ -109,15 +111,14 @@ void index(PMFCGI& status, Payload& payload) {
 	auto       res = fileGetContents2("pages/index.html"s, false, 0);
 	bj::object json;
 	json["DEFAULT_HEADER"] = defaultHeader();
-	json["BLOCK_IP"]       = BLOCK_IP();
-	json["ALL_DB"]         = allDatabaseAccess();
 	json["PANEL_HEADER"]   = panelHeader();
 	json["MAIN_MENU"]      = mainMenu();
-	json["USERS_BUTTON"]   = userManageButton();
-	json["COGS_ICON"]      = cogsIcon();
-	json["PLUS_ICON"]      = plusIcon();
-	json["BACKUP_ICON"]    = backupIcon();
-	json["MAIL_ICON"]      = mailIcon();
+	//TODO addManageUserPlus ?
+	//json["USERS_BUTTON"]   = userManageButton();
+	json["COGS_ICON"]   = cogsIcon();
+	json["PLUS_ICON"]   = plusIcon();
+	json["BACKUP_ICON"] = backupIcon();
+	json["MAIL_ICON"]   = mailIcon();
 
 	(void)status;
 	payload.statusCode = 200;
@@ -136,7 +137,7 @@ void prePhase1(PMFCGI& status, Payload& payload) {
 bool loginManager(PMFCGI& status, Payload& payload) {
 	if (auto session = status.cookies->get("session"); session) {
 		auto sessionId = session.val->toStdString();
-		dk().user      = DiterUser::fromSession(sessionId);
+		dk().user      = TUser::fromSession(sessionId);
 		if (!dk().user) { //invalid session
 			payload.headers.deleteCookie("session");
 			payload.setStandardHeaders();
@@ -188,7 +189,16 @@ bool loginManager(PMFCGI& status, Payload& payload) {
 	payload.redirect("/login");
 	return false;
 }
+//TODO
+void changeUser() {
+}
 
+/**
+ * @brief createUser is for when we CREATE from the panel as a super user
+ * the other function is REGISTER user which is the one the user call to create itself
+ * @param status
+ * @param payload
+ */
 void createUser(PMFCGI& status, Payload& payload) {
 	auto decoder = parseJson(status.body);
 	if (decoder.position) {
@@ -196,12 +206,13 @@ void createUser(PMFCGI& status, Payload& payload) {
 	}
 	auto& json = decoder.json;
 
-	auto       email    = QS(json.at("email")).trimmed();
-	auto       password = QS(json.at("password")).trimmed();
-	auto       level    = magic_enum::fromString<DiterUser::Level>(QS(json.at("level")));
+	TUser newUser;
+	newUser.fromJson(json.as_object());
+	auto password = QS(json.at("password")).trimmed();
+
 	bj::object res;
 
-	auto newUser = dk().user->createUser(email, password, level);
+	dk().user->createUser(newUser, password);
 	if (newUser.getErrorCode() != ErrorCode::ok) {
 		res["error"] = true;
 	}
@@ -213,13 +224,17 @@ void updateUserPassword(PMFCGI& status, Payload& payload) {
 	auto newPassword = status.post.rq("newPassword").trimmed();
 	auto userId      = status.post.rq<uint>("userId");
 
-	//we need either ad admin or a user with access to that domain
-	if (!dk().user->canManage(userId)) {
+	auto user = TUser::createFromId(userId);
+
+	if (!dk().user->can(Action::manageUser)) {
+		throw HttpException("The abuse has been reported");
+	}
+	//only higher ranking user can manage the lower one
+	if (!dk().user->isAtLeast(user->getDuty())) {
 		throw HttpException("The abuse has been reported");
 	}
 
 	bj::object res;
-	auto       user = DiterUser::createFromId(userId);
 	if (!user->changePassword(newPassword)) {
 		res["error"]   = true;
 		res["message"] = "cry";

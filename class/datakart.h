@@ -1,7 +1,7 @@
 #ifndef HOME_ROY_PUBLIC_DITER_CLASS_DATAKART_H
 #define HOME_ROY_PUBLIC_DITER_CLASS_DATAKART_H
 
-#include "class/diteruser.h"
+#include "class/tuser.h"
 
 class Payload;
 

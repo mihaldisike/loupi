@@ -17,7 +17,7 @@ namespace bj = boost::json;
 using namespace std;
 
 void userList(PMFCGI& status, Payload& payload) {
-	if (!dk().user->isAdmin()) {
+	if (!dk().user->can(Action::manageUser)) {
 		dk().user->auditTrail("tried to access user list", ErrorCode::privilegeError);
 		dk().user->logout();
 	}
