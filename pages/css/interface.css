@@ -22,6 +22,7 @@
     --search-bg: #14162b;
     --overlay-bg: rgba(36, 39, 59, 0.3);
     --scrollbar-bg: rgb(1 2 3 / 40%);
+    --body-primary: #1E5DA5;
 }
 
 .light-mode {
@@ -47,7 +48,8 @@ html {
 
 body {
     font-family: var(--body-font);
-    background-image: url(https://wallpapershome.com/images/wallpapers/macos-big-sur-1280x720-dark-wwdc-2020-22655.jpg);
+    /*background-image: url(https://wallpapershome.com/images/wallpapers/macos-big-sur-1280x720-dark-wwdc-2020-22655.jpg);*/
+    background-color: var(--body-primary);
     background-size: cover;
     background-position: center;
     display: flex;
@@ -57,6 +59,7 @@ body {
     padding: 2em;
     width: 100%;
     height: 100vh;
+    overflow: hidden;
 }
 @media screen and (max-width: 480px) {
     body {
@@ -124,7 +127,7 @@ body.light-mode .video-bg:before {
     left: 0;
     top: 0;
     width: 100%;
-    height: 100vh;
+    height: 105vh;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.45) 100%);
     backdrop-filter: saturate(3);
 }
