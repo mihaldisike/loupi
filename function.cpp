@@ -1,7 +1,7 @@
 #include "function.h"
 #include "boost/json.hpp"
 #include "class/datakart.h"
-#include "class/diteruser.h"
+#include "class/tuser.h"
 #include "config.h"
 #include "rbk/QStacker/httpexception.h"
 #include "rbk/caching/apcu2.h"
@@ -40,7 +40,7 @@ std::string defaultHeader() {
 }
 
 void checkInitialUserExists() {
-	auto sql = "SELECT COUNT(*) as c FROM users"s;
+	auto sql = "SELECT COUNT(*) as c FROM user"s;
 	auto c   = mainDB->queryCacheLine2(sql, conf().devel.sqlCache, true).rq<uint>("c");
 	if (c == 0) {
 		dk().reset();

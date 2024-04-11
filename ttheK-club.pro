@@ -13,6 +13,8 @@ exists(local.pri){
 
 QT += websockets
 
+#zypper in sodium-devel
+LIBS += -lsodium
 LIBS += -lcrypt
 
 QMAKE_LFLAGS += -B/usr/bin/mold.d/
@@ -33,8 +35,9 @@ QMAKE_CXXFLAGS += -Werror #-Wno-error=unused-variable
 SOURCES += \
         class/adminfunction.cpp \
         class/datakart.cpp \
-        class/diteruser.cpp \
         class/panelfunction.cpp \
+        class/totp.cpp \
+        class/tuser.cpp \
         class/useraudittrail.cpp \
         config.cpp \
         function.cpp \
@@ -54,8 +57,9 @@ HEADERS += \
     class/ErrorCode.h \
     class/adminfunction.h \
     class/datakart.h \
-    class/diteruser.h \
     class/panelfunction.h \
+    class/totp.h \
+    class/tuser.h \
     class/useraudittrail.h \
     config.h \
     enums.h \
@@ -72,3 +76,5 @@ DISTFILES += \
 
 RESOURCES += \
     db.qrc
+
+INCLUDEPATH += $$PWD/cotp/src/

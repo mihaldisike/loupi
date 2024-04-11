@@ -15,7 +15,7 @@ void Test() {
 	setConf().devel.testMODE = true;
 
 	deleteAuditTrail();
-	dk().user = std::make_shared<DiterUser>();
+	dk().user = std::make_shared<TUser>();
 	dk().user->setIP("127.0.0.1");
 	dk().user->setUA("test UA");
 

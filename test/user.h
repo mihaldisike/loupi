@@ -3,11 +3,16 @@
 
 #include <QString>
 
-void clearDBFromUser();
+class TestUser {
+      public:
+	void clearDBFromUser();
+	void userTest();
+	void createUser();
+
+	void registerAdminSession();
+	void registerUserSession(const QString& mail = QString());
+	void registerUserDuplicationError();
+};
+
 void userTest();
-void createUser();
-
-void registerAdminSession();
-void registerUserSession(const QString& mail = QString());
-
 #endif // HOME_ROY_PUBLIC_DITER_TEST_USER_H

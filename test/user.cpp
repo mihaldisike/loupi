@@ -1,6 +1,6 @@
 #include "user.h"
 #include "class/datakart.h"
-#include "class/diteruser.h"
+#include "class/tuser.h"
 #include "config.h"
 #include "rbk/caching/apcu2.h"
 #include "rbk/minMysql/min_mysql.h"
@@ -9,24 +9,32 @@ using namespace std;
 
 extern DB* mainDB;
 
-void clearDBFromUser() {
+void TestUser::clearDBFromUser() {
 	//you CAN NOT truncate a table with foreign key -.-
 	mainDB->query("DELETE FROM users;");
 	//so we have to reset the next autoinc
 	mainDB->query("ALTER TABLE users AUTO_INCREMENT = 1;");
 }
 
-void createUser() {
+void TestUser::createUser() {
 	clearDBFromUser();
 	DiterAdmin admin;
 	admin.initialAdminSetup("admin", "123");
 
 	admin.login("admin", "123");
-	admin.createUser("geppetto", "malinky", DiterUser::manager);
+	TUser u1;
+	u1.name  = "geppetto";
+	u1.email = "geppetto";
+	u1.duty  = TUser::Duty::sudosu;
+	u1.type  = TUser::Type::Manager;
 
-	admin.createUser("pinocchio", "malinky", DiterUser::manager);
+	admin.createUser(u1, "malinky");
 
-	DiterUser user;
+	u1.email = "pinocchio";
+	u1.email = "geppetto";
+	admin.createUser(u1, "malinky");
+
+	TUser user;
 	user.login("geppetto", "malinky");
 
 	if (user.getId() != 2) {
@@ -37,19 +45,25 @@ void createUser() {
 	}
 };
 
-void registerUserDuplicationError() {
+void TestUser::registerUserDuplicationError() {
 	clearDBFromUser();
 
 	DiterAdmin admin;
 	admin.initialAdminSetup("admin", "123");
-
 	admin.login("admin", "123");
-	auto user1 = admin.createUser("geppetto", "malinky",DiterUser::manager);
+
+	TUser u1;
+	u1.name  = "geppetto";
+	u1.email = "geppetto";
+	u1.duty  = TUser::Duty::sudosu;
+	u1.type  = TUser::Type::Manager;
+
+	auto user1 = admin.createUser(u1, "malinky");
 	if (user1.getId() != 2) {
 		qCritical() << "invalid user id assigned exptected 1 got" << user1.getId();
 	}
 
-	auto user2 = admin.createUser("geppetto", "malinky2",DiterUser::manager);
+	auto user2 = admin.createUser(u1, "malinky2");
 	if (user2.getId() != 0) {
 		qCritical() << "USer should not have been created";
 	}
@@ -59,7 +73,7 @@ void registerUserDuplicationError() {
 }
 
 void deleteUser() {
-	DiterUser u;
+	TUser u;
 	u.fromEmail("geppetto");
 	u.deleteUser();
 
@@ -71,7 +85,7 @@ void deleteUser() {
 };
 
 std::string loginUser() {
-	DiterUser user;
+	TUser user;
 	auto      errorCode = user.login("geppetto", "malinky");
 	if (user.getId() != 2) {
 		qCritical() << "invalid user id assigned expected 2 got " << user.getId();
@@ -83,12 +97,12 @@ std::string loginUser() {
 };
 
 void checkSession(const std::string& sessionId, bool success) {
-	auto user = apcuFetch<DiterUser>(sessionId);
+	auto user = apcuFetch<TUser>(sessionId);
 	if (success) {
 		if (user->getId() != 2) {
 			qCritical() << "invalid user id reloaded from session";
 		}
-		if (user->isManager()) {
+		if (user->getDuty() == TUser::Duty::sudosu) {
 			qCritical() << "invalid admin flag reloaded from session, should be false";
 		}
 		if (!user->isLogged()) {
@@ -102,18 +116,19 @@ void checkSession(const std::string& sessionId, bool success) {
 }
 
 void logoutUser(const std::string& sessionId) {
-	auto user = apcuFetch<DiterUser>(sessionId);
+	auto user = apcuFetch<TUser>(sessionId);
 	user->logout();
 };
 
 void userTest() {
+	TestUser t;
 	//test block 1
 	{
-		registerUserDuplicationError();
+		t.registerUserDuplicationError();
 	}
 	//test block 2
 	{
-		createUser();
+		t.createUser();
 		auto sessionId = loginUser();
 		checkSession(sessionId, true);
 		logoutUser(sessionId);
@@ -122,17 +137,17 @@ void userTest() {
 }
 
 void registerAdminSession() {
-	DiterUser user;
-    if(user.fromEmail(conf().mainAdmin) != ErrorCode::ok){
-        throw ExceptionV2("Ma che fai mi prendi in giro ? L'utente admin nel config non esiste nel db !!!");
-    }
+	TUser user;
+	if (user.fromEmail(conf().mainAdmin) != ErrorCode::ok) {
+		throw ExceptionV2("Ma che fai mi prendi in giro ? L'utente admin nel config non esiste nel db !!!");
+	}
 	user.setIP("127.0.0.1");
 	user.setUA("test UA");
-	dk().user = std::make_shared<DiterUser>(user);
+	dk().user = std::make_shared<TUser>(user);
 }
 
 void registerUserSession(const QString& mail) {
-	DiterUser user;
+	TUser user;
 	if (mail.isEmpty()) {
 		user.fromEmail("geppetto");
 	} else {
@@ -141,5 +156,5 @@ void registerUserSession(const QString& mail) {
 
 	user.setIP("127.0.0.1");
 	user.setUA("test UA");
-	dk().user = std::make_shared<DiterUser>(user);
+	dk().user = std::make_shared<TUser>(user);
 }

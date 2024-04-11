@@ -1,0 +1,167 @@
+#ifndef HOME_ROY_PUBLIC_DITER_CLASS_DITERUSER_H
+#define HOME_ROY_PUBLIC_DITER_CLASS_DITERUSER_H
+
+#include "class/ErrorCode.h"
+#include "rbk/BoostJson/fwd.h"
+#include "rbk/caching/cachable.h"
+#include "rbk/mapExtensor/vectorV2.h"
+#include "rbk/misc/intTypes.h"
+#include "rbk/string/stringoso.h"
+
+class sqlRow;
+class TUser;
+using DiterUserPtr = std::shared_ptr<TUser>;
+
+enum class Action : u32 {
+	manageStaff = 1,
+	manageUser  = 2,
+};
+
+class TUser : public Cachable {
+      public:
+	enum class Duty : u32 {
+		invalid  = 0,
+		sudosu   = 1,
+		sudo     = 2,
+		sOrange  = 3,
+		sRed     = 4,
+		sGreen   = 5,
+		sYellow  = 6,
+		consumer = 7,
+		NA       = 999,
+	};
+
+	enum class Type : u32 {
+		invalid   = 0,
+		Private   = 1,
+		Freelance = 2,
+		Business  = 3,
+		Manager   = 4,
+		NA        = 999,
+	};
+
+	[[nodiscard]] bool can(Action action) const;
+	[[nodiscard]] bool isA(std::vector<Duty> _duties) const;
+	[[nodiscard]] bool isA(Duty _duty) const;
+	//For the moment we ASSUME the order of the duties is the same as the hierarchy
+	[[nodiscard]] bool isAtLeast(Duty _duty) const;
+
+	[[nodiscard]]
+
+	static vectorV2<TUser> getAdminAndManager();
+
+	[[nodiscard]] bool isLogged() const;
+
+	QByteArray serialize() override;
+	void       deserialize(const QByteArray& in) override;
+
+	[[nodiscard]] static DiterUserPtr createFromId(u64 id);
+	ErrorCode                         loadFromId(u64 id_);
+	ErrorCode                         fromEmail(const QStringAdt& email);
+	[[nodiscard]] static DiterUserPtr fromSession(const std::string& sessionId);
+	ErrorCode                         login(const QString& _email, const QString& password);
+	std::string                       registerSession();
+	void                              logout();
+
+	ErrorCode fromJson(const boost::json::object& json);
+
+	TUser& createUser(TUser& tU, const QString& password);
+	bool   changePassword(const QString& password);
+	void   deleteUser();
+
+	u64              getId() const;
+	ErrorCode        getErrorCode() const;
+	std::string_view getErrorString() const;
+	QString          getErrorString(QString) const;
+	std::string      getName() const;
+
+	void setIP(const std::string& newIP);
+	void setUA(const std::string& newUA);
+	void setErrorCode(ErrorCode newErrorCode);
+
+	std::string getIP() const;
+	std::string getUA() const;
+
+	void auditTrail(const std::string& action, ErrorCode error) const;
+
+	//TODO perché uso un vettore ?
+	const vectorV2<u64>& getAllowedContainers();
+
+	QString getEmail() const;
+
+	[[nodiscard]] Duty getDuty() const;
+	[[nodiscard]] bool isSudosu() const;
+
+	[[nodiscard]] bool isEnabled() const;
+	[[nodiscard]] bool isVerifiedEmail() const;
+	[[nodiscard]] bool isVerifiedPhone() const;
+	[[nodiscard]] bool isSubscriptionActive() const;
+	[[nodiscard]] bool isEnabled2Fa() const;
+
+	QString genEmailVerifyCode() const;
+	bool    verifyEmail(const QString& code);
+	void    setMailVerified();
+
+	/**
+	 * This will check if the user can access and use the platform
+	 * mail ok
+	 * 2Fa ok
+	 * subscription active
+	 * */
+	[[nodiscard]] bool usageOk(bool redirect = true) const;
+
+	void setLogged(bool newLogged = true);
+
+      protected:
+	QString email;
+	Duty    duty    = Duty::NA;
+	Type    type    = Type::NA;
+	bool    enabled = false;
+	friend class TestUser;
+
+      private:
+	vectorV2<u64> allowedContainers;
+	bool          logged = false;
+
+	u64         id                     = 0;
+	u32         geoname_cid            = 0;
+	u32         subscriptionValidUntil = 0;
+	std::string phone;
+	std::string name;
+	std::string surname;
+	std::string IP;
+	std::string UA;
+	bool        is_verified_email = false;
+	bool        is_verified_phone = false;
+	bool        is_verified_OTP   = false;
+
+	//only loaded on demand
+	QString notes;
+
+	/**
+	Loaded just for a moment during the login stage or if needed, they are NOT stored during normal execution
+	        std::string hashed;
+	        std::string hashedOTP;
+	        std::string otpRecoveryCodes;
+	*/
+	//double check done by the server but need JS cooperation on the client side (as is stored into the session storage)
+	std::string sessionToken;
+	//this is the user cookie
+	std::string sessionId;
+
+	ErrorCode errorCode = ErrorCode::invalidState;
+
+	void fromRow(const sqlRow& row);
+
+	static QByteArray crypt1(const QString& email, const QString& password, const std::string& salt);
+	static QByteArray crypt2(const QString& email, const QString& password);
+	bool              verifyPassword(const QString& email, const QString& password, const QByteArray& hashed) const;
+};
+
+class QStringAdt;
+class DiterAdmin : public TUser {
+      public:
+	void initialAdminSetup(const QStringAdt& _email, const QString& password);
+};
+
+#endif // HOME_ROY_PUBLIC_DITER_CLASS_DITERUSER_H

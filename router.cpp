@@ -1,27 +1,28 @@
 #include "router.h"
 #include "class/adminfunction.h"
 #include "class/datakart.h"
-#include "class/diteruser.h"
 #include "class/panelfunction.h"
+#include "class/totp.h"
+#include "class/tuser.h"
+#include "class/useraudittrail.h"
 #include "config.h"
 #include "function.h"
 #include "handler/ajax.h"
+#include "mail/httphandler.h"
 
+#include "rbk/BoostJson/extra.h"
 #include "rbk/HTTP/PMFCGI.h"
 #include "rbk/HTTP/beast.h"
 #include "rbk/HTTP/router.h"
-
-#include "boost/json.hpp"
-#include "rbk/fmtExtra/includeMe.h"
-
-#include "rbk/filesystem/filefunction.h"
-#include "rbk/mustache/extra.h"
-
-#include "mail/httphandler.h"
-#include "rbk/BoostJson/extra.h"
 #include "rbk/HTTP/select2.h"
+#include "rbk/Sodium/crypto.h"
+#include "rbk/filesystem/filefunction.h"
+#include "rbk/fmtExtra/includeMe.h"
 #include "rbk/minMysql/min_mysql.h"
 #include "rbk/minMysql/sqlcomposer.h"
+#include "rbk/mustache/extra.h"
+
+#include "boost/json.hpp"
 
 extern DB* mainDB;
 namespace bj = boost::json;
@@ -62,6 +63,7 @@ void login(PMFCGI& status, Payload& payload) {
 	auto       res = fileGetContents2("pages/login.html"s, false, 0);
 	bj::object json;
 	json["DEFAULT_HEADER"] = defaultHeader();
+	json["BASE_PATH"]      = conf().http.basePath;
 
 	if (auto error = status.get.get("error"); error) {
 		auto errorCode = error.val->toUInt();
@@ -85,7 +87,8 @@ void login(PMFCGI& status, Payload& payload) {
 }
 
 void manageUsers(PMFCGI& status, Payload& payload) {
-	if (!dk().user->isManager()) {
+
+	if (!dk().user->can(Action::manageUser)) {
 		dk().user->auditTrail("tried to access user management", ErrorCode::privilegeError);
 		dk().user->logout();
 	}
@@ -105,19 +108,21 @@ void manageUsers(PMFCGI& status, Payload& payload) {
 
 void index(PMFCGI& status, Payload& payload) {
 	payload.setStandardHeaders();
+	if (!dk().user->usageOk(true)) {
+		return;
+	}
 
 	auto       res = fileGetContents2("pages/index.html"s, false, 0);
 	bj::object json;
 	json["DEFAULT_HEADER"] = defaultHeader();
-	json["BLOCK_IP"]       = BLOCK_IP();
-	json["ALL_DB"]         = allDatabaseAccess();
 	json["PANEL_HEADER"]   = panelHeader();
 	json["MAIN_MENU"]      = mainMenu();
-	json["USERS_BUTTON"]   = userManageButton();
-	json["COGS_ICON"]      = cogsIcon();
-	json["PLUS_ICON"]      = plusIcon();
-	json["BACKUP_ICON"]    = backupIcon();
-	json["MAIL_ICON"]      = mailIcon();
+	//TODO addManageUserPlus ?
+	//json["USERS_BUTTON"]   = userManageButton();
+	json["COGS_ICON"]   = cogsIcon();
+	json["PLUS_ICON"]   = plusIcon();
+	json["BACKUP_ICON"] = backupIcon();
+	json["MAIL_ICON"]   = mailIcon();
 
 	(void)status;
 	payload.statusCode = 200;
@@ -127,6 +132,7 @@ void index(PMFCGI& status, Payload& payload) {
 void prePhase1(PMFCGI& status, Payload& payload) {
 	dk().reset();
 	dk().payload = &payload;
+	dk().status  = &status;
 	status.decodeGet();
 	status.extractCookies();
 	status.decodePost();
@@ -136,7 +142,7 @@ void prePhase1(PMFCGI& status, Payload& payload) {
 bool loginManager(PMFCGI& status, Payload& payload) {
 	if (auto session = status.cookies->get("session"); session) {
 		auto sessionId = session.val->toStdString();
-		dk().user      = DiterUser::fromSession(sessionId);
+		dk().user      = TUser::fromSession(sessionId);
 		if (!dk().user) { //invalid session
 			payload.headers.deleteCookie("session");
 			payload.setStandardHeaders();
@@ -168,6 +174,7 @@ bool loginManager(PMFCGI& status, Payload& payload) {
 			//This is the list of URL for which we allow NON LOGGED IN USER
 			static const mapV2<QString, bool> allowed = {
 			    {"login", true},
+			    {"register", true},
 			    {"favicon.ico", true},
 			};
 			if (allowed.contains(path)) {
@@ -188,7 +195,16 @@ bool loginManager(PMFCGI& status, Payload& payload) {
 	payload.redirect("/login");
 	return false;
 }
+//TODO
+void changeUser() {
+}
 
+/**
+ * @brief createUser is for when we CREATE from the panel as a super user
+ * the other function is REGISTER user which is the one the user call to create itself
+ * @param status
+ * @param payload
+ */
 void createUser(PMFCGI& status, Payload& payload) {
 	auto decoder = parseJson(status.body);
 	if (decoder.position) {
@@ -196,12 +212,13 @@ void createUser(PMFCGI& status, Payload& payload) {
 	}
 	auto& json = decoder.json;
 
-	auto       email    = QS(json.at("email")).trimmed();
-	auto       password = QS(json.at("password")).trimmed();
-	auto       level    = magic_enum::fromString<DiterUser::Level>(QS(json.at("level")));
+	TUser newUser;
+	newUser.fromJson(json.as_object());
+	auto password = QS(json.at("password")).trimmed();
+
 	bj::object res;
 
-	auto newUser = dk().user->createUser(email, password, level);
+	dk().user->createUser(newUser, password);
 	if (newUser.getErrorCode() != ErrorCode::ok) {
 		res["error"] = true;
 	}
@@ -213,13 +230,17 @@ void updateUserPassword(PMFCGI& status, Payload& payload) {
 	auto newPassword = status.post.rq("newPassword").trimmed();
 	auto userId      = status.post.rq<uint>("userId");
 
-	//we need either ad admin or a user with access to that domain
-	if (!dk().user->canManage(userId)) {
+	auto user = TUser::createFromId(userId);
+
+	if (!dk().user->can(Action::manageUser)) {
+		throw HttpException("The abuse has been reported");
+	}
+	//only higher ranking user can manage the lower one
+	if (!dk().user->isAtLeast(user->getDuty())) {
 		throw HttpException("The abuse has been reported");
 	}
 
 	bj::object res;
-	auto       user = DiterUser::createFromId(userId);
 	if (!user->changePassword(newPassword)) {
 		res["error"]   = true;
 		res["message"] = "cry";
@@ -260,6 +281,88 @@ void help(PMFCGI& status, Payload& payload) {
 	mustache(res.content, payload.html, json);
 }
 
+void _register(PMFCGI& status, Payload& payload) {
+	payload.setStandardHeaders();
+	auto       res = fileGetContents2("pages/register.html"s, false, 0);
+	bj::object json;
+	json["DEFAULT_HEADER"] = defaultHeader();
+	json["BASE_PATH"]      = conf().http.basePath;
+
+	(void)status;
+	payload.statusCode = 200;
+	mustache(res.content, payload.html, json);
+}
+
+void verify2FA(PMFCGI& status, Payload& payload) {
+	payload.setStandardHeaders();
+	auto       res = fileGetContents2("pages/verify2FA.html"s, false, 0);
+	bj::object json;
+	json["DEFAULT_HEADER"] = defaultHeader();
+	json["BASE_PATH"]      = conf().http.basePath;
+
+	(void)status;
+	payload.statusCode = 200;
+	mustache(res.content, payload.html, json);
+}
+
+/**
+ * @brief verifyEmail this is the endpoint when you click on the link inside the email
+ * therefore we have to extract the email and the code from the URL
+ * This endpoint must be able to work also without any user logged in
+ */
+void verifyEmail(PMFCGI& status, Payload& payload) {
+	// {
+	// 	auto e1  = encode("admin@seisho.us", conf().cryptKey);
+	// 	auto b1  = QByteArray::fromStdString(e1);
+	// 	auto e64 = b1.toBase64(QByteArray::Base64Option::Base64UrlEncoding);
+
+	// 	auto e65 = QByteArray::fromBase64(e64, QByteArray::Base64Option::Base64UrlEncoding);
+	// 	auto b2  = e65.toStdString();
+	// 	auto e2  = decode(b2, conf().cryptKey);
+	// 	(void)e2;
+	// }
+
+	std::string email;
+	//better to not allow a clear email to go around, so we encrypt it with the system wide PP
+	{
+		auto raw = status.get.rq<QByteArray>("email");
+		auto e64 = QByteArray::fromBase64(raw, QByteArray::Base64Option::Base64UrlEncoding);
+		email    = decode(e64.toStdString(), conf().cryptKey);
+	}
+
+	auto code = status.get.rq("code");
+
+	TUser user;
+	if (user.fromEmail(email) != ErrorCode::ok) {
+		throw HttpException("invalid email");
+	}
+	if (user.verifyEmail(code)) {
+		user.setLogged();
+		user.setMailVerified();
+		userAuditTrail(user.getId(), F("user {} SUCCESSFULL login", user.getEmail()), ErrorCode::ok);
+		payload.redirect("/index");
+	} else {
+		throw HttpException("invalid code");
+	}
+}
+
+/**
+ * this is called from the panel when the user after the initial registration is redirected to the second page that ask for the email code
+ */
+void verifyEmailCode(PMFCGI& status, Payload& payload) {
+	auto code = status.post.rq("code");
+
+	bj::object json;
+	if (dk().user->verifyEmail(code)) {
+		json["success"] = true;
+		json["message"] = "ok";
+	} else {
+		json["success"] = false;
+		json["message"] = "invalid email verification code!";
+	}
+	payload.html = boost::json::serialize(json);
+}
+
 void dynamicInterfaceJs(PMFCGI& status, Payload& payload) {
 	(void)status;
 	payload.setStandardHeaders();
@@ -274,6 +377,12 @@ void dynamicInterfaceJs(PMFCGI& status, Payload& payload) {
 	payload.setCacheHeader(conf().http.staticFileCacheTTL);
 }
 
+bool common1(PMFCGI& status, Payload& payload) {
+	(void)status;
+	(void)payload;
+	return dk().user->usageOk(true);
+}
+
 void listeningLoop() {
 	Beast b1;
 
@@ -282,9 +391,19 @@ void listeningLoop() {
 	r.insert({"", index});
 	b1.conf.routingSimple.insert({"index", index});
 	b1.conf.routingSimple.insert({"login", login});
+	b1.conf.routingSimple.insert({"register", _register});
 
 	b1.conf.routingSimple.insert({"help", help});
 	b1.conf.routingSimple.insert({"credits", credits});
+
+	b1.conf.routingSimple.insert({"verifyEmail", verifyEmail});
+	b1.conf.routingSimple.insert({"verifyEmailCode", verifyEmailCode});
+
+	b1.conf.routingSimple.insert({"verify2FA", verify2FA});
+
+	b1.conf.routingSimple.insert({"enable2FA_P1", enable2FA_P1});
+	b1.conf.routingSimple.insert({"enable2FA_P2", enable2FA_P2});
+	b1.conf.routingSimple.insert({"enable2FA_P3", enable2FA_P3});
 
 	b1.conf.routingSimple.insert({"ajax/userList", userList});
 
@@ -301,6 +420,7 @@ void listeningLoop() {
 
 	b1.conf.prePhase1    = prePhase1;
 	b1.conf.loginManager = loginManager;
+	b1.conf.common1      = common1;
 
 	if (!conf().http.worker) {
 		throw ExceptionV2("invalid worker number, must be bigger than 0");
