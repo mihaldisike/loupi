@@ -13,6 +13,8 @@ exists(local.pri){
 
 QT += websockets
 
+#zypper in sodium-devel
+LIBS += -lsodium
 LIBS += -lcrypt
 
 QMAKE_LFLAGS += -B/usr/bin/mold.d/
@@ -34,6 +36,7 @@ SOURCES += \
         class/adminfunction.cpp \
         class/datakart.cpp \
         class/panelfunction.cpp \
+        class/totp.cpp \
         class/tuser.cpp \
         class/useraudittrail.cpp \
         config.cpp \
@@ -55,6 +58,7 @@ HEADERS += \
     class/adminfunction.h \
     class/datakart.h \
     class/panelfunction.h \
+    class/totp.h \
     class/tuser.h \
     class/useraudittrail.h \
     config.h \

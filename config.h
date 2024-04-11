@@ -58,8 +58,14 @@ class Config {
 	Http              http;
 	Devel             devel;
 	//This is the pepper used in the password, maybe we should rehash it and not use the plain one provided in the config...
+	//DO NOT USE FOR ANYTHING ELSE!!!!
 	std::string pp;
-	u32         userSessionTTL = 3600 * 24 * 31; //31 days
+
+	//This is the cryptKey, to be used whenever we need to send data to the client
+	// we can even change it as encrypted data sent around is not supposed to last long ?
+	std::string cryptKey;
+
+	u32 userSessionTTL = 3600 * 24 * 31; //31 days
 
 	Config();
 };

@@ -3,6 +3,7 @@
 #include "config.h"
 #include "datakart.h"
 #include "rbk/BoostJson/extra.h"
+#include "rbk/HTTP/PMFCGI.h"
 #include "rbk/HTTP/Payload.h"
 #include "rbk/QStacker/httpexception.h"
 #include "rbk/caching/apcu2.h"
@@ -11,22 +12,11 @@
 #include "rbk/minMysql/min_mysql.h"
 #include "rbk/minMysql/sqlcomposer.h"
 #include "rbk/misc/b64.h"
+#include <QCryptographicHash>
 #include <crypt.h>
 
 extern DB* mainDB;
 using namespace std;
-
-QByteArray crypt1_512(const QString& password, const std::string& salt) {
-	crypt_data data;
-	memset(&data, 0, sizeof(data));
-
-	return crypt_r(password.toUtf8().data(), salt.c_str(), &data);
-}
-
-QByteArray crypt2_512(const QString& password) {
-	auto sale = "$6$" + salt(16);
-	return crypt1_512(password, sale);
-}
 
 // vectorV2<DiterUser> DiterUser::getAdminAndManager() {
 // 	vectorV2<DiterUser> users;
@@ -70,6 +60,14 @@ void TUser::fromRow(const sqlRow& row) {
 	row.rq("id", id);
 	row.rq("enabled", enabled);
 	row.rq("email", email);
+	row.rq("name", name);
+	row.rq("surname", surname);
+	row.rq("geoname_cid", geoname_cid);
+	row.rq("phone", phone);
+	row.rq("is_verified_email", is_verified_email);
+	row.rq("is_verified_phone", is_verified_phone);
+	row.rq("is_verified_OTP", is_verified_OTP);
+	row.rq("subscriptionValidUntil", subscriptionValidUntil);
 }
 
 ErrorCode TUser::fromEmail(const QStringAdt& _email) {
@@ -305,11 +303,6 @@ bool TUser::changePassword(const QString& password) {
 	c.setTable("user");
 	c.where->push("email", email);
 	c.push({{"hashed"}, SScol::Value{base64this(crypt2(email, password)).toStdString(), true}});
-	{
-		//until we can use the cpp session storage we will use the htaccess system
-		auto crypt2 = crypt2_512(password);
-		c.push({{"crypt"}, SScol::Value{base64this(crypt2).toStdString(), true}});
-	}
 	mainDB->query(c.composeUpdate());
 	return true;
 }
@@ -364,4 +357,85 @@ TUser::Duty TUser::getDuty() const {
 
 bool TUser::isSudosu() const {
 	return getDuty() == Duty::sudosu;
+}
+
+bool TUser::isEnabled() const {
+	return enabled;
+}
+
+bool TUser::isVerifiedEmail() const {
+	return is_verified_email;
+}
+
+bool TUser::isVerifiedPhone() const {
+	return is_verified_phone;
+}
+
+bool TUser::isSubscriptionActive() const {
+	return subscriptionValidUntil > QDateTime::currentSecsSinceEpoch();
+}
+
+bool TUser::isEnabled2Fa() const {
+	return is_verified_OTP;
+}
+
+QString TUser::genEmailVerifyCode() const {
+	auto base = F8("{}{}{}", email, id, conf().pp);
+	auto hex  = QCryptographicHash::hash(base, QCryptographicHash::Algorithm::Sha1).toHex();
+	hex.truncate(8);
+	return hex;
+}
+
+bool TUser::verifyEmail(const QString& code) {
+	auto ref = genEmailVerifyCode();
+	return ref == code;
+}
+
+void TUser::setMailVerified() {
+	is_verified_email = true;
+	SqlComposer c(mainDB);
+	c.setTable("user");
+	c.where->push("id", id);
+	c.push("is_verified_email", is_verified_email);
+	mainDB->query(c.composeUpdate());
+}
+
+bool redirectIfMismatch(const QString& path, const QString& target, bool redirect) {
+	if (path != target) {
+		if (redirect) {
+			dk().payload->redirect(target);
+		}
+		return true;
+	}
+	return false;
+}
+
+bool TUser::usageOk(bool redirect) const {
+	auto path = dk().status->url.url.path();
+
+	if (!isEnabled()) {
+		QString target = "/userDisabled";
+		return !redirectIfMismatch(path, target, redirect);
+	}
+
+	if (!isVerifiedEmail()) {
+		QString target = "/verifyEmail";
+		return !redirectIfMismatch(path, target, redirect);
+	}
+
+	if (!isEnabled2Fa()) {
+		QString target = "/verify2FA";
+		return !redirectIfMismatch(path, target, redirect);
+	}
+
+	if (!isSubscriptionActive()) {
+		QString target = "/enableSubscription";
+		return !redirectIfMismatch(path, target, redirect);
+	}
+
+	return true;
+}
+
+void TUser::setLogged(bool newLogged) {
+	logged = newLogged;
 }

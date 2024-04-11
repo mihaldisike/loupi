@@ -89,8 +89,28 @@ class TUser : public Cachable {
 
 	QString getEmail() const;
 
-	Duty getDuty() const;
-	bool isSudosu() const;
+	[[nodiscard]] Duty getDuty() const;
+	[[nodiscard]] bool isSudosu() const;
+
+	[[nodiscard]] bool isEnabled() const;
+	[[nodiscard]] bool isVerifiedEmail() const;
+	[[nodiscard]] bool isVerifiedPhone() const;
+	[[nodiscard]] bool isSubscriptionActive() const;
+	[[nodiscard]] bool isEnabled2Fa() const;
+
+	QString genEmailVerifyCode() const;
+	bool    verifyEmail(const QString& code);
+	void    setMailVerified();
+
+	/**
+	 * This will check if the user can access and use the platform
+	 * mail ok
+	 * 2Fa ok
+	 * subscription active
+	 * */
+	[[nodiscard]] bool usageOk(bool redirect = true) const;
+
+	void setLogged(bool newLogged = true);
 
       protected:
 	QString email;
@@ -103,8 +123,9 @@ class TUser : public Cachable {
 	vectorV2<u64> allowedContainers;
 	bool          logged = false;
 
-	u64         id          = 0;
-	u32         geoname_cid = 0;
+	u64         id                     = 0;
+	u32         geoname_cid            = 0;
+	u32         subscriptionValidUntil = 0;
 	std::string phone;
 	std::string name;
 	std::string surname;
@@ -112,6 +133,7 @@ class TUser : public Cachable {
 	std::string UA;
 	bool        is_verified_email = false;
 	bool        is_verified_phone = false;
+	bool        is_verified_OTP   = false;
 
 	//only loaded on demand
 	QString notes;
