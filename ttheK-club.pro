@@ -5,6 +5,7 @@ CONFIG += c++2b cmdline
 WITH_BOOST_BEAST = true
 DEFINES += WITH_REPROC
 WITH_REPROC = true
+WITH_SODIUM = true
 
 include(rbk/rbk.pri)
 exists(local.pri){
@@ -13,8 +14,6 @@ exists(local.pri){
 
 QT += websockets
 
-#zypper in sodium-devel
-LIBS += -lsodium
 LIBS += -lcrypt
 
 QMAKE_LFLAGS += -B/usr/bin/mold.d/
