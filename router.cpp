@@ -364,6 +364,35 @@ void verifyEmailCode(PMFCGI& status, Payload& payload) {
 	payload.html = boost::json::serialize(json);
 }
 
+void verifyEmailLink(PMFCGI& status, Payload& payload) {
+	payload.statusCode = 200;
+
+	auto email = status.post.rq("email");
+	auto code  = status.post.rq("code");
+
+	auto       res = fileGetContents2("pages/default.html"s, false, 0);
+	bj::object json;
+	json["DEFAULT_HEADER"] = defaultHeader();
+	json["BASE_PATH"]      = conf().http.basePath;
+
+	TUser user;
+	if (user.fromEmail(email) != ErrorCode::ok) {
+		json["MESSAGE"] = "invalid email";
+
+		mustache(res.content, payload.html, json);
+	}
+
+	if (user.verifyEmail(code)) {
+		user.setMailVerified();
+		payload.redirect("/index");
+		return;
+	}
+
+	payload.setStandardHeaders();
+	json["MESSAGE"] = "invalid email verification code!";
+	mustache(res.content, payload.html, json);
+}
+
 void dynamicInterfaceJs(PMFCGI& status, Payload& payload) {
 	(void)status;
 	payload.setStandardHeaders();
@@ -397,13 +426,14 @@ void listeningLoop() {
 	b1.conf.routingSimple.insert({"help", help});
 	b1.conf.routingSimple.insert({"credits", credits});
 
-    /**
-     * Questa è una pagina HTML liscia
-     */
+	/**
+	 * Questa è una pagina HTML liscia
+	 */
 	b1.conf.routingSimple.insert({"verifyEmail", verifyEmail});
 	b1.conf.routingSimple.insert({"verifyEmailCode", verifyEmailCode});
+	b1.conf.routingSimple.insert({"verifyEmailLink", verifyEmailLink});
 
-    //This is an actual web page that will glue and provide the interaction for the steps 1,2,3
+	//This is an actual web page that will glue and provide the interaction for the steps 1,2,3
 	b1.conf.routingSimple.insert({"verify2FA", verify2FA});
 
 	b1.conf.routingSimple.insert({"enable2FA_P1", enable2FA_P1});
