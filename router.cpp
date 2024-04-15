@@ -306,44 +306,18 @@ void verify2FA(PMFCGI& status, Payload& payload) {
 }
 
 /**
- * @brief verifyEmail this is the endpoint when you click on the link inside the email
- * therefore we have to extract the email and the code from the URL
- * This endpoint must be able to work also without any user logged in
+ * @brief verifyEmail this is the page to handle the verification of the email
  */
 void verifyEmail(PMFCGI& status, Payload& payload) {
-	// {
-	// 	auto e1  = encode("admin@seisho.us", conf().cryptKey);
-	// 	auto b1  = QByteArray::fromStdString(e1);
-	// 	auto e64 = b1.toBase64(QByteArray::Base64Option::Base64UrlEncoding);
+	payload.setStandardHeaders();
+	auto       res = fileGetContents2("pages/verifyEmail.html"s, false, 0);
+	bj::object json;
+	json["DEFAULT_HEADER"] = defaultHeader();
+	json["BASE_PATH"]      = conf().http.basePath;
 
-	// 	auto e65 = QByteArray::fromBase64(e64, QByteArray::Base64Option::Base64UrlEncoding);
-	// 	auto b2  = e65.toStdString();
-	// 	auto e2  = decode(b2, conf().cryptKey);
-	// 	(void)e2;
-	// }
-
-	std::string email;
-	//better to not allow a clear email to go around, so we encrypt it with the system wide PP
-	{
-		auto raw = status.get.rq<QByteArray>("email");
-		auto e64 = QByteArray::fromBase64(raw, QByteArray::Base64Option::Base64UrlEncoding);
-		email    = decode(e64.toStdString(), conf().cryptKey);
-	}
-
-	auto code = status.get.rq("code");
-
-	TUser user;
-	if (user.fromEmail(email) != ErrorCode::ok) {
-		throw HttpException("invalid email");
-	}
-	if (user.verifyEmail(code)) {
-		user.setLogged();
-		user.setMailVerified();
-		userAuditTrail(user.getId(), F("user {} SUCCESSFULL login", user.getEmail()), ErrorCode::ok);
-		payload.redirect("/index");
-	} else {
-		throw HttpException("invalid code");
-	}
+	(void)status;
+	payload.statusCode = 200;
+	mustache(res.content, payload.html, json);
 }
 
 /**
@@ -364,26 +338,57 @@ void verifyEmailCode(PMFCGI& status, Payload& payload) {
 	payload.html = boost::json::serialize(json);
 }
 
+/**
+ * @brief verifyEmailLink is to be called from the link INSIDE the email
+ * This endpoint must be able to work also without any user logged in
+ * @param status
+ * @param payload
+ */
 void verifyEmailLink(PMFCGI& status, Payload& payload) {
+
+	// {
+	// 	auto e1  = encode("admin@seisho.us", conf().cryptKey);
+	// 	auto b1  = QByteArray::fromStdString(e1);
+	// 	auto e64 = b1.toBase64(QByteArray::Base64Option::Base64UrlEncoding);
+
+	// 	auto e65 = QByteArray::fromBase64(e64, QByteArray::Base64Option::Base64UrlEncoding);
+	// 	auto b2  = e65.toStdString();
+	// 	auto e2  = decode(b2, conf().cryptKey);
+	// 	(void)e2;
+	// }
+
 	payload.statusCode = 200;
-
-	auto email = status.post.rq("email");
-	auto code  = status.post.rq("code");
-
-	auto       res = fileGetContents2("pages/default.html"s, false, 0);
+	auto       res     = fileGetContents2("pages/default.html"s, false, 0);
 	bj::object json;
 	json["DEFAULT_HEADER"] = defaultHeader();
 	json["BASE_PATH"]      = conf().http.basePath;
 
-	TUser user;
-	if (user.fromEmail(email) != ErrorCode::ok) {
-		json["MESSAGE"] = "invalid email";
-
-		mustache(res.content, payload.html, json);
+	std::string email;
+	//better to not allow a clear email to go around, so we encrypt it with the system wide PP
+	{
+		auto raw     = status.get.rq<QByteArray>("email");
+		auto e64     = QByteArray::fromBase64(raw, QByteArray::Base64Option::Base64UrlEncoding);
+		auto decoded = decode(e64.toStdString(), conf().cryptKey);
+		if (!decoded.has_value()) {
+			json["MESSAGE"]      = "impossible to decode, please ask for a new confirmation email";
+			json["redirectLink"] = "/verifyEmail";
+			mustache(res.content, payload.html, json);
+			return;
+		}
+		email = decoded.value();
 	}
 
-	if (user.verifyEmail(code)) {
-		user.setMailVerified();
+	auto code = status.post.rq("code");
+
+	TUser* user = dk().user.get();
+	if (user->fromEmail(email) != ErrorCode::ok) {
+		json["MESSAGE"] = "invalid email";
+		mustache(res.content, payload.html, json);
+		return;
+	}
+
+	if (user->verifyEmail(code)) {
+		user->setMailVerified();
 		payload.redirect("/index");
 		return;
 	}
