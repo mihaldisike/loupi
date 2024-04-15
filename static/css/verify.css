@@ -1,0 +1,162 @@
+/*https://codepen.io/anon/embed/PJGqdE?height=500&theme-id=1&slug-hash=PJGqdE&default-tab=result#result-box shoutout*/
+@import url("https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@300;400;500;600&display=swap");
+* {
+    outline: none;
+    box-sizing: border-box;
+}
+
+:root {
+    --body-font: "Alegreya Sans", sans-serif;
+    --theme-bg: #1f1d2b;
+    --body-color: #fff;
+    --body-primary: #1E5DA5;
+    --menu-color: #808191;
+    --icon-bg : #000;
+    --button-bg: #353340;
+    --admin-bg: #ff7551;
+    --manager-bg: #6c5ecf;
+    --user-svg-bg: #32a7e2;
+    --border-color: rgb(128 129 145 / 24%);
+    --video-bg: #252936;
+    --delay: 0s;
+    --olive: #9FF61D;
+}
+
+
+input {
+    height: 40px;
+    display: flex;
+    max-width: 300px;
+    border: none;
+    background-color: var(--button-bg);
+    border-radius: 8px;
+    font-family: var(--body-font);
+    font-size: 18px;
+    font-weight: 500;
+    padding: 0 40px 0 16px;
+    box-shadow: 0 0 0 2px rgba(134, 140, 160, 0.02);
+    color: #fff;
+    margin: 10px 10px 10px 0;
+
+}
+
+input.login-button {
+    padding: 0 20px 0 20px;
+
+}
+
+body {
+    font-family: var(--body-font);
+    color: var(--body-color);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    /*background-blend-mode: color-dodge;*/
+    /*background-color: rgba(18, 21, 39, 0.86);*/
+    background-color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    padding: 1em 1em;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+}
+
+
+body::before {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(163deg, #c9c8cd 21%, rgba(41, 8, 241, 0.11) 64%);
+    opacity: 0.4;
+    content: "";
+    z-index: -1;
+
+}
+
+.container {
+    background-color: var(--body-primary);
+    /*background: linear-gradient(180deg, #000, #00000052);*/
+    max-width: 1240px;
+    max-height: 900px;
+    height: 95vh;
+    display: inline;
+    overflow: hidden;
+    width: 100%;
+    border-radius: 20px;
+    font-size: 15px;
+    font-weight: 500;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    position: relative;
+    padding: 5%;
+}
+
+html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+
+.button {
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 2.5vmin;
+    display: inline-block;
+    position: relative;
+    border: 3px solid white;
+    box-shadow: -0.5vmin 0.5vmin 0 rgba(255, 255, 255, 0.5);
+    background: transparent;
+    margin-top: 5vmin;
+    mix-blend-mode: lighten;
+    color: white;
+    padding: 2vmin 2vmin 1.8vmin 2vmin;
+    letter-spacing: 0.1em;
+    text-shadow: none;
+    line-height: 1;
+    transform: translate3d(0.5vmin, -0.5vmin, 0);
+    transition: all 100ms linear;
+    text-decoration: none;
+}
+
+/*.button.register {
+    margin-top: 2vmin;
+}*/
+
+.main-header.register {
+    display: inline;
+    margin-right: 15px;
+}
+
+.button:hover {
+    transform: translate3d(1vmin, -1vmin, 0);
+    box-shadow: -1vmin 1vmin 0 rgba(255, 255, 255, 0.5);
+    background: white;
+    color: black;
+}
+.button:active {
+    transform: translate3d(0px, 0px, 0);
+    box-shadow: 0px 0px 0 rgba(255, 255, 255, 0.5);
+}
+
+.main-header {
+    display: inherit;
+    font-size: 40px;
+    color: #fff;
+    font-weight: 700;
+    padding-bottom: 20px;
+    border-bottom: none;
+    text-align: center;
+}
+
+#tthek_L_white {
+    max-width: 180px;
+}
+
+.logo {
+    text-align: center;
+}
