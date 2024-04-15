@@ -416,16 +416,6 @@ body.light-mode .video-bg:before {
     flex-grow: 1;
 }
 
-.menu-link-main {
-    text-decoration: none;
-    color: var(--theme-color);
-    padding: 0 30px;
-}
-@media screen and (max-width: 1055px) {
-    .menu-link-main {
-        display: none;
-    }
-}
 
 .content-wrapper {
     display: flex;

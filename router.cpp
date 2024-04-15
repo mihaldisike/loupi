@@ -348,6 +348,7 @@ void verifyEmail(PMFCGI& status, Payload& payload) {
 
 /**
  * this is called from the panel when the user after the initial registration is redirected to the second page that ask for the email code
+ *
  */
 void verifyEmailCode(PMFCGI& status, Payload& payload) {
 	auto code = status.post.rq("code");
@@ -396,9 +397,13 @@ void listeningLoop() {
 	b1.conf.routingSimple.insert({"help", help});
 	b1.conf.routingSimple.insert({"credits", credits});
 
+    /**
+     * Questa è una pagina HTML liscia
+     */
 	b1.conf.routingSimple.insert({"verifyEmail", verifyEmail});
 	b1.conf.routingSimple.insert({"verifyEmailCode", verifyEmailCode});
 
+    //This is an actual web page that will glue and provide the interaction for the steps 1,2,3
 	b1.conf.routingSimple.insert({"verify2FA", verify2FA});
 
 	b1.conf.routingSimple.insert({"enable2FA_P1", enable2FA_P1});

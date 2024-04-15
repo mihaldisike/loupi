@@ -411,6 +411,10 @@ bool redirectIfMismatch(const QString& path, const QString& target, bool redirec
 }
 
 bool TUser::usageOk(bool redirect) const {
+    if(!isLogged()){
+        //user is not logged IN, so no need for the check it is going into login...
+        return true;
+    }
 	auto path = dk().status->url.url.path();
 
 	if (!isEnabled()) {
