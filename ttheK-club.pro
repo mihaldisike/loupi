@@ -1,10 +1,8 @@
-QT = core network
+QT = core
 
 CONFIG += c++2b cmdline
 
 WITH_BOOST_BEAST = true
-DEFINES += WITH_REPROC
-WITH_REPROC = true
 WITH_SODIUM = true
 
 include(rbk/rbk.pri)
@@ -12,12 +10,10 @@ exists(local.pri){
     include(local.pri)
 }
 
-QT += websockets
 
-LIBS += -lcrypt
+LIBS += -L'$$PWD/cotp' -lcotp
 
 QMAKE_LFLAGS += -B/usr/bin/mold.d/
-
 QMAKE_CXX = g++-13
 QMAKE_CC = gcc-13
 
@@ -46,11 +42,6 @@ SOURCES += \
         router.cpp \
         test/test.cpp \
         test/user.cpp
-
-# Default rules for deployment.
-qnx: target.path = /tmp/$${TARGET}/bin
-else: unix:!android: target.path = /opt/$${TARGET}/bin
-!isEmpty(target.path): INSTALLS += target
 
 HEADERS += \
     class/ErrorCode.h \

@@ -10,8 +10,10 @@
 #include "handler/ajax.h"
 #include "mail/httphandler.h"
 
+#include "boost/json.hpp"
 #include "rbk/BoostJson/extra.h"
 #include "rbk/HTTP/PMFCGI.h"
+#include "rbk/HTTP/Payload.h"
 #include "rbk/HTTP/beast.h"
 #include "rbk/HTTP/router.h"
 #include "rbk/HTTP/select2.h"
@@ -21,8 +23,6 @@
 #include "rbk/minMysql/min_mysql.h"
 #include "rbk/minMysql/sqlcomposer.h"
 #include "rbk/mustache/extra.h"
-
-#include "boost/json.hpp"
 
 extern DB* mainDB;
 namespace bj = boost::json;
@@ -139,6 +139,32 @@ void prePhase1(PMFCGI& status, Payload& payload) {
 	payload.setStandardHeaders();
 }
 
+bool whitelistedResources(PMFCGI& status, Payload& payload) {
+	(void)payload;
+	auto path = status.url.url.path().mid(1);
+	{
+		//This is the list of URL for which we allow NON LOGGED IN USER
+		static const mapV2<QString, bool> allowed = {
+		    {"login", true},
+		    {"register", true},
+		    {"favicon.ico", true},
+		};
+		if (allowed.contains(path)) {
+			return true;
+		}
+	}
+	{
+		//we can also whitelist entire folder
+		static const vector<QString> folders = {"js/", "css/", "img/"};
+		for (auto& folder : folders) {
+			if (path.startsWith(folder)) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 bool loginManager(PMFCGI& status, Payload& payload) {
 	if (auto session = status.cookies->get("session"); session) {
 		auto sessionId = session.val->toStdString();
@@ -168,28 +194,8 @@ bool loginManager(PMFCGI& status, Payload& payload) {
 		return true;
 	}
 
-	{
-		auto path = status.url.url.path().mid(1);
-		{
-			//This is the list of URL for which we allow NON LOGGED IN USER
-			static const mapV2<QString, bool> allowed = {
-			    {"login", true},
-			    {"register", true},
-			    {"favicon.ico", true},
-			};
-			if (allowed.contains(path)) {
-				return true;
-			}
-		}
-		{
-			//we can also whitelist entire folder
-			static const vector<QString> folders = {"js/", "css/", "img/"};
-			for (auto& folder : folders) {
-				if (path.startsWith(folder)) {
-					return true;
-				}
-			}
-		}
+	if (whitelistedResources(status, payload)) {
+		return true;
 	}
 
 	payload.redirect("/login");
@@ -297,8 +303,9 @@ void verify2FA(PMFCGI& status, Payload& payload) {
 	payload.setStandardHeaders();
 	auto       res = fileGetContents2("pages/verify2FA.html"s, false, 0);
 	bj::object json;
-	json["DEFAULT_HEADER"] = defaultHeader();
-	json["BASE_PATH"]      = conf().http.basePath;
+	json["DEFAULT_HEADER"]     = defaultHeader();
+	json["BASE_PATH"]          = conf().http.basePath;
+	json["2FA_Initial_QrCode"] = generate2FAQrCode(dk().user.get());
 
 	(void)status;
 	payload.statusCode = 200;
@@ -415,6 +422,11 @@ void dynamicInterfaceJs(PMFCGI& status, Payload& payload) {
 bool common1(PMFCGI& status, Payload& payload) {
 	(void)status;
 	(void)payload;
+
+	if (whitelistedResources(status, payload)) {
+		return true;
+	}
+
 	return dk().user->usageOk(true);
 }
 

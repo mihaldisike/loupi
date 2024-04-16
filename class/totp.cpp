@@ -1,5 +1,19 @@
 #include "totp.h"
 
+#include "cotp/cotp.hpp"
+#include "cotp/deps/QR-Code-generator/qrcodegen.hpp"
+#include "cotp/otp_factory.hpp"
+#include "cotp/otp_uri.hpp"
+#include "cotp/qr_code.hpp"
+
+#include "class/datakart.h"
+#include "class/tuser.h"
+
+#include <QCryptographicHash>
+
+#include "rbk/BoostJson/extra.h"
+#include "rbk/HTTP/Payload.h"
+
 /**
  * The enable2FA_PX function only return an ajax status to proceed to next step and say
  * if the current one was ok or not,
@@ -7,6 +21,52 @@
  * {{{payload2FA}}}
  */
 
+//The secret must be DIFFERENT for each user! Same secret = Same Code!!!
+std::string genBase32Secret(TUser* user) {
+	auto sha = QCryptographicHash::hash(QByteArray::number(user->getId()), QCryptographicHash::Algorithm::Sha1);
+	return sha.toHex().right(16).toUpper().toStdString();
+}
+
+std::shared_ptr<cotp::TOTP> getTOTP(TUser* user) {
+	(void)user;
+	const int   INTERVAL = 30;
+	const int   DIGITS   = 6;
+	auto        y        = genBase32Secret(user);
+	//std::string x        = "THISISASECRET345";
+	//SHA1 because google auth is retarded as of 2024
+	return std::make_shared<cotp::TOTP>(y, "SHA1", DIGITS, INTERVAL);
+}
+
+//	auto now = time(NULL);
+
+/**
+ * @brief generate2FAQrCode
+ */
+std::string generate2FAQrCode(TUser* user) {
+	auto totp = getTOTP(user);
+
+	totp->set_account(user->getEmail().toStdString());
+	totp->set_issuer("tthek.com");
+	auto uri = totp->build_uri();
+
+	static const cotp::QR_decoration decoration = {R"DECO(<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="%viewbox%" id="FA_QrSVG" stroke="none">
+	<rect width="100%" height="100%" fill="#FFFFFF"/>
+	<g transform="translate(%translate%)">
+		%qr_code%
+	</g>
+</svg>
+)DECO",
+	                                               1000,
+	                                               1000,
+	                                               0,
+	                                               0};
+
+	cotp::QR_code totp_qr;
+	totp_qr.set_decoration(decoration);
+	totp_qr.set_content(*totp);
+	auto totp_svg = totp_qr.get_svg();
+	return totp_svg;
+}
 
 /**
  * @brief enable2FA_P1 will show the INITIAL QR CODE that the user has to scan into Twilio Authy or whatever he likes to use
@@ -15,7 +75,10 @@
  */
 void enable2FA_P1(PMFCGI& status, Payload& payload) {
 	(void)status;
-	(void)payload;
+	bj::object json;
+	json["success"] = true;
+	json["qrCode"]  = generate2FAQrCode(dk().user.get());
+	payload.html    = boost::json::serialize(json);
 }
 
 /**

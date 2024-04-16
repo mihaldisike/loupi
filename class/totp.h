@@ -4,6 +4,11 @@
 class PMFCGI;
 class Payload;
 
+class TUser;
+#include <string>
+
+std::string generate2FAQrCode(TUser* user);
+
 //The first stage will generate the secret, save into the db and show to the user a QR code
 void enable2FA_P1(PMFCGI& status, Payload& payload);
 

@@ -11,8 +11,6 @@
 #include <fmt/color.h>
 
 #include "rbk/minMysql/runnable.h"
-#include "rbk/misc/executor.h"
-#include <QSslSocket>
 #include <sys/stat.h>
 
 extern Runnable runnable;
@@ -23,18 +21,11 @@ DB*           mainDB = &mainDBVal;
 
 namespace bj = boost::json;
 
-extern bool Execute_printOnError;
-extern bool Execute_logStackTrace;
-
 const Config& conf() {
 	return config;
 }
 
 void initializationCheck() {
-	if (!QSslSocket::supportsSsl()) {
-		auto version = QSslSocket::sslLibraryVersionString();
-		throw ExceptionV2("invalid openSSL version detected:>>" + version + "<<\nAre you sure you have installed libopenssl-3-devel and related library?");
-	}
 }
 
 Config Config::newConfig() {
@@ -78,10 +69,6 @@ void initConfig(const QString& configFile) {
 	mainDB->setConf(config.dbConf);
 	runnable.setConf(mainDB);
 
-	//certain parameter are set in RBK as global because... cry
-	Execute_logStackTrace = config.devel.logStackTrace;
-	Execute_printOnError = config.devel.testMODE = true;
-
 	initializationCheck();
 }
 
@@ -115,10 +102,6 @@ Path::Path() {
 }
 
 void Path::createFolder() {
-
-	auto l = sudo("mkdir -p /srv/access");
-	l.used = true;
-
 	RBK::mkdir(log);
 	RBK::mkdir(script);
 	RBK::mkdir(templates);

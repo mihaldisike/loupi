@@ -875,3 +875,9 @@ body.light-mode .video-bg:before {
     background: var(--scrollbar-bg);
     border-radius: 10px;
 }
+
+
+#FA_QrSVG {
+    width: 512px;
+    border-radius: 14px;
+}
