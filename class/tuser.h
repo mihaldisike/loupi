@@ -101,6 +101,7 @@ class TUser : public Cachable {
 	QString genEmailVerifyCode() const;
 	bool    verifyEmail(const QString& code);
 	void    setMailVerified();
+	void    set2FAEnabled();
 
 	/**
 	 * This will check if the user can access and use the platform

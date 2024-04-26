@@ -5,12 +5,12 @@
 #include "class/totp.h"
 #include "class/tuser.h"
 #include "class/useraudittrail.h"
+
 #include "config.h"
 #include "function.h"
 #include "handler/ajax.h"
 #include "mail/httphandler.h"
 
-#include "boost/json.hpp"
 #include "rbk/BoostJson/extra.h"
 #include "rbk/HTTP/PMFCGI.h"
 #include "rbk/HTTP/Payload.h"
@@ -430,6 +430,7 @@ bool common1(PMFCGI& status, Payload& payload) {
 
 	return dk().user->usageOk(true);
 }
+void enableSubscription(PMFCGI& status, Payload& payload);
 
 void listeningLoop() {
 	Beast b1;
@@ -456,6 +457,8 @@ void listeningLoop() {
 
 	b1.conf.routingSimple.insert({"enable2FA_P2", enable2FA_P2});
 	b1.conf.routingSimple.insert({"enable2FA_P3", enable2FA_P3});
+
+	b1.conf.routingSimple.insert({"enableSubscription", enableSubscription});
 
 	b1.conf.routingSimple.insert({"ajax/userList", userList});
 

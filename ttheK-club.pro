@@ -31,6 +31,7 @@ SOURCES += \
         class/adminfunction.cpp \
         class/datakart.cpp \
         class/panelfunction.cpp \
+        class/stripe.cpp \
         class/totp.cpp \
         class/tuser.cpp \
         class/useraudittrail.cpp \
@@ -48,6 +49,7 @@ HEADERS += \
     class/adminfunction.h \
     class/datakart.h \
     class/panelfunction.h \
+    class/stripe.h \
     class/totp.h \
     class/tuser.h \
     class/useraudittrail.h \

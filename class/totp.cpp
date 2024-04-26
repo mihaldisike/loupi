@@ -154,6 +154,11 @@ void enable2FA_P2(PMFCGI& status, Payload& payload) {
  * @param payload is an ajax that return ok or error
  */
 void enable2FA_P3(PMFCGI& status, Payload& payload) {
-	(void)status;
-	(void)payload;
+	auto ok = status.get.rq<bool>("confirm");
+	if (ok) {
+		dk().user->set2FAEnabled();
+	}
+	bj::object json;
+	json["success"] = ok;
+	payload.html    = boost::json::serialize(json);
 }

@@ -174,7 +174,14 @@ ErrorCode TUser::loadFromId(u64 id_) {
 //TODO at the moment we are NEVER checking again if the user got disabled or something, add something to manage this!
 //In theory every X minute we should reload from DB the info
 DiterUserPtr TUser::fromSession(const std::string& sessionId) {
-	auto user = apcuFetch<TUser>(sessionId);
+	//first look up is to get the user Id from the sessionId
+	auto userId = fetchPOD(sessionId);
+	if (!userId) {
+		userAuditTrail(0, "Invalid session", ErrorCode::invalidSession);
+		return nullptr;
+	}
+
+	auto user = apcuFetch<TUser>("userId:" + userId.value);
 	if (!user) {
 		userAuditTrail(0, "Invalid session", ErrorCode::invalidSession);
 		return nullptr;
@@ -216,7 +223,15 @@ string TUser::registerSession() {
 	userAuditTrail(getId(), F("user {} session stored", email), ErrorCode::ok);
 	//we will just concat the microtime at the end of the salt to be sure is unique...
 	sessionId = F("{}{}", salt(32), QDateTime::currentMSecsSinceEpoch());
-	apcuStore(sessionId, *this, conf().userSessionTTL, true);
+	apcuStore("userId:" + QString::number(id), *this, conf().userSessionTTL, true);
+	APCU::Row row;
+	row.setPOD(QByteArray::number(getId()));
+	row.key = sessionId;
+	row.setTTL(conf().userSessionTTL);
+	row.persistent = true;
+
+	apcuStore(row);
+
 	return sessionId;
 }
 
@@ -395,6 +410,15 @@ void TUser::setMailVerified() {
 	c.setTable("user");
 	c.where->push("id", id);
 	c.push("is_verified_email", is_verified_email);
+	mainDB->query(c.composeUpdate());
+}
+
+void TUser::set2FAEnabled() {
+	is_verified_OTP = true;
+	SqlComposer c(mainDB);
+	c.setTable("user");
+	c.where->push("id", id);
+	c.push("is_verified_OTP", is_verified_email);
 	mainDB->query(c.composeUpdate());
 }
 
