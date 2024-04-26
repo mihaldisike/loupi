@@ -57,8 +57,9 @@ class Config {
 	DBMaintainance    dbMaintainance;
 	Http              http;
 	Devel             devel;
-	//This is the pepper used in the password, maybe we should rehash it and not use the plain one provided in the config...
+	//This is the pepper used in the password, and Qr Code maybe we should rehash it and not use the plain one provided in the config...
 	//DO NOT USE FOR ANYTHING ELSE!!!!
+	//Changing it will invalidate ANYTHIN related to users login / qr code / 2FA!!!!
 	std::string pp;
 
 	//This is the cryptKey, to be used whenever we need to send data to the client

@@ -1,8 +1,10 @@
+//This must be on the first line1
+#include "rbk/BoostJson/intrusivedebug.h"
+
 #include "config.h"
 #include "misc/describe.h"
 
 #include "rbk/BoostJson/extra.h"
-#include "rbk/BoostJson/intrusivedebug.h"
 #include "rbk/caching/apcu2.h"
 #include "rbk/filesystem/filefunction.h"
 #include "rbk/filesystem/folder.h"

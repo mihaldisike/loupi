@@ -299,6 +299,7 @@ void _register(PMFCGI& status, Payload& payload) {
 	mustache(res.content, payload.html, json);
 }
 
+////The first stage will generate the secret, save into the db and show to the user a QR code
 void verify2FA(PMFCGI& status, Payload& payload) {
 	payload.setStandardHeaders();
 	auto       res = fileGetContents2("pages/verify2FA.html"s, false, 0);
@@ -453,7 +454,6 @@ void listeningLoop() {
 	//This is an actual web page that will glue and provide the interaction for the steps 1,2,3
 	b1.conf.routingSimple.insert({"verify2FA", verify2FA});
 
-	b1.conf.routingSimple.insert({"enable2FA_P1", enable2FA_P1});
 	b1.conf.routingSimple.insert({"enable2FA_P2", enable2FA_P2});
 	b1.conf.routingSimple.insert({"enable2FA_P3", enable2FA_P3});
 

@@ -82,7 +82,6 @@ body::before {
     background-color: var(--body-primary);
     /*background: linear-gradient(180deg, #000, #00000052);*/
     max-width: 1240px;
-    max-height: 900px;
     height: 95vh;
     display: inline;
     overflow: hidden;

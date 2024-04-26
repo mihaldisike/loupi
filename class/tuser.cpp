@@ -284,8 +284,6 @@ TUser& TUser::createUser(TUser& user, const QString& password) {
 
 	c.push("phone", phone);
 	c.push("notes", "");
-	c.push("hashedOTP", "");
-	c.push("otpRecoveryCodes", "");
 	c.push("registered", QDateTime::currentSecsSinceEpoch());
 
 	mainDB->query(c.composeInsert());
@@ -411,10 +409,10 @@ bool redirectIfMismatch(const QString& path, const QString& target, bool redirec
 }
 
 bool TUser::usageOk(bool redirect) const {
-    if(!isLogged()){
-        //user is not logged IN, so no need for the check it is going into login...
-        return true;
-    }
+	if (!isLogged()) {
+		//user is not logged IN, so no need for the check it is going into login...
+		return true;
+	}
 	auto path = dk().status->url.url.path();
 
 	if (!isEnabled()) {
@@ -428,6 +426,10 @@ bool TUser::usageOk(bool redirect) const {
 	}
 
 	if (!isEnabled2Fa()) {
+		//we allow the access to enable2FA_P2 and enable2FA_P3
+		if (path == "/enable2FA_P2" || path == "/enable2FA_P3") {
+			return true;
+		}
 		QString target = "/verify2FA";
 		return !redirectIfMismatch(path, target, redirect);
 	}

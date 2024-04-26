@@ -141,8 +141,6 @@ class TUser : public Cachable {
 	/**
 	Loaded just for a moment during the login stage or if needed, they are NOT stored during normal execution
 	        std::string hashed;
-	        std::string hashedOTP;
-	        std::string otpRecoveryCodes;
 	*/
 	//double check done by the server but need JS cooperation on the client side (as is stored into the session storage)
 	std::string sessionToken;
