@@ -1,21 +1,21 @@
 {{{DEFAULT_HEADER}}}
 <link href="{{BASE_PATH}}css/verify.css" rel="stylesheet" />
 <script>
-    function verify2FA(){
+    function verify2FA() {
         var code = document.getElementById("2FA_code").value;
         var data = {
             "2FA_code": code
         };
         var url = "{{BASE_PATH}}enable2FA_P2";
-        
+
         $.ajax({
             type: "GET",
             url: url,
             data: data,
-            success: function(data){
+            success: function (data) {
                 const json = JSON.parse(data);
                 //if the response is success, show the recovery codes and hide the verify button and show a box to ask for confirmation the code are secure and to enable the 2FA
-                if(json.success){
+                if (json.success) {
 
                     document.getElementById("2FA_recovery_codes").value = json.recovery_codes;
                     document.getElementById("disclaimer1").style.display = "none";
@@ -27,48 +27,48 @@
                     document.getElementById("confirm_recovery_codes").style.display = "block";
                 }
                 //if the response is not success, show the error message
-                else{
+                else {
                     alert(json.message);
                 }
             }
         });
 
 
-        
+
     }
 
-    function confirm2FA(){
-        if(!confirm("Are you sure you have saved the recovery codes?")){
+    function confirm2FA() {
+        if (!confirm("Are you sure you have saved the recovery codes?")) {
             return;
         }
         var data = {
             "confirm": "true"
         };
         var url = "{{BASE_PATH}}enable2FA_P3";
-        
+
         $.ajax({
             type: "GET",
             url: url,
             data: data,
-            success: function(data){
+            success: function (data) {
                 const json = JSON.parse(data);
                 //if the response is success, redirect to the dashboard
-                if(json.success){
+                if (json.success) {
                     window.location.href = "{{BASE_PATH}}index";
                 }
                 //if the response is not success, show the error message
-                else{
+                else {
                     alert(json.message);
                 }
             }
         });
-    
+
     }
 </script>
 </head>
 
 
-<div class="container">
+<div class="container" style="text-align: center;">
     <div class="logo">
         <svg id="tthek_L_white" data-name="tthek L white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205.77 205.77">
             <defs>
@@ -88,32 +88,33 @@
         </svg>
     </div>
     <div class="main-header anim" style="--delay: 0s">ttheK Club - Verify 2FA</div>
+    <div class="enlose"> 
+        <div class="half">
+            <p id="disclaimer1">
+                Please scan the Qr Code using you 2FA application of choice, common used one are twilio authy (link to store) or google auth (link to store)
 
-    {{{2FA_Initial_QrCode}}}
+                Once imported please enter the 2FA code below and click verify to continue
+            </p>
+            <p id="disclaimer2" style="display: none">
+                Please now save those recovery token in a safe space, you will need to use them in case the 2FA is lost to access your account
+            </p>
+            <div class="input-box">
+                <input type="text" id="2FA_code" placeholder="Enter 2FA code" />
+                <button id="verify_2FA" onclick="verify2FA()">Verify</button>
+            </div>
 
-    <br>
-    <p id="disclaimer1">
-    Please scan the Qr Code using you 2FA application of choice, common used one are twilio authy (link to store) or google auth (link to store)
+            <textarea id="2FA_recovery_codes"   style="display: none" cols="35" rows="4"></textarea>
+            <button id="confirm_recovery_codes" style="display: none" onclick="confirm2FA()">I have saved the recovery codes</button>
+        </div>
+        <div class="half">
+            {{{2FA_Initial_QrCode}}}
+        </div>
 
-    Once imported please enter the 2FA code below and click verify to continue
-    </p>
-    <p id="disclaimer2" style="display: none">
-       Please now save those recovery token in a safe space, you will need to use them in case the 2FA is lost to access your account
-        </p>
-    <div class="input-box">
-        <input type="text" id="2FA_code" placeholder="Enter 2FA code" />
-        <button id="verify_2FA" onclick="verify2FA()">Verify</button>
+        <!--div class="callRegister">
+            <div class="main-header anim register" style="--delay: 0s">New here? </div>
+            <a class="button register" 
+               href="{{BASE_PATH}}register" value="Login" target="_blank"> 
+                REGISTER</a>
+        </div--->
     </div>
-
-    <textarea id="2FA_recovery_codes"   style="display: none" cols="35" rows="4"></textarea>
-    <button id="confirm_recovery_codes" style="display: none" onclick="confirm2FA()">I have saved the recovery codes</button>
-
-
-
-    <!--div class="callRegister">
-        <div class="main-header anim register" style="--delay: 0s">New here? </div>
-        <a class="button register" 
-           href="{{BASE_PATH}}register" value="Login" target="_blank"> 
-            REGISTER</a>
-    </div--->
 </div>
