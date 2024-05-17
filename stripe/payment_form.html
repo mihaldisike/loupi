@@ -1,10 +1,10 @@
-&lt;!DOCTYPE html&gt;
-&lt;html lang="en"&gt;
-&lt;head&gt;
-    &lt;meta charset="UTF-8"&gt;
-    &lt;title&gt;Payment Form&lt;/title&gt;
-    &lt;script src="https://js.stripe.com/v3/"&gt;&lt;/script&gt;
-    &lt;style&gt;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment Form</title>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
         .StripeElement {
             box-sizing: border-box;
             height: 40px;
@@ -28,18 +28,18 @@
         .StripeElement--webkit-autofill {
             background-color: #fefde5 !important;
         }
-    &lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-    &lt;h2&gt;Pay with Stripe&lt;/h2&gt;
-    &lt;form id="payment-form"&gt;
-        &lt;div id="card-element" class="StripeElement"&gt;
-            &lt;!-- A Stripe Element will be inserted here. --&gt;
-        &lt;/div&gt;
-        &lt;button id="submit"&gt;Pay Now&lt;/button&gt;
-    &lt;/form&gt;
+    </style>
+</head>
+<body>
+    <h2>Pay with Stripe</h2>
+    <form id="payment-form">
+        <div id="card-element" class="StripeElement">
+            <!-- A Stripe Element will be inserted here. -->
+        </div>
+        <button id="submit">Pay Now</button>
+    </form>
 
-    &lt;script&gt;
+    <script>
         var stripe = Stripe('your-publishable-key-here');
         var elements = stripe.elements();
         var card = elements.create('card');
@@ -63,20 +63,20 @@
                         body: JSON.stringify({
                             token: result.token.id
                         })
-                    }).then(response =&gt; {
+                    }).then(response => {
                         return response.json();
-                    }).then(data =&gt; {
+                    }).then(data => {
                         if (data.success) {
                             alert('Payment successful!');
                         } else {
                             alert('Payment failed: ' + data.error);
                         }
-                    }).catch(error =&gt; {
+                    }).catch(error => {
                         console.error('Error:', error);
                     });
                 }
             });
         });
-    &lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
+    </script>
+</body>
+</html>
