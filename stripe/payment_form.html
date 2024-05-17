@@ -1,0 +1,82 @@
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Payment Form&lt;/title&gt;
+    &lt;script src="https://js.stripe.com/v3/"&gt;&lt;/script&gt;
+    &lt;style&gt;
+        .StripeElement {
+            box-sizing: border-box;
+            height: 40px;
+            padding: 10px 12px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            background-color: white;
+            box-shadow: 0 1px 3px 0 #e6ebf1;
+            -webkit-transition: box-shadow 150ms ease;
+            transition: box-shadow 150ms ease;
+        }
+
+        .StripeElement--focus {
+            box-shadow: 0 1px 3px 0 #cfd7df;
+        }
+
+        .StripeElement--invalid {
+            border-color: #fa755a;
+        }
+
+        .StripeElement--webkit-autofill {
+            background-color: #fefde5 !important;
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h2&gt;Pay with Stripe&lt;/h2&gt;
+    &lt;form id="payment-form"&gt;
+        &lt;div id="card-element" class="StripeElement"&gt;
+            &lt;!-- A Stripe Element will be inserted here. --&gt;
+        &lt;/div&gt;
+        &lt;button id="submit"&gt;Pay Now&lt;/button&gt;
+    &lt;/form&gt;
+
+    &lt;script&gt;
+        var stripe = Stripe('your-publishable-key-here');
+        var elements = stripe.elements();
+        var card = elements.create('card');
+        card.mount('#card-element');
+
+        var form = document.getElementById('payment-form');
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            stripe.createToken(card).then(function(result) {
+                if (result.error) {
+                    // Inform the customer that there was an error.
+                    console.log(result.error.message);
+                } else {
+                    // Send the token to your server.
+                    fetch('/process_payment.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            token: result.token.id
+                        })
+                    }).then(response =&gt; {
+                        return response.json();
+                    }).then(data =&gt; {
+                        if (data.success) {
+                            alert('Payment successful!');
+                        } else {
+                            alert('Payment failed: ' + data.error);
+                        }
+                    }).catch(error =&gt; {
+                        console.error('Error:', error);
+                    });
+                }
+            });
+        });
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
