@@ -1,45 +1,42 @@
 <?php
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $input = file_get_contents('php://input');
-    $data = json_decode($input, true);
 
-    if (isset($data['token'])) {
-        $token = $data['token'];
 
-        $secretKey = 'your-secret-key-here';
-        $amount = 1000; // Amount in cents, e.g., $10.00
+$customerId = trim(file_get_contents("customer.dat"));
+$secretKey = 'sk_test_REMOVED';
+$amount = 1000; // Amount in cents, e.g., $10.00
 
-        $ch = curl_init();
+$ch = curl_init();
 
-        curl_setopt($ch, CURLOPT_URL, 'https://api.stripe.com/v1/charges');
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($ch, CURLOPT_POST, 1);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query([
-            'amount' => $amount,
-            'currency' => 'usd',
-            'source' => $token,
-            'description' => 'Test Charge'
-        ]));
-        curl_setopt($ch, CURLOPT_USERPWD, $secretKey . ':');
 
-        $response = curl_exec($ch);
+// Set the URL and other options
+curl_setopt($ch, CURLOPT_URL, "https://api.stripe.com/v1/charges");
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+curl_setopt($ch, CURLOPT_USERPWD, $secretKey); // Replace with your actual secret key
+curl_setopt($ch, CURLOPT_POST, true);
+curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query([
+    'amount' => 2000,
+    'currency' => 'usd',
+    'customer' => $customerId // Replace with the actual customer ID
+]));
 
-        if (curl_errno($ch)) {
-            echo json_encode(['success' => false, 'error' => curl_error($ch)]);
-        } else {
-            $response_data = json_decode($response, true);
-            if (isset($response_data['error'])) {
-                echo json_encode(['success' => false, 'error' => $response_data['error']['message']]);
-            } else {
-                echo json_encode(['success' => true]);
-            }
-        }
+// Execute the request and fetch the response
+$response = curl_exec($ch);
 
-        curl_close($ch);
-    } else {
-        echo json_encode(['success' => false, 'error' => 'Token not provided']);
-    }
+// Check for errors
+if ($response === false) {
+    $error = curl_error($ch);
+    echo "cURL Error: $error";
 } else {
-    echo json_encode(['success' => false, 'error' => 'Invalid request method']);
+    // Decode the JSON response
+    $charge = json_decode($response, true);
+    print_r($charge);
+
+    // Print the charge details
+    echo "Charge ID: " . $charge['id'] . "\n";
+    echo "Amount: " . $charge['amount'] . "\n";
+    echo "Currency: " . $charge['currency'] . "\n";
+    echo "Customer: " . $charge['customer'] . "\n";
 }
-?>
+
+// Close the cURL session
+curl_close($ch);

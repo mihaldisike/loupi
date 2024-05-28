@@ -40,7 +40,7 @@
     </form>
 
     <script>
-        var stripe = Stripe('your-publishable-key-here');
+        var stripe = Stripe('pk_test_51MhABKCBOjnomgV3qP8KsCdrm5A71Pqed3zuZTQdx06mIQLhXAa95PNfAks7OrTn98lTRU4tqNZP6p0rZzokdJKn00hJRv10YZ');
         var elements = stripe.elements();
         var card = elements.create('card');
         card.mount('#card-element');
@@ -55,7 +55,7 @@
                     console.log(result.error.message);
                 } else {
                     // Send the token to your server.
-                    fetch('/process_payment.php', {
+                    fetch('http://127.0.0.1/stripe/save_user.php', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
