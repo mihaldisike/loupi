@@ -20,6 +20,7 @@ extern Runnable runnable;
 static Config config = Config::newConfig();
 DB            mainDBVal;
 DB*           mainDB = &mainDBVal;
+DB dbGeonames;
 
 namespace bj = boost::json;
 
@@ -75,6 +76,7 @@ void initConfig(const QString& configFile) {
 }
 
 Config::Config() {
+
 	//some common default values
 	config.http.address            = "127.0.0.1";
 	config.http.staticFileCacheTTL = 3600;

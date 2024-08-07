@@ -1,0 +1,38 @@
+{{{DEFAULT_HEADER}}}
+<meta name="viewport" content="width=device-width, initial-scale=1.0" style="">
+<link href="../css/interface.css" rel="stylesheet">
+</head>
+
+
+{{{PANEL_HEADER}}}
+<div class="content-wrapper">
+    {{{DIGI_PRODUCTS}}}
+</div>
+</div>
+</div>
+</div>
+
+
+<script>
+    $(function () {
+        $(".menu-link").click(function () {
+            $(".menu-link").removeClass("is-active");
+            $(this).addClass("is-active");
+        });
+    });
+
+
+    $(".status-button:not(.open)").click(function () {
+        $(".pop-up").addClass("visible");
+    });
+
+    $(".pop-up .close").click(function () {
+        $(".pop-up").removeClass("visible");
+    });
+
+    const toggleButton = document.querySelector('.dark-light');
+
+    toggleButton.addEventListener('click', () => {
+        document.body.classList.toggle('light-mode');
+    });
+</script>

@@ -48,6 +48,7 @@ class Config {
 	static Config newConfig();
 	static void   dumpExample();
 	DBConf        dbConf;
+    DBConf        dbGeonamesConf;
 
 	Path        path;
 	std::string mainAdmin;

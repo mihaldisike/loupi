@@ -97,8 +97,7 @@ void manageUsers(PMFCGI& status, Payload& payload) {
 	auto       res = fileGetContents2("pages/users.html"s, false, 0);
 	bj::object json;
 	json["DEFAULT_HEADER"] = defaultHeader();
-	json["PANEL_HEADER"]   = panelHeader();
-	json["MAIN_MENU"]      = mainMenu();
+    json["PANEL_HEADER"]   = panelHeader();
 	json["BASE_PATH"]      = conf().http.basePath;
 
 	(void)status;
@@ -115,18 +114,43 @@ void index(PMFCGI& status, Payload& payload) {
 	auto       res = fileGetContents2("pages/index.html"s, false, 0);
 	bj::object json;
 	json["DEFAULT_HEADER"] = defaultHeader();
-	json["PANEL_HEADER"]   = panelHeader();
-	json["MAIN_MENU"]      = mainMenu();
-	//TODO addManageUserPlus ?
-	//json["USERS_BUTTON"]   = userManageButton();
+    json["PANEL_HEADER"]   = panelHeader();
+    //TODO addManageUserPlus ?
 	json["COGS_ICON"]   = cogsIcon();
-	json["PLUS_ICON"]   = plusIcon();
-	json["BACKUP_ICON"] = backupIcon();
+    json["PLUS_ICON"]   = plusIcon();
 	json["MAIL_ICON"]   = mailIcon();
+    json["DIGI_LOGO"]   = digiLogo();
+    json["TEPO_LOGO"]   = tepoLogo();
+    json["HEPO_LOGO"]   = hepoLogo();
+    json["WHITE_LOGO"]   = whiteLogo();
 
 	(void)status;
 	payload.statusCode = 200;
 	mustache(res.content, payload.html, json);
+}
+
+void digittheK(PMFCGI& status, Payload& payload) {
+    payload.setStandardHeaders();
+    if (!dk().user->usageOk(true)) {
+        return;
+    }
+
+    auto       res = fileGetContents2("pages/digi.html"s, false, 0);
+    bj::object json;
+    json["DEFAULT_HEADER"] = defaultHeader();
+    json["PANEL_HEADER"]   = panelHeader();
+    json["COGS_ICON"]   = cogsIcon();
+    json["PLUS_ICON"]   = plusIcon();
+    json["MAIL_ICON"]   = mailIcon();
+    json["DIGI_LOGO"]   = digiLogo();
+    json["TEPO_LOGO"]   = tepoLogo();
+    json["HEPO_LOGO"]   = hepoLogo();
+    json["WHITE_LOGO"]   = whiteLogo();
+    json["DIGI_PRODUCTS"]   = digiProducts();
+
+    (void)status;
+    payload.statusCode = 200;
+    mustache(res.content, payload.html, json);
 }
 
 void prePhase1(PMFCGI& status, Payload& payload) {
@@ -256,13 +280,12 @@ void updateUserPassword(PMFCGI& status, Payload& payload) {
 	payload.html = boost::json::serialize(res);
 }
 
-void credits(PMFCGI& status, Payload& payload) {
-	auto res = fileGetContents2("pages/credits.html"s, false, 0);
+void userProfile(PMFCGI& status, Payload& payload) {
+    auto res = fileGetContents2("pages/user.html"s, false, 0);
 
 	bj::object json;
 	json["DEFAULT_HEADER"] = defaultHeader();
-	json["PANEL_HEADER"]   = panelHeader();
-	json["MAIN_MENU"]      = mainMenu();
+    json["PANEL_HEADER"]   = panelHeader();
 	json["BASE_PATH"]      = conf().http.basePath;
 
 	(void)status;
@@ -275,8 +298,7 @@ void help(PMFCGI& status, Payload& payload) {
 
 	bj::object json;
 	json["DEFAULT_HEADER"] = defaultHeader();
-	json["PANEL_HEADER"]   = panelHeader();
-	json["MAIN_MENU"]      = mainMenu();
+    json["PANEL_HEADER"]   = panelHeader();
 	json["BASE_PATH"]      = conf().http.basePath;
 	if (status.get.contains("requestSmtpHelp")) {
 		json["DOCUMENT_READY"] = "toggleContent(2);\n";
@@ -354,21 +376,11 @@ void verifyEmailCode(PMFCGI& status, Payload& payload) {
  */
 void verifyEmailLink(PMFCGI& status, Payload& payload) {
 
-	// {
-	// 	auto e1  = encode("admin@seisho.us", conf().cryptKey);
-	// 	auto b1  = QByteArray::fromStdString(e1);
-	// 	auto e64 = b1.toBase64(QByteArray::Base64Option::Base64UrlEncoding);
-
-	// 	auto e65 = QByteArray::fromBase64(e64, QByteArray::Base64Option::Base64UrlEncoding);
-	// 	auto b2  = e65.toStdString();
-	// 	auto e2  = decode(b2, conf().cryptKey);
-	// 	(void)e2;
-	// }
-
 	payload.statusCode = 200;
 	auto       res     = fileGetContents2("pages/default.html"s, false, 0);
 	bj::object json;
-	json["DEFAULT_HEADER"] = defaultHeader();
+    json["DEFAULT_HEADER"] = defaultHeader();
+    json["DIGI_LOGO"] = digiLogo();
 	json["BASE_PATH"]      = conf().http.basePath;
 
 	std::string email;
@@ -439,11 +451,16 @@ void listeningLoop() {
 	auto& r = b1.conf.routingSimple;
 	r.insert({"", index});
 	b1.conf.routingSimple.insert({"index", index});
+    b1.conf.routingSimple.insert({"digittheK", digittheK});
 	b1.conf.routingSimple.insert({"login", login});
 	b1.conf.routingSimple.insert({"register", _register});
+    b1.conf.routingSimple.insert({"ajax/regionList", regionList});
+    b1.conf.routingSimple.insert({"ajax/cityList", cityList});
+
+
 
 	b1.conf.routingSimple.insert({"help", help});
-	b1.conf.routingSimple.insert({"credits", credits});
+    b1.conf.routingSimple.insert({"userProfile", userProfile});
 
 	/**
 	 * Questa è una pagina HTML liscia

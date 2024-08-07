@@ -44,13 +44,6 @@ int main(int argc, char* argv[]) {
 	initConfig(parser.value("configFile"));
 	commonInitialization(&conf().spamConf);
 
-	/**/
-	//SslPath sslPath("noWWW.hosthis.work");
-	//sslPath.checkSAN(sslPath.fullchain, false, true);
-	//exit(1);
-
-	/**/
-
 	checkDbSchema();
 	veryifyDBState();
 
