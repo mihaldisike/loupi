@@ -245,28 +245,36 @@ void TUser::logout() {
 }
 
 ErrorCode TUser::fromJson(const boost::json::object& json) {
-	email = QS(json.at("email")).trimmed();
-	duty  = magic_enum::fromString<TUser::Duty>(QS(json, "duty"));
-	type  = magic_enum::fromString<TUser::Type>(QS(json, "type"));
-	return ErrorCode::ok;
+    name = asString(json.at("name"));
+    surname = asString(json.at("surname"));
+    country = asString(json.at("country"));
+    bool okay = false;
+    geoname_cid = QS(json.at("geoname_id")).toUInt(&okay);
+    if(!okay){
+       throw HttpException("Seems you live on the moon");
+    }
+    email = QS(json.at("email")).trimmed();
+    //duty  = magic_enum::fromString<TUser::Duty>(QS(json, "duty"));
+    type  = magic_enum::fromString<TUser::Type>(QS(json, "type"));
+    return ErrorCode::ok;
 }
 
 void TUser::deleteUser() {
-	auto sql = F("DELETE FROM user_has_container WHERE userId = {}", id);
-	mainDB->query(sql);
+    auto sql = F("DELETE FROM user_has_container WHERE userId = {}", id);
+    mainDB->query(sql);
 
-	sql = F("DELETE FROM user WHERE id = {}", id);
-	mainDB->query(sql);
+    sql = F("DELETE FROM user WHERE id = {}", id);
+    mainDB->query(sql);
 
-	userAuditTrail(getId(), F("user {} deleted", email), ErrorCode::ok);
+    userAuditTrail(getId(), F("user {} deleted", email), ErrorCode::ok);
 }
 
 TUser& TUser::createUser(TUser& user, const QString& password) {
-	if (getDuty() != Duty::sudosu) {
-		auditTrail(F("blocked user {} creation", user.email), ErrorCode::privilegeError);
-		if (!conf().devel.testMODE) {
-			logout();
-			throw HttpException("The abuse has been reported");
+    if (getDuty() != Duty::sudosu) {
+        auditTrail(F("blocked user {} creation", user.email), ErrorCode::privilegeError);
+        if (!conf().devel.testMODE) {
+            logout();
+            throw HttpException("The abuse has been reported");
 		}
 		user.errorCode = ErrorCode::privilegeError;
 
@@ -278,7 +286,8 @@ TUser& TUser::createUser(TUser& user, const QString& password) {
 		SqlComposer c(mainDB);
 		c.setTable("user");
 		c.where->push("email", user.email);
-		auto res = mainDB->queryCacheLine2(c.composeSelect("id"), 0, false);
+        string sql = c.composeSelect("id");
+        auto res = mainDB->queryCacheLine2(sql, 0, false);
 		if (!res.empty()) {
 			user.errorCode = ErrorCode::emailAlreadyExists;
 			userAuditTrail(getId(), F("blocked user {} creation", user.email), user.errorCode);
@@ -292,9 +301,9 @@ TUser& TUser::createUser(TUser& user, const QString& password) {
 	c.push("surname", user.surname);
 	c.push("email", user.email);
 	c.push({{"hashed"}, SScol::Value{base64this(crypt2(user.email, password)).toStdString(), true}});
-	c.push("enabled", user.enabled);
-	c.push("duty", (u32)user.duty);
+    c.push("enabled", user.enabled);
 	c.push("type", user.type);
+    c.push("country", country);
 	c.push("geoname_cid", geoname_cid);
 
 	c.push("phone", phone);

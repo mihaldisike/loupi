@@ -23,6 +23,7 @@ struct Devel {
 	uint sqlCache      = 0;
 	bool logStackTrace = false;
 	bool testMODE      = false;
+    std::optional<bool> deleteByEmail = false;
 
 	//This is for the auto login
 	std::optional<std::pair<QString, QString>> develUser;

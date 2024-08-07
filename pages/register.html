@@ -37,23 +37,23 @@
                     <div class="row">
                         <div class="col-12 col-sm-12 col-lg-4">
                             <label for="fname">Name</label>
-                            <input type="text" name="name" id="name" oninvalid="this.setCustomValidity('$cj_ms $fnamel')"  onchange="this.setCustomValidity('')" required>
+                            <input type="text" name="name" id="name" value="ciao" oninvalid="this.setCustomValidity('$cj_ms $fnamel')"  onchange="this.setCustomValidity('')" required>
                         </div>
                         <div class="col-sm-12 col-lg-4">
                             <label for="lname">Surname</label>
-                            <input type="text" name="lname" id="lname" oninvalid="this.setCustomValidity('$cj_ms $lnamel')" onchange="this.setCustomValidity('')" required>
+                            <input type="text" name="lname" id="lname" value="ciao" oninvalid="this.setCustomValidity('$cj_ms $lnamel')" onchange="this.setCustomValidity('')" required>
                         </div>
 
                         <div class="col-sm-12 col-lg-4">
                             <label for="email">Email</label>
-                            <input type="email" name="email" id="email" pattern=".+@.+.\.[a-zA-Z]{2,4}" required>
+                            <input type="email" name="email" value="ciao@gmail.com" id="email" pattern=".+@.+.\.[a-zA-Z]{2,4}" required>
                         </div>
                     </div>
 
                     <div class="row">
                         <div class="col-sm-12 col-lg-4">
                             <label for="country">Select Country</label>
-                            <select class="select-two" name="country" id="country">
+                            <select class="select-two" value="GH" name="country" id="country">
                                 <option value="">Select a country</option>
                                 <option value="CA">Canada</option>
                                 <option value="CI">Cote D'Ivoire</option>
@@ -91,19 +91,23 @@
                         <h3><span class="ti-user"></span> Account Type  <span id="accountTypeModal" onclick="tmodaldisplay('typeModal')" class="ti-info-alt" ></span></h3>
 
                         <div class="col-sm-12 col-lg-4 ct">
-                            <label class="radio-label"><input type="radio" name="type" value="Private">Private Person</label>
-                            <label class="radio-label"><input type="radio" name="type" value="Business">Business</label>
+                            <label class="radio-label"><input type="radio" name="type" id="type" value="Private">Private Person</label>
+                            <label class="radio-label"><input type="radio" name="type" d="type" value="Business">Business</label>
                         </div>
 
                         <div class="col-sm-12 col-lg-5 ct" id="company-details" style="display: none;">
-                            <label class="checkbox-label"><input type="radio" name="company-type" value="Freelance">Freelance</label>
-                            <label class="checkbox-label"><input type="radio" name="company-type" value="Company">Company</label>
-                            <label class="checkbox-label"><input type="radio" name="company-type" value="Agency">Agency</label>
+                            <label class="checkbox-label"><input type="radio" name="company-type" id="company-type" value="Freelance">Freelance</label>
+                            <label class="checkbox-label"><input type="radio" name="company-type" id="company-type" value="Company">Company</label>
+                            <label class="checkbox-label"><input type="radio" name="company-type" id="company-type" value="Agency">Agency</label>
                         </div>
                     </div>
 
                     <div class="row terms">
-                        <div class="col-12 col-lg-6">
+                        <div class="col-sm-12 col-lg-12 pass">
+                            <label for="password">Password</label>
+                            <input type="password" name="password" id="password" oninvalid="this.setCustomValidity('$cj_ms_pass')"  onchange="this.setCustomValidity('')" required>
+                        </div>
+                        <div class="col-12 col-lg-12">
 
                             <label for="checkbox"><input id="checkbox" type="checkbox" required /> I have read and agree to these <a href="#" onclick="tmodaldisplay('myModal')">Terms and conditions</a>.</label>
                         </div>
@@ -192,34 +196,19 @@
                         }
 
                     });
-                    // form submission 
-                    /*
-                     $("#tthekjoin").on('submit', function (e) {
-                     e.preventDefault();
-                     $.ajax({
-                     type: 'POST',
-                     url: 'join.php',
-                     dataType: 'json',
-                     contentType: false,
-                     processData: false,
-                     data: $("#tthekjoin").serialize(),
-                     success: function (data) {
-                     if (data.error) {
-                     errorHandler2(data);
-                     } else {
-                     window.location.href = '/';
-                     }
-                     },
-                     error: errorHandler1
-                     });
-                     });*/
 
                     // mash up submision
                     $("#tthekjoin").on('submit', function (e) {
                         e.preventDefault();
                         const data = {
+                            name: document.getElementById("name").value,
+                            surname: document.getElementById("lname").value,
                             email: document.getElementById("email").value,
-                            duty: document.getElementById("duty").value
+                            country: document.getElementById("country").value,
+                            geoname_cid: document.getElementById("city").value,
+                            type: document.getElementById("type").value,
+                            password: document.getElementById("password").value,
+                            consumer: "1"
                         };
                         $.ajax({
                             type: 'POST',

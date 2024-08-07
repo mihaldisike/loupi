@@ -125,11 +125,12 @@ class TUser : public Cachable {
 	bool          logged = false;
 
 	u64         id                     = 0;
-	u32         geoname_cid            = 0;
+    u32         geoname_cid            = 0;
 	u32         subscriptionValidUntil = 0;
 	std::string phone;
 	std::string name;
-	std::string surname;
+    std::string surname;
+    std::string country;
 	std::string IP;
 	std::string UA;
 	bool        is_verified_email = false;
