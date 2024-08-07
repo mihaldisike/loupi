@@ -89,7 +89,7 @@ std::string panelHeader() {
 
                                 User Data
                             </a>
-                            <a href="/billing">
+                            <a href="/userBilling">
                                 <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                                     <rect x="1" y="4" width="22" height="16" rx="2" ry="2" stroke="currentColor" stroke-width="2" fill="none"/>
                                     <line x1="1" y1="10" x2="23" y2="10" stroke="currentColor" stroke-width="2"/>

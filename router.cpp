@@ -281,7 +281,7 @@ void updateUserPassword(PMFCGI& status, Payload& payload) {
 }
 
 void userProfile(PMFCGI& status, Payload& payload) {
-    auto res = fileGetContents2("pages/user.html"s, false, 0);
+    auto res = fileGetContents2("pages/userProfile.html"s, false, 0);
 
 	bj::object json;
 	json["DEFAULT_HEADER"] = defaultHeader();
@@ -291,6 +291,19 @@ void userProfile(PMFCGI& status, Payload& payload) {
 	(void)status;
 	payload.statusCode = 200;
 	mustache(res.content, payload.html, json);
+}
+
+void userBilling(PMFCGI& status, Payload& payload) {
+    auto res = fileGetContents2("pages/userBilling.html"s, false, 0);
+
+    bj::object json;
+    json["DEFAULT_HEADER"] = defaultHeader();
+    json["PANEL_HEADER"]   = panelHeader();
+    json["BASE_PATH"]      = conf().http.basePath;
+
+    (void)status;
+    payload.statusCode = 200;
+    mustache(res.content, payload.html, json);
 }
 
 void help(PMFCGI& status, Payload& payload) {
@@ -461,6 +474,7 @@ void listeningLoop() {
 
 	b1.conf.routingSimple.insert({"help", help});
     b1.conf.routingSimple.insert({"userProfile", userProfile});
+    b1.conf.routingSimple.insert({"billing", userBilling});
 
 	/**
 	 * Questa è una pagina HTML liscia
