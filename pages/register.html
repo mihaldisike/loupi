@@ -113,6 +113,7 @@
                             <button type="submit" id="jointthek" value="Join the Club" required> Join the Club</button>
                         </div>
                     </div>
+                    <input type="hidden" id="duty" value="7" />
                 </form>
             </div>
             <script>
@@ -191,29 +192,78 @@
                         }
 
                     });
-
                     // form submission 
+                    /*
+                     $("#tthekjoin").on('submit', function (e) {
+                     e.preventDefault();
+                     $.ajax({
+                     type: 'POST',
+                     url: 'join.php',
+                     dataType: 'json',
+                     contentType: false,
+                     processData: false,
+                     data: $("#tthekjoin").serialize(),
+                     success: function (data) {
+                     if (data.error) {
+                     errorHandler2(data);
+                     } else {
+                     window.location.href = '/';
+                     }
+                     },
+                     error: errorHandler1
+                     });
+                     });*/
+
+                    // mash up submision
                     $("#tthekjoin").on('submit', function (e) {
                         e.preventDefault();
+                        const data = {
+                            email: document.getElementById("email").value,
+                            duty: document.getElementById("duty").value
+                        };
                         $.ajax({
                             type: 'POST',
-                            url: 'join.php',
+                            url: "users/createUser",
+                            data: JSON.stringify(data),
                             dataType: 'json',
                             contentType: false,
                             processData: false,
-                            data: $("#tthekjoin").serialize(),
                             success: function (data) {
                                 if (data.error) {
                                     errorHandler2(data);
                                 } else {
-                                    window.location.href = 'welcome.php';
+                                    alert(data.message);
                                 }
                             },
                             error: errorHandler1
                         });
                     });
 
-
+                    // Create User  Form submission
+                    function createUser() {
+                        const data = {
+                            email: document.getElementById("email").value,
+                            password: document.getElementById("password").value,
+                            duty: 7
+                        };
+                        $.ajax({
+                            type: 'POST',
+                            url: "users/createUser",
+                            data: JSON.stringify(data),
+                            dataType: 'json',
+                            contentType: false,
+                            processData: false,
+                            success: function (data) {
+                                if (data.error) {
+                                    errorHandler2(data);
+                                } else {
+                                    alert(data.message);
+                                }
+                            },
+                            error: errorHandler1
+                        });
+                    }
+                    ;
                     //accept terms and conditions
 
                     $('#checkbox').click(function (e) {
@@ -225,9 +275,7 @@
                             $("#jointthek").prop("disabled", true);
                         }
                     });
-
                 });
-
                 var country = $('#country').select2()
                         .on("change", function (e) {
                             countryChange = true;
@@ -240,8 +288,6 @@
                 $(document).on('select2:open', () => {
                     document.querySelector('.select2-search__field').focus();
                 });
-
-
                 //Email check error
                 //event listener
                 document.getElementById("email").addEventListener("change", checkEmail);
