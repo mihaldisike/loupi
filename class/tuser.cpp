@@ -249,7 +249,7 @@ ErrorCode TUser::fromJson(const boost::json::object& json) {
     surname = asString(json.at("surname"));
     country = asString(json.at("country"));
     bool okay = false;
-    geoname_cid = QS(json.at("geoname_id")).toUInt(&okay);
+    geoname_cid = QS(json.at("geoname_cid")).toUInt(&okay);
     if(!okay){
        throw HttpException("Seems you live on the moon");
     }
@@ -310,7 +310,8 @@ TUser& TUser::createUser(TUser& user, const QString& password) {
 	c.push("notes", "");
 	c.push("registered", QDateTime::currentSecsSinceEpoch());
 
-	mainDB->query(c.composeInsert());
+    string sql = c.composeInsert();
+    mainDB->query(sql);
 
 	user.id        = mainDB->lastId();
 	user.errorCode = ErrorCode::ok;
