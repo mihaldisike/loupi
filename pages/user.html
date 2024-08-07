@@ -1,10 +1,49 @@
 {{{DEFAULT_HEADER}}}
+<link href="{{BASE_PATH}}css/userpanel.css" rel="stylesheet" />
 </head>
 
 {{{PANEL_HEADER}}}
 
 
-<form method="post">
+<div class="user-inner">
+    <div class="account-wrapper" style="--delay: .8s">
+        <div class="account-profile">
+            <img src="https://images.unsplash.com/photo-1550314124-301ca0b773ae?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&ixlib=rb-1.2.1&auto=format&fit=crop&w=2215&q=80" alt="">
+            <div class="blob-wrap">
+                <div class="blob"></div>
+                <div class="blob"></div>
+                <div class="blob"></div>
+            </div>
+            <div class="account-name">Mike J Morgan</div>
+            <div class="account-title">Taxi Driver</div>
+        </div>
+        <div class="account card">
+            <div class="account-iban">**** **** **** 3060</div>
+            <div class="account-cash">$ 5637.04</div>
+            <div class="account-income">Total Income</div>
+            <a href="/billing" class="button finance-button">Manage</a>
+        </div>
+    </div>
+
+    <div class="discount card" style="--delay: .4s">
+        <div class="title">Other Details</div>
+        <div class="discount-wrapper">
+            <div class="discount-info">
+                <div class="subtitle">Subscription: ttheK FM</div>
+                <div class="subtitle-count">$5</div>
+                <div class="subtitle">Home Location</div>
+                <div class="subtitle-count dist">London, UK</div>
+                <div class="subtitle">Current Location</div>
+                <div class="subtitle-count dist">London, UK</div>
+            </div>
+        </div>
+        <div class="button offer-button">Modify Account Details</div>
+    </div>
+
+</div>
+
+
+<!--<form method="post">
     <div class="hideseek" id="bupdate">
         <div class="addform">
             <section class="domain">
@@ -33,9 +72,9 @@
     </div>
 
 
-</form>
-
-
+</form>-->
+</div>
+</div>
 </div>
 
 <script>
@@ -122,4 +161,5 @@
 
 
     });
+
 </script>

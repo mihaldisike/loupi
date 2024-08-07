@@ -97,7 +97,7 @@ std::string panelHeader() {
                                     <rect x="12" y="14" width="6" height="2" fill="currentColor"/>
                                 </svg>
 
-                                Billing
+                                Finances
                             </a>
                             <a href="/businessDetails">
                                 <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
