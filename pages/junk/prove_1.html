@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Dynamic Open Ring Pie Chart</title>
+        <style>
+            body {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                height: 100vh;
+                margin: 0;
+                background-color: #2c2f48; /* Dark background */
+            }
+
+            .chart-container {
+                position: relative;
+                width: 150px;
+                height: 150px;
+            }
+
+            .chart {
+                width: 100%;
+                height: 100%;
+                border-radius: 50%;
+                position: relative;
+            }
+
+            .chart:before {
+                content: '';
+                position: absolute;
+                top: 20px;
+                left: 20px;
+                right: 20px;
+                bottom: 20px;
+                background-color: #2c2f48; /* Matches the background to create the open ring effect */
+                border-radius: 50%;
+                z-index: 1;
+            }
+
+            .center-text {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                font-size: 20px;
+                font-weight: bold;
+                color: #ffffff; /* White text color for contrast */
+                z-index: 2;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="chart-container">
+            <div class="chart" id="chart"></div>
+            <div class="center-text" id="totalAmount">$0</div>
+        </div>
+
+        <script>
+            // Example amounts for each category
+            const amounts = [2592, 1296, 1296, 50];
+
+            // Calculate the total amount
+            const totalAmount = amounts.reduce((acc, amount) => acc + amount, 0);
+
+            // Set the total amount in the center
+            document.getElementById('totalAmount').textContent = `$${totalAmount.toLocaleString()}`;
+
+            // Calculate the degrees for each category
+            let currentAngle = 0;
+            const segments = amounts.map(amount => {
+                const segmentAngle = (amount / totalAmount) * 360;
+                const segment = {
+                    color: '',
+                    start: currentAngle,
+                    end: currentAngle + segmentAngle
+                };
+                currentAngle += segmentAngle;
+                return segment;
+            });
+
+            // Define colors for each segment
+            const colors = ['#85c1e9', '#af7ac5', '#eb984e', '#f1948a'];
+
+            // Apply the colors to the segments
+            segments.forEach((segment, index) => {
+                segment.color = colors[index];
+            });
+
+            // Generate the conic-gradient CSS value
+            const conicGradient = segments.map(segment =>
+                    `${segment.color} ${segment.start}deg ${segment.end}deg`
+            ).join(', ');
+
+            // Apply the gradient to the chart
+            document.getElementById('chart').style.background = `conic-gradient(${conicGradient})`;
+        </script>
+    </body>
+</html>

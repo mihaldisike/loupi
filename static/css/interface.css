@@ -390,6 +390,7 @@ body.light-mode .video-bg:before {
     height: 58px;
     flex-shrink: 0;
     color: wheat;
+    padding-left: 10px;
 }
 .main-header .header-menu {
     margin-left: 150px;

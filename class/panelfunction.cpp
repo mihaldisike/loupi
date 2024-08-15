@@ -99,14 +99,6 @@ std::string panelHeader() {
 
                                 Finances
                             </a>
-                            <a href="/businessDetails">
-                                <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M19 2H9C7.89 2 7 2.9 7 4V20C7 21.1 7.9 22 9 22H19C20.1 22 21 21.1 21 20V4C21 2.9 20.1 2 19 2ZM12 18H10V16H12V18ZM12 14H10V12H12V14ZM12 10H10V8H12V10ZM18 18H14V16H18V18ZM18 14H14V12H18V14ZM18 10H14V8H18V10ZM5 20V4H3V20C3 21.1 3.9 22 5 22H17V20H5Z"/>
-                                </svg>
-
-
-                                Business Details
-                            </a>
                         </div>
                     </div>
                 </div>

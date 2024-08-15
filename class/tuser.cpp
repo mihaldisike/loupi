@@ -269,6 +269,7 @@ void TUser::deleteUser() {
     userAuditTrail(getId(), F("user {} deleted", email), ErrorCode::ok);
 }
 
+
 TUser& TUser::createUser(TUser& user, const QString& password) {
     if (getDuty() != Duty::sudosu) {
         auditTrail(F("blocked user {} creation", user.email), ErrorCode::privilegeError);
@@ -303,10 +304,10 @@ TUser& TUser::createUser(TUser& user, const QString& password) {
 	c.push({{"hashed"}, SScol::Value{base64this(crypt2(user.email, password)).toStdString(), true}});
     c.push("enabled", user.enabled);
 	c.push("type", user.type);
-    c.push("country", country);
-	c.push("geoname_cid", geoname_cid);
+    c.push("country", user.country);
+    c.push("geoname_cid", user.geoname_cid);
 
-	c.push("phone", phone);
+    c.push("phone", user.phone);
 	c.push("notes", "");
 	c.push("registered", QDateTime::currentSecsSinceEpoch());
 
@@ -320,6 +321,51 @@ TUser& TUser::createUser(TUser& user, const QString& password) {
 
 	return user;
 }
+
+
+/* without using a user manager to create
+TUser& TUser::userRegistration(const QString& password) {
+
+    {
+        //check if the user already exists
+        SqlComposer c(mainDB);
+        c.setTable("user");
+        c.where->push("email", email);
+        string sql = c.composeSelect("id");
+        auto res = mainDB->queryCacheLine2(sql, 0, false);
+        if (!res.empty()) {
+            errorCode = ErrorCode::emailAlreadyExists;
+            userAuditTrail(getId(), F("blocked user {} creation", email), errorCode);
+            //return null;
+        }
+    }
+
+    SqlComposer c(mainDB);
+    c.setTable("user");
+    c.push("name", name);
+    c.push("surname", surname);
+    c.push("email", email);
+    c.push({{"hashed"}, SScol::Value{base64this(crypt2(email, password)).toStdString(), true}});
+    c.push("enabled", enabled);
+    c.push("type", type);
+    c.push("country", country);
+    c.push("geoname_cid", geoname_cid);
+
+    c.push("phone", phone);
+    c.push("notes", "");
+    c.push("registered", QDateTime::currentSecsSinceEpoch());
+
+    string sql = c.composeInsert();
+    mainDB->query(sql);
+
+    id        = mainDB->lastId();
+    errorCode = ErrorCode::ok;
+
+    userAuditTrail(getId(), F("user {} created", email), ErrorCode::ok);
+
+    //return user;
+}
+*/
 
 bool TUser::changePassword(const QString& password) {
 	SqlComposer c(mainDB);

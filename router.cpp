@@ -474,7 +474,7 @@ void listeningLoop() {
 
 	b1.conf.routingSimple.insert({"help", help});
     b1.conf.routingSimple.insert({"userProfile", userProfile});
-    b1.conf.routingSimple.insert({"billing", userBilling});
+    b1.conf.routingSimple.insert({"userBilling", userBilling});
 
 	/**
 	 * Questa è una pagina HTML liscia
