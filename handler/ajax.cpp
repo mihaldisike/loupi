@@ -61,7 +61,8 @@ void cityList(PMFCGI& status, Payload& payload) {
         w += F(" AND {}", s);
     }
     string sql = F(R"(
-SELECT `geonameid` as id, `name` FROM geonames.`geoname` WHERE 1 {}
+SELECT `geonameid` as id, `name` FROM geonames.`geoname`
+WHERE 1 {}
 AND fclass = "P" AND `fcode` NOT IN ('PPLCH','PPLH', 'PPLQ', 'PPLR')
 ORDER BY name {})", w, Select2::limits(status));
     auto   res = mainDB->queryCache2(sql, conf().devel.sqlCache, true);

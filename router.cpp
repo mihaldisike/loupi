@@ -172,6 +172,8 @@ bool whitelistedResources(PMFCGI& status, Payload& payload) {
 		    {"login", true},
 		    {"register", true},
 		    {"favicon.ico", true},
+            {"ajax/regionList",true},
+            {"ajax/cityList", true},
 		};
 		if (allowed.contains(path)) {
 			return true;
@@ -235,6 +237,7 @@ void changeUser() {
  * @param status
  * @param payload
  */
+//admin user creation
 void createUser(PMFCGI& status, Payload& payload) {
 	auto decoder = parseJson(status.body);
 	if (decoder.position) {
@@ -254,6 +257,27 @@ void createUser(PMFCGI& status, Payload& payload) {
 	}
 	res["message"] = asSWString(newUser.getErrorCode());
 	payload.html   = boost::json::serialize(res);
+}
+
+//user creation
+void userRegistration(PMFCGI& status, Payload& payload) {
+    auto decoder = parseJson(status.body);
+    if (decoder.position) {
+        throw HttpException(decoder.composeErrorMsg());
+    }
+    auto& json = decoder.json;
+
+    TUser newUser;
+    newUser.fromJson(json.as_object());
+    auto password = QS(json.at("password")).trimmed();
+    newUser.userRegistration(password);
+
+    bj::object res;
+    if (newUser.getErrorCode() != ErrorCode::ok) {
+        res["error"] = true;
+    }
+    res["message"] = asSWString(newUser.getErrorCode());
+    payload.html   = boost::json::serialize(res);
 }
 
 void updateUserPassword(PMFCGI& status, Payload& payload) {
@@ -495,6 +519,7 @@ void listeningLoop() {
 
 	b1.conf.routingSimple.insert({"users/manage", manageUsers});
 	b1.conf.routingSimple.insert({"users/createUser", createUser});
+    b1.conf.routingSimple.insert({"users/userRegistration", userRegistration});
 	b1.conf.routingSimple.insert({"users/updateUserPassword", updateUserPassword});
 
 	b1.conf.routingSimple.insert({"js/dynamicInterface.js", dynamicInterfaceJs});

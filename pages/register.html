@@ -149,6 +149,16 @@
                             url: '/ajax/cityList',
                             dataType: 'json',
                             data: function (params) {
+                                if ($("#admin1").val() === null || $("#admin1").val() === "") {
+                                    alert("Select Region First");
+                                    // Disable the city select box to prevent further interaction
+                                    $("#city").prop("disabled", true);
+
+                                    // Optionally, you could clear the select2 input
+                                    $("#city").val(null).trigger('change');
+
+                                    return; // Prevent the ajax call from being made
+                                }
                                 var query = {
                                     search: params.term, //cosa utente sta cercando al
                                     country: $('#country').val(),
@@ -175,6 +185,7 @@
                             url: '/ajax/regionList?admin1',
                             dataType: 'json',
                             data: function (params) {
+
                                 var query = {
                                     search: params.term, //cosa utente sta cercando al
                                     country: $('#country').val(),
@@ -189,6 +200,7 @@
                         }
                     }).on("change", function (e) {
                         if (!countryChange) {
+                            $("#city").prop("disabled", false);
                             $('#city').select2("open");
                             $("#admin1").parent().children()[2].classList.remove("redlight");
                         }
@@ -210,7 +222,7 @@
                         };
                         $.ajax({
                             type: 'POST',
-                            url: "users/createUser",
+                            url: "users/userRegistration",
                             data: JSON.stringify(data),
                             dataType: 'json',
                             contentType: false,
@@ -226,31 +238,6 @@
                         });
                     });
 
-                    // Create User  Form submission
-                    function createUser() {
-                        const data = {
-                            email: document.getElementById("email").value,
-                            password: document.getElementById("password").value,
-                            duty: 7
-                        };
-                        $.ajax({
-                            type: 'POST',
-                            url: "users/createUser",
-                            data: JSON.stringify(data),
-                            dataType: 'json',
-                            contentType: false,
-                            processData: false,
-                            success: function (data) {
-                                if (data.error) {
-                                    errorHandler2(data);
-                                } else {
-                                    alert(data.message);
-                                }
-                            },
-                            error: errorHandler1
-                        });
-                    }
-                    ;
                     //accept terms and conditions
 
                     $('#checkbox').click(function (e) {

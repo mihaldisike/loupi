@@ -66,6 +66,8 @@ class TUser : public Cachable {
 	ErrorCode fromJson(const boost::json::object& json);
 
 	TUser& createUser(TUser& tU, const QString& password);
+
+    void userRegistration(const QString& password);
 	bool   changePassword(const QString& password);
 	void   deleteUser();
 

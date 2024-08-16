@@ -269,7 +269,7 @@ void TUser::deleteUser() {
     userAuditTrail(getId(), F("user {} deleted", email), ErrorCode::ok);
 }
 
-
+//this will be used for  registration of admin users
 TUser& TUser::createUser(TUser& user, const QString& password) {
     if (getDuty() != Duty::sudosu) {
         auditTrail(F("blocked user {} creation", user.email), ErrorCode::privilegeError);
@@ -322,9 +322,8 @@ TUser& TUser::createUser(TUser& user, const QString& password) {
 	return user;
 }
 
-
-/* without using a user manager to create
-TUser& TUser::userRegistration(const QString& password) {
+//without using a user manager to create
+void TUser::userRegistration(const QString& password) {
 
     {
         //check if the user already exists
@@ -365,7 +364,6 @@ TUser& TUser::userRegistration(const QString& password) {
 
     //return user;
 }
-*/
 
 bool TUser::changePassword(const QString& password) {
 	SqlComposer c(mainDB);
