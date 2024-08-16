@@ -31,7 +31,7 @@
                         </g>
                     </svg>
                 </div>
-                <div class="main-header anim" style="--delay: 0s">ttheK Club - Registration</div>
+                <div class="main-header anim" style="--delay: 0s">ttheK Club - Registration <span id="accountTypeModal" onclick="tmodaldisplay('typeModal')" class="ti-info-alt" ></span></div>
 
                 <form method="post" id="tthekjoin">
                     <div class="row">
@@ -88,27 +88,25 @@
                     </div>
 
                     <div class="row type">
-                        <h3><span class="ti-user"></span> Account Type  <span id="accountTypeModal" onclick="tmodaldisplay('typeModal')" class="ti-info-alt" ></span></h3>
-
-                        <div class="col-sm-12 col-lg-4 ct">
+                        <div class="col-sm-12 col-lg-3 pass">
+                            <input type="password" name="password" id="password" oninvalid="this.setCustomValidity('$cj_ms_pass')"  onchange="this.setCustomValidity('')" placeholder="Password" required>
+                        </div>
+                        <div class="col-sm-12 col-lg-4 ct r3">
                             <label class="radio-label"><input type="radio" name="type" id="type" value="Private">Private Person</label>
                             <label class="radio-label"><input type="radio" name="type" d="type" value="Business">Business</label>
                         </div>
 
-                        <div class="col-sm-12 col-lg-5 ct" id="company-details" style="display: none;">
+                        <div class="col-sm-12 col-lg-5 ct r3" id="company-details" style="display: none;">
                             <label class="checkbox-label"><input type="radio" name="company-type" id="company-type" value="Freelance">Freelance</label>
                             <label class="checkbox-label"><input type="radio" name="company-type" id="company-type" value="Company">Company</label>
                             <label class="checkbox-label"><input type="radio" name="company-type" id="company-type" value="Agency">Agency</label>
                         </div>
+
+
                     </div>
 
                     <div class="row terms">
-                        <div class="col-sm-12 col-lg-12 pass">
-                            <label for="password">Password</label>
-                            <input type="password" name="password" id="password" oninvalid="this.setCustomValidity('$cj_ms_pass')"  onchange="this.setCustomValidity('')" required>
-                        </div>
                         <div class="col-12 col-lg-12">
-
                             <label for="checkbox"><input id="checkbox" type="checkbox" required /> I have read and agree to these <a href="#" onclick="tmodaldisplay('myModal')">Terms and conditions</a>.</label>
                         </div>
 
@@ -132,7 +130,7 @@
                 for (var i = 0; i < typeRadio.length; i++) {
                     typeRadio[i].addEventListener('click', function () {
                         if (this.value === 'Business') {
-                            companyDetails.style.display = 'flex';
+                            companyDetails.style.display = '';
                         } else {
                             companyDetails.style.display = 'none';
                         }

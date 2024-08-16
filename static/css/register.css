@@ -5,7 +5,6 @@
 /* ttheK Join Club css 
  form fields centering */
 
-/*https://codepen.io/anon/embed/PJGqdE?height=500&theme-id=1&slug-hash=PJGqdE&default-tab=result#result-box shoutout*/
 @import url("https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@300;400;500;600&display=swap");
 * {
     outline: none;
@@ -65,6 +64,10 @@ body {
 }
 .pass input {
     width: 320px;
+}
+
+.r3 {
+    align-content: center;
 }
 
 body::before {
