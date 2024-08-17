@@ -7,6 +7,8 @@
 #include "rbk/HTTP/Payload.h"
 #include "rbk/filesystem/filefunction.h"
 #include "rbk/mustache/extra.h"
+#include "curl/curl.h"
+
 using namespace std;
 
 Stripe::Stripe() {
@@ -14,7 +16,7 @@ Stripe::Stripe() {
 
 void enableSubscription(PMFCGI& status, Payload& payload) {
 	payload.setStandardHeaders();
-	auto       res = fileGetContents2("pages/enableSubscription.html"s, false, 0);
+    auto       res = fileGetContents2("pages/enableSubscription.html"s, false, 0);
 	bj::object json;
 	json["DEFAULT_HEADER"] = defaultHeader();
 	json["BASE_PATH"]      = conf().http.basePath;

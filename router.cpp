@@ -174,6 +174,7 @@ bool whitelistedResources(PMFCGI& status, Payload& payload) {
 		    {"favicon.ico", true},
             {"ajax/regionList",true},
             {"ajax/cityList", true},
+            {"stripe", true},
 		};
 		if (allowed.contains(path)) {
 			return true;
@@ -181,7 +182,7 @@ bool whitelistedResources(PMFCGI& status, Payload& payload) {
 	}
 	{
 		//we can also whitelist entire folder
-		static const vector<QString> folders = {"js/", "css/", "img/"};
+        static const vector<QString> folders = {"js/", "css/", "img/", "stripe/"};
 		for (auto& folder : folders) {
 			if (path.startsWith(folder)) {
 				return true;

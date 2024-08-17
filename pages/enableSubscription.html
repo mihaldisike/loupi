@@ -1,259 +1,65 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Stripe Subscription Form</title>
-        <style>
-            body {
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                height: 100vh;
-                background-color: #f6f9fc;
-                font-family: Arial, sans-serif;
-            }
+{{{DEFAULT_HEADER}}}
 
-            .container {
-                background: white;
-                border-radius: 10px;
-                box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-                width: 400px;
-                padding: 20px;
-                text-align: center;
-            }
+<link href="css/register.css" rel="stylesheet" />
+<link rel="stylesheet" href="{{BASE_PATH}}css/themify-icons.css">
 
-            .card-display {
-                background: url('{{BASE_PATH}}css/2.jpeg') no-repeat center center;
-                background-size: cover;
-                border-radius: 10px;
-                padding: 20px;
-                color: white;
-                text-align: left;
-                margin-bottom: 20px;
-                position: relative;
-            }
+    <style>
+        input {
+            height: 50px;
+            font-size: 24px;
+        }
+    </style>
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
 
-            .card-number, .card-holder {
-                margin: 5px 0;
-                font-size: 1.2em;
-            }
+<div class="container">
+    <div class="logo">
+        <svg id="tthek_L_white" data-name="tthek L white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205.77 205.77">
+            <defs>
+                <style>
+                    .cls-1 {
+                        fill: #fff;
+                    }
+                </style>
+            </defs>
+            <g id="logo_shape" data-name="logo shape">
+                <g>
+                    <path class="cls-1" d="M51.61,54h81.09l-.03,.03s0,0,0,0l9.3-9.3H52.81c-6.33,5.45-11.75,11.92-16.03,19.15h26.41v123.62h9.59V55.85h-21.26l.09-1.85Z"/>
+                    <path class="cls-1" d="M39.51,156.85c-12.39-14.53-19.87-33.38-19.87-53.97,0-11.4,2.29-22.27,6.44-32.17,.98-2.34,2.06-4.62,3.24-6.84,3.76-7.05,8.73-13.5,14.28-19.15,15.07-15.35,36.06-24.88,59.27-24.88,20.54,0,39.33,7.46,53.83,19.81l-5.07,5.07-19.15,19.15-6.84,6.84-11.62,11.62-5.7,5.7v-17.32h-19.15v107.34c4.44,.8,9.02,1.22,13.7,1.22,1.83,0,3.65-.06,5.45-.19v-63.97l5.7-5.7,4.84,4.84,40.29,40.29c4.38-4.77,8.16-10.09,11.22-15.86l-37.98-37.98-4.84-4.84,25.16-25.16,6.84-6.84,10.34-10.34,8.81-8.81,4.86-4.86c-.52-.67-1.05-1.33-1.59-1.98-3.53-4.29-7.4-8.28-11.56-11.95C153.68,11.22,132.08,1.89,108.33,.64c-1.8-.09-3.62-.14-5.45-.14-4.65,0-9.22,.31-13.7,.91-2.3,.31-4.58,.69-6.84,1.15-6.64,1.35-13.04,3.35-19.15,5.92-15.43,6.49-28.43,16.16-38.92,28.91l-1.75,2.02c-1.82,2.2-2.28,2.97-3.91,5.32-4.12,5.96-7.62,12.37-10.42,19.15-.92,2.24-1.77,4.52-2.54,6.84C2.31,80.83,.5,91.65,.5,102.88c0,25.88,9.6,49.52,25.44,67.54,4.22,4.8,8.88,9.21,13.93,13.15,5.13,4.01,10.65,7.54,16.49,10.53v-22.2c-.96-.65-1.9-1.31-2.82-1.99-5.16-3.81-9.86-8.19-14.02-13.06Z"/>
+                    <path class="cls-1" d="M187.66,45.46l-13.85,13.85c7.8,12.67,12.3,27.6,12.3,43.58,0,14.84-3.89,28.78-10.7,40.85-3.2,5.66-7.04,10.92-11.42,15.66-14.05,15.19-33.7,25.13-55.67,26.55-1.8,.12-3.62,.18-5.45,.18-4.67,0-9.24-.38-13.7-1.12-2.31-.38-4.59-.86-6.84-1.43V63.87h40.48l8.03-8.03h-56.21V189.34h-11.44v7.95c6.1,2.57,12.51,4.56,19.15,5.92,2.25,.46,4.53,.84,6.84,1.15,4.48,.6,9.05,.91,13.7,.91,1.83,0,3.64-.05,5.45-.14,27.26-1.43,51.7-13.52,69.21-32.19,4.4-4.69,8.37-9.79,11.83-15.25,10.06-15.85,15.89-34.65,15.89-54.8,0-21.28-6.49-41.05-17.61-57.42Z"/>
+                </g>
+            </g>
+        </svg>
+    </div>
 
-            .card-holder {
-                position: absolute;
-                bottom: 10px;
-                left: 20px;
-                font-size: 1em;
-            }
+    <div class="main-header anim" style="--delay: 0s">ttheK Club - Add Payment</div>
 
-            .card-logo {
-                position: absolute;
-                top: 10px;
-                right: 20px;
-                width: 50px;
-            }
+    <div class="callRegister">
+        <div class="main-header anim register" style="--delay: 0s"> </div>
+        <!-- Input field for the email address -->
+        <input type="email" name="email" value="ciao@gmail.com" id="email" pattern=".+@.+.\.[a-zA-Z]{2,4}" placeholder="Enter you email" required>
+            <a class="button register" onclick="openSecondaryPage('exampleParameterValue')" value="Login" target="_blank">  PAY NOW | $2</a>
+    </div>
+</div>
 
-            .form-group {
-                margin-bottom: 15px;
-                text-align: left;
-            }
+<script>
+    function openSecondaryPage() {
+        // Get the email input value
+        var email = document.getElementById('email').value;
 
-            .form-group label {
-                display: block;
-                margin-bottom: 5px;
-            }
-
-            .StripeElement {
-                background: #f8f8f8;
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                padding: 10px;
-                width: 100%;
-            }
-
-            .form-row {
-                display: flex;
-                justify-content: space-between;
-            }
-
-            input, select, button {
-                padding: 10px;
-                margin: 5px;
-            }
-
-            button {
-                width: 100%;
-                background-color: #007bff;
-                color: white;
-                border: none;
-                border-radius: 4px;
-                cursor: pointer;
-                padding: 15px;
-                margin-top: 10px;
-            }
-
-            .form-row .form-group {
-                flex: 1;
-            }
-
-            .form-row .form-group:not(:last-child) {
-                margin-right: 10px;
-            }
-
-            .error-message {
-                color: #fa755a;
-                text-align: left;
-                margin-top: 10px;
-            }
-        </style>
-    </head>
-    <body>
-        <div class="container">
-            <div class="card-display" id="card-display">
-                <img src="{{BASE_PATH}}css/visa.webp" alt="Card Logo" class="card-logo" id="card-logo">
-                <div class="card-number" id="card-number">**** **** **** ****</div>
-                <div class="card-holder" id="card-holder">Card Holder</div>
-            </div>
-            <form id="subscription-form">
-                <div class="form-group">
-                    <label for="card-holder-input">Card Holder</label>
-                    <input type="text" id="card-holder-input" placeholder="Card Holder">
-                </div>
-                <div class="form-group">
-                    <label for="card-element">Card Number</label>
-                    <div id="card-element" class="StripeElement">
-                        <!-- A Stripe Element will be inserted here. -->
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="card-expiry">Expiration Date</label>
-                        <div id="card-expiry-element" class="StripeElement">
-                            <!-- A Stripe Element will be inserted here. -->
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label for="card-cvc">CVC</label>
-                        <div id="card-cvc-element" class="StripeElement">
-                            <!-- A Stripe Element will be inserted here. -->
-                        </div>
-                    </div>
-                </div>
-                <button type="submit" id="pay-button">Subscribe Now</button>
-                <div id="card-errors" class="error-message" role="alert"></div>
-            </form>
-        </div>
-
-        <script src="https://js.stripe.com/v3/"></script>
-        <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        // Ensure Stripe.js is loaded
-        if (!window.Stripe) {
-            console.error('Stripe.js not loaded');
-            return;
+        // Check if the email is empty or null
+        if (!email) {
+            alert('Please enter your email address.');
+            return; // Stop execution if the email is not provided
         }
 
-        // Create a Stripe client
-        var stripe = Stripe('pk_test_51P3KXjI5NdLwf5WmQy0YYjsLqQZ1z3TUFLXVUitVIdOm6SfPW78uBHFQQ1foViN8zh5cun94amOfwccZhRVHZOJs00yJGjXyk2');
+        // Fetch the current domain and subdomain
+        var domain = window.location.hostname; // This includes the subdomain (if any) and the main domain
 
-        // Create an instance of Elements
-        var elements = stripe.elements();
+        // Construct the URL with the email parameter
+        var url = 'http://stripe.' + domain + '/?email=' + encodeURIComponent(email);
 
-        // Custom styling for the Stripe Elements
-        var style = {
-            base: {
-                color: '#32325d',
-                fontFamily: '"Helvetica Neue", Helvetica, sans-serif',
-                fontSmoothing: 'antialiased',
-                fontSize: '16px',
-                '::placeholder': {
-                    color: '#aab7c4'
-                }
-            },
-            invalid: {
-                color: '#fa755a',
-                iconColor: '#fa755a'
-            }
-        };
-
-        // Create an instance of the card Element
-        var card = elements.create('cardNumber', {style: style});
-        card.mount('#card-element');
-
-        var cardExpiry = elements.create('cardExpiry', {style: style});
-        cardExpiry.mount('#card-expiry-element');
-
-        var cardCvc = elements.create('cardCvc', {style: style});
-        cardCvc.mount('#card-cvc-element');
-
-        // Handle real-time validation errors from the card Element.
-        function displayError(event) {
-            var displayError = document.getElementById('card-errors');
-            if (event.error) {
-                displayError.textContent = event.error.message;
-            } else {
-                displayError.textContent = '';
-            }
-        }
-
-        card.on('change', displayError);
-        cardExpiry.on('change', displayError);
-        cardCvc.on('change', displayError);
-
-        // Update card number, brand logo, and card holder dynamically
-        card.on('change', function (event) {
-            if (event.complete) {
-                document.getElementById('card-number').textContent = event.card
-                        ? '**** **** **** ' + event.card.last4
-                        : '**** **** **** ****';
-
-                var brand = event.brand;
-                var brandMap = {
-                    visa: '{{BASE_PATH}}css/visa.webp',
-                    mastercard: '{{BASE_PATH}}css/mastercard.webp',
-                    amex: '{{BASE_PATH}}css/amex.webp',
-                    discover: '{{BASE_PATH}}css/discover.webp',
-                    jcb: '{{BASE_PATH}}css/jcb.webp',
-                    diners: '{{BASE_PATH}}css/diners.webp',
-                    unknown: '{{BASE_PATH}}css/unknown.webp'
-                };
-                document.getElementById('card-logo').src = brandMap[brand] || brandMap['unknown'];
-            } else {
-                document.getElementById('card-number').textContent = '**** **** **** ****';
-            }
-        });
-
-        document.getElementById('card-holder-input').addEventListener('input', function () {
-            document.getElementById('card-holder').textContent = this.value || 'Card Holder';
-        });
-
-        // Handle form submission
-        var form = document.getElementById('subscription-form');
-        form.addEventListener('submit', function (event) {
-            event.preventDefault();
-
-            stripe.createToken(card).then(function (result) {
-                if (result.error) {
-                    var errorElement = document.getElementById('card-errors');
-                    errorElement.textContent = result.error.message;
-                } else {
-                    stripeTokenHandler(result.token);
-                }
-            });
-        });
-
-        function stripeTokenHandler(token) {
-            var form = document.getElementById('subscription-form');
-            var hiddenInput = document.createElement('input');
-            hiddenInput.setAttribute('type', 'hidden');
-            hiddenInput.setAttribute('name', 'stripeToken');
-            hiddenInput.setAttribute('value', token.id);
-            form.appendChild(hiddenInput);
-
-            // Using form.submit() as a function to avoid any conflicts
-            form.submit();
-        }
-    });
-        </script>
-    </body>
-</html>
+        // Open the URL in a new tab or window
+        window.open(url, '_blank');
+    }
+</script>
