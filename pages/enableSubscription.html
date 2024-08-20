@@ -2,11 +2,53 @@
 
 <link href="css/register.css" rel="stylesheet" />
 <link rel="stylesheet" href="{{BASE_PATH}}css/themify-icons.css">
+    <script src="https://js.stripe.com/v3/"></script>
 
     <style>
-        input {
-            height: 50px;
-            font-size: 24px;
+        #submit {
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 2.5vmin;
+            display: inline-block;
+            position: relative;
+            border: 3px solid white;
+            box-shadow: -0.5vmin 0.5vmin 0 rgba(255, 255, 255, 0.5);
+            background: transparent;
+            margin-top: 5vmin;
+            mix-blend-mode: lighten;
+            color: white;
+            padding: 2vmin 2vmin 1.8vmin 2vmin;
+            letter-spacing: 0.1em;
+            text-shadow: none;
+            line-height: 1;
+            transform: translate3d(0.5vmin, -0.5vmin, 0);
+            transition: all 100ms linear;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .StripeElement {
+            box-sizing: border-box;
+            height: 40px;
+            padding: 10px 12px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            background-color: white;
+            box-shadow: 0 1px 3px 0 #e6ebf1;
+            -webkit-transition: box-shadow 150ms ease;
+            transition: box-shadow 150ms ease;
+            min-width: 600px;
+        }
+
+        .StripeElement--focus {
+            box-shadow: 0 1px 3px 0 #cfd7df;
+        }
+
+        .StripeElement--invalid {
+            border-color: #fa755a;
+        }
+
+        .StripeElement--webkit-autofill {
+            background-color: #fefde5 !important;
         }
     </style>
     <script src="https://js.stripe.com/v3/"></script>
@@ -34,12 +76,21 @@
 
     <div class="main-header anim" style="--delay: 0s">ttheK Club - Add Payment</div>
 
-    <div class="callRegister">
+
+<!--    <div class="callRegister">
         <div class="main-header anim register" style="--delay: 0s"> </div>
-        <!-- Input field for the email address -->
+         Input field for the email address 
         <input type="email" name="email" value="ciao@gmail.com" id="email" pattern=".+@.+.\.[a-zA-Z]{2,4}" placeholder="Enter you email" required>
             <a class="button register" onclick="openSecondaryPage('exampleParameterValue')" value="Login" target="_blank">  PAY NOW | $2</a>
-    </div>
+    </div>-->
+
+
+    <form id="payment-form">
+        <div id="card-element" class="StripeElement">
+            <!-- A Stripe Element will be inserted here. -->
+        </div>
+        <button id="submit">Pay Now</button>
+    </form>
 </div>
 
 <script>
@@ -62,4 +113,44 @@
         // Open the URL in a new tab or window
         window.open(url, '_blank');
     }
+</script>
+
+<script>
+    var stripe = Stripe('pk_test_51MhABKCBOjnomgV3qP8KsCdrm5A71Pqed3zuZTQdx06mIQLhXAa95PNfAks7OrTn98lTRU4tqNZP6p0rZzokdJKn00hJRv10YZ');
+    var elements = stripe.elements();
+    var card = elements.create('card');
+    card.mount('#card-element');
+
+    var form = document.getElementById('payment-form');
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        stripe.createToken(card).then(function (result) {
+            if (result.error) {
+                // Inform the customer that there was an error.
+                console.log(result.error.message);
+            } else {
+                // Send the token to your server.
+                fetch('/ajax/saveSubscription', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        token: result.token.id
+                    })
+                }).then(response => {
+                    return response.json();
+                }).then(data => {
+                    if (data.success) {
+                        alert('Payment successful!');
+                    } else {
+                        alert('Payment failed: ' + data.error);
+                    }
+                }).catch(error => {
+                    console.error('Error:', error);
+                });
+            }
+        });
+    });
 </script>

@@ -10,6 +10,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         //create the customer 
 
+        //create the customer 
+        $customerData = [
+            "description" => "Customer for example@example.com",
+            "email" => "customer@example.com"
+        ];
+        $query = http_build_query($customerData);
+
         $ch = curl_init();
 
         // Set the URL and other options
@@ -17,9 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_USERPWD, $key);
         curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query([
-            'source' => 'tok_visa'
-        ]));
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $query);
         
         // Execute the request and fetch the response
         $response = curl_exec($ch);
@@ -40,6 +45,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
             // Print the customer ID
             echo "Customer ID: " . $customer['id'];
+
+            //STAGE 2: Attach the card to the customer
+            echo ("\n\n\n********** STAGE 2: Attach the card to the customer ************ \n\n\n");
+            $attachData = [
+                "source" => $token,
+            ];
+            $query = http_build_query($attachData);
+
+            $ch = curl_init();
+            curl_setopt($ch, CURLOPT_URL, "https://api.stripe.com/v1/customers/" . $customer["id"] . "/sources");
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_USERPWD, $key);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($attachData));
+            $response = curl_exec($ch);
+            curl_close($ch);
+
+            $card = json_decode($response);
+
+            echo $response;
+            if (isset($card->id)) {
+                echo "Card attached successfully! Card ID: " . $card->id;
+            } else {
+                echo "Failed to attach card: " . $response;
+            }
+
+
+
+
         }
         file_put_contents('customer.dat', $customer['id'] . PHP_EOL );
 
@@ -51,3 +85,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     echo json_encode(['success' => false, 'error' => 'Invalid request method']);
 }
 ?>
+
+
+/*
+
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $token = $_POST['stripeToken'];
+
+    // Set your secret key: remember to switch to your live secret key in production
+    $apiKey = "your-secret-key";
+
+    // Step 1: Create the customer
+    $customerData = [
+        "description" => "Customer for example@example.com",
+        "email" => "customer@example.com"
+    ];
+
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, "https://api.stripe.com/v1/customers");
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_USERPWD, $apiKey . ":");
+    curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($customerData));
+    $response = curl_exec($ch);
+    curl_close($ch);
+
+    $customer = json_decode($response);
+
+    if (isset($customer->id)) {
+        // Step 2: Attach the card to the customer
+        $attachData = [
+            "source" => $token,
+        ];
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, "https://api.stripe.com/v1/customers/" . $customer->id . "/sources");
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_USERPWD, $apiKey . ":");
+        curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($attachData));
+        $response = curl_exec($ch);
+        curl_close($ch);
+
+        $card = json_decode($response);
+
+        if (isset($card->id)) {
+            echo "Card attached successfully! Card ID: " . $card->id;
+        } else {
+            echo "Failed to attach card: " . $response;
+        }
+    } else {
+        echo "Failed to create customer: " . $response;
+    }
+} else {
+    echo "Invalid request method.";
+}

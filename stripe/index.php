@@ -55,7 +55,7 @@
                     console.log(result.error.message);
                 } else {
                     // Send the token to your server.
-                    fetch('http://127.0.0.1/stripe/save_user.php', {
+                    fetch('/save_user.php', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
