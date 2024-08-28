@@ -500,7 +500,7 @@ void listeningLoop() {
 	b1.conf.routingSimple.insert({"help", help});
     b1.conf.routingSimple.insert({"userProfile", userProfile});
     b1.conf.routingSimple.insert({"userBilling", userBilling});
-    b1.conf.routingSimple.insert({"ajax/saveSubscription", saveSubscription});
+   /* b1.conf.routingSimple.insert({"ajax/saveSubscription", saveSubscription});*/
 
 	/**
 	 * Questa è una pagina HTML liscia

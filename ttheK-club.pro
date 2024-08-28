@@ -30,6 +30,7 @@ QMAKE_CXXFLAGS += -Werror #-Wno-error=unused-variable
 SOURCES += \
         class/adminfunction.cpp \
         class/datakart.cpp \
+        class/geoname.cpp \
         class/panelfunction.cpp \
         class/stripe.cpp \
         class/totp.cpp \
@@ -48,6 +49,7 @@ HEADERS += \
     class/ErrorCode.h \
     class/adminfunction.h \
     class/datakart.h \
+    class/geoname.h \
     class/panelfunction.h \
     class/stripe.h \
     class/totp.h \

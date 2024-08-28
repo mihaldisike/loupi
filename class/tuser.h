@@ -76,6 +76,7 @@ class TUser : public Cachable {
 	std::string_view getErrorString() const;
 	QString          getErrorString(QString) const;
 	std::string      getName() const;
+    std::string      getFullName() const;
 
 	void setIP(const std::string& newIP);
 	void setUA(const std::string& newUA);
@@ -104,6 +105,7 @@ class TUser : public Cachable {
 	bool    verifyEmail(const QString& code);
 	void    setMailVerified();
 	void    set2FAEnabled();
+    void setStripeCustomerId(std::string_view stripeCustomerId);
 
 	/**
 	 * This will check if the user can access and use the platform

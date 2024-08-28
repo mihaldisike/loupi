@@ -10,6 +10,8 @@
 #include <QCoreApplication>
 #include <rbk/misc/QCommandLineParserV2.h>
 
+#include "class/stripe.h"
+
 const QCoreApplication* applicationP = nullptr;
 
 //extern DB* mainDB;

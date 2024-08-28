@@ -50,8 +50,7 @@ QString TUser::getErrorString(QString) const {
 }
 
 string TUser::getName() const {
-	auto part = email.split("@");
-	return part[0].toStdString();
+    return name;
 }
 
 void TUser::fromRow(const sqlRow& row) {
@@ -474,6 +473,15 @@ void TUser::set2FAEnabled() {
 	c.where->push("id", id);
 	c.push("is_verified_OTP", is_verified_email);
 	mainDB->query(c.composeUpdate());
+}
+
+void TUser::setStripeCustomerId(string_view stripeCustomerId)
+{
+    SqlComposer sql(mainDB);
+    sql.setTable("user");
+    sql.push("stripeCustomerId", stripeCustomerId);
+    sql.where->push("id",getId());
+    mainDB->query(sql.composeUpdate());
 }
 
 bool redirectIfMismatch(const QString& path, const QString& target, bool redirect) {
