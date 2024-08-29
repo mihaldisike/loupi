@@ -482,6 +482,8 @@ bool common1(PMFCGI& status, Payload& payload) {
 }
 void enableSubscription(PMFCGI& status, Payload& payload);
 
+void checkSubscription(PMFCGI& status, Payload& payload);
+
 void listeningLoop() {
 	Beast b1;
 
@@ -516,6 +518,7 @@ void listeningLoop() {
 	b1.conf.routingSimple.insert({"enable2FA_P3", enable2FA_P3});
 
 	b1.conf.routingSimple.insert({"enableSubscription", enableSubscription});
+    b1.conf.routingSimple.insert({"checkSubscription", checkSubscription});
 
 	b1.conf.routingSimple.insert({"ajax/userList", userList});
 

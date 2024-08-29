@@ -525,6 +525,11 @@ bool TUser::usageOk(bool redirect) const {
 		return !redirectIfMismatch(path, target, redirect);
 	}
 
+    /*if (isSubscriptionActive()) {
+        QString target = "/checkSubscription";
+        return !redirectIfMismatch(path, target, redirect);
+    }*/
+
 	return true;
 }
 
