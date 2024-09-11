@@ -15,11 +15,8 @@
 #include "rbk/misc/b64.h"
 #include "rbk/misc/executor.h"
 #include "rbk/mustache/extra.h"
-#include "test/user.h"
-#include <QSettings>
 #include <cstdlib>
 #include <curl/curl.h>
-#include <errno.h>
 #include <fstream>
 #include <jemalloc/jemalloc.h>
 #include <pwd.h>

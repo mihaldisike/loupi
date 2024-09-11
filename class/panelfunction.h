@@ -1,7 +1,6 @@
 #ifndef HOME_ROY_PUBLIC_DITER_CLASS_PANELFUNCTION_H
 #define HOME_ROY_PUBLIC_DITER_CLASS_PANELFUNCTION_H
 
-#include "class/stripe.h"
 #include <string>
 std::string panelHeader();
 std::string webwindow();

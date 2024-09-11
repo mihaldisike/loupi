@@ -10,7 +10,7 @@ namespace bj = boost::json;
 using namespace std;
 
 std::string panelHeader() {
-    static const auto html = R"(
+	static const auto html = R"(
 <div class="dark-light">
             <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" /></svg>
@@ -110,21 +110,21 @@ std::string panelHeader() {
                     </div>
 	)"s;
 
-    bj::object json;
-    json["DIGI_LOGO"]  = digiLogo();
-    json["TEPO_LOGO"] = tepoLogo();
-    json["WHITE_LOGO"]     = whiteLogo();
-    json["PLUS_ICON"]     = plusIcon();
-    json["WEBWINDOW"]     = webwindow();
-    json["MAIL_ICON"]     = mailIcon();
-    json["ADD_USER_PLUS"] = addManageUserPlus();
-    json["USER_NAME"]     = dk().user->getName();
+	bj::object json;
+	json["DIGI_LOGO"]     = digiLogo();
+	json["TEPO_LOGO"]     = tepoLogo();
+	json["WHITE_LOGO"]    = whiteLogo();
+	json["PLUS_ICON"]     = plusIcon();
+	json["WEBWINDOW"]     = webwindow();
+	json["MAIL_ICON"]     = mailIcon();
+	json["ADD_USER_PLUS"] = addManageUserPlus();
+	json["USER_NAME"]     = dk().user->getName();
 
-    return mustache(html, json);
+	return mustache(html, json);
 }
 
 std::string webwindow() {
-    return R"(
+	return R"(
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" xml:space="preserve">
 <g>
 	<path class="st0" d="M268.726,393.156c-2.219,1.805-4.43,3.211-6.68,4.282c-1.508,0.164-3.039,0.289-4.578,0.367v-17.813   c-3.657-3.007-7.36-6.125-11.07-9.328v27.141c-1.524-0.078-3.07-0.203-4.578-0.367c-2.234-1.07-4.446-2.477-6.656-4.282   c-7.211-5.859-13.954-15.75-19.118-28.5h23.539c-4.016-3.578-8.031-7.273-12.047-11.07h-15.374   c-1.836-6.094-3.313-12.68-4.438-19.586c-4.359-4.523-8.618-9.054-12.734-13.586c0.922,11.781,2.828,22.969,5.664,33.172h-28.297   c-7.93-12.797-12.836-27.633-13.766-43.578h27.164c-3.203-3.711-6.328-7.398-9.352-11.07h-17.812   c0.382-6.539,1.461-12.867,3.125-18.961c-3.774-5.133-7.289-10.187-10.554-15.141c-4.836,12.297-7.516,25.649-7.516,39.641   c0,59.797,48.477,108.281,108.297,108.281c13.985,0,27.352-2.687,39.618-7.515c-6.586-4.344-13.383-9.156-20.282-14.383   C270.437,391.672,269.578,392.454,268.726,393.156z M185.812,370.602c-1.906-1.89-3.71-3.89-5.422-5.946h23.851   c1.782,4.852,3.719,9.462,5.914,13.711c2.578,4.985,5.43,9.516,8.546,13.531C206.25,387.164,195.078,379.859,185.812,370.602z"/>
@@ -137,7 +137,7 @@ std::string webwindow() {
 }
 
 std::string mailIcon() {
-    return R"(
+	return R"(
 <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
 				<path d="M22,5V9L12,13,2,9V5A1,1,0,0,1,3,4H21A1,1,0,0,1,22,5ZM2,11.154V19a1,1,0,0,0,1,1H21a1,1,0,0,0,1-1V11.154l-10,4Z"/>
 </svg>
@@ -145,7 +145,7 @@ std::string mailIcon() {
 }
 
 std::string digiLogo() {
-    return R"EOD(
+	return R"EOD(
 <svg id="tthek_Digi" data-name="tthek Digi" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205.77 205.77">
 <g id="logo_shape" data-name="logo shape">
 <g>
@@ -155,12 +155,12 @@ std::string digiLogo() {
 </g>
 </g>
 </svg>)EOD";
-    bj::object json;
-    json["DIGI_LOGO"] = digiLogo();
+	bj::object json;
+	json["DIGI_LOGO"] = digiLogo();
 }
 
 std::string tepoLogo() {
-    return R"EOD(
+	return R"EOD(
 <svg id="tthek_Tepo" data-name="tthek Tepo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205.77 205.77">
 <g id="logo_shape" data-name="logo shape">
 <g>
@@ -173,7 +173,7 @@ std::string tepoLogo() {
 }
 
 std::string hepoLogo() {
-    return R"EOD(
+	return R"EOD(
 <svg id="tthek_Hepo" data-name="tthek Hepo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205.77 205.77">
 <g id="logo_shape" data-name="logo shape">
 <g>
@@ -186,7 +186,7 @@ std::string hepoLogo() {
 }
 
 std::string whiteLogo() {
-    return R"EOD(
+	return R"EOD(
 <svg id="tthek_White" data-name="tthek White" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205.77 205.77">
 <g id="logo_shape" data-name="logo shape">
 <g>
@@ -199,29 +199,15 @@ std::string whiteLogo() {
 }
 
 std::string plusIcon() {
-    return R"(
+	return R"(
 <svg id="PLUS" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
     <path class="cls-3" d="m66.33,33.67v-17.33c0-9.02-7.31-16.33-16.33-16.33h0c-9.02,0-16.33,7.31-16.33,16.33v17.33h-17.33C7.31,33.67,0,40.98,0,50h0c0,9.02,7.31,16.33,16.33,16.33h17.33v17.33c0,9.02,7.31,16.33,16.33,16.33h0c9.02,0,16.33-7.31,16.33-16.33v-17.33h17.33c9.02,0,16.33-7.31,16.33-16.33h0c0-9.02-7.31-16.33-16.33-16.33h-17.33Z"/>
 </svg>
 )";
 }
 
-std::string mainMenu() {
-
-    static const auto html = R"(
-
-	)"s;
-
-    bj::object json;
-    json["DIGI_LOGO"]  = digiLogo();
-    json["TEPO_LOGO"] = tepoLogo();
-
-    static const auto res = mustache(html, json);
-    return res;
-}
-
 std::string cogsIcon() {
-    return R"(
+	return R"(
 <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" xmlns:xlink="http://www.w3.org/1999/xlink" enable-background="new 0 0 512 512">
 	<g>
 		<g>
@@ -240,8 +226,8 @@ std::string cogsIcon() {
 }
 
 std::string addManageUserPlus() {
-    if (dk().user->can(Action::manageStaff)) {
-        return R"(
+	if (dk().user->can(Action::manageStaff)) {
+		return R"(
     <div class="three adds">
         <a href="/users/manage" title="Add New User">
             <svg data-name="Layer 1" id="Layer_1" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
@@ -269,14 +255,14 @@ std::string addManageUserPlus() {
         </a>
     </div>
 )";
-    }
-    return "";
+	}
+	return "";
 }
 
 std::string digiProducts() {
 
-    //foreach products make query and display details
-    return R"EOD(
+	//foreach products make query and display details
+	return R"EOD(
 
         <div class="content-section">
             <div class="content-section-title">Services Available</div>
@@ -298,5 +284,3 @@ std::string digiProducts() {
 
 )EOD";
 }
-
-
