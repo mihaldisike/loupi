@@ -482,7 +482,19 @@ bool common1(PMFCGI& status, Payload& payload) {
 }
 void enableSubscription(PMFCGI& status, Payload& payload);
 
-void checkSubscription(PMFCGI& status, Payload& payload);
+void checkSubscription(PMFCGI& status, Payload& payload) {
+    payload.setStandardHeaders();
+
+    bj::object json;
+    json["DEFAULT_HEADER"] = defaultHeader();
+    json["BASE_PATH"]      = conf().http.basePath;
+    json["USER_EMAIL"]      = dk().user->getEmail().toStdString();
+    json["SUBSCRIPTION_STATUS"] = hasActiveSubscription(*dk().user.get()).toString();
+
+    (void)status;
+    payload.statusCode = 200;
+    payload.html = mustache("pages/checkSubscription.html"_p, json);
+}
 
 void listeningLoop() {
 	Beast b1;

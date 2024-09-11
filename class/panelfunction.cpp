@@ -1,6 +1,8 @@
 #include "panelfunction.h"
 #include "boost/json.hpp"
 #include "class/datakart.h"
+#include "class/stripe.h"
+#include "class/tuser.h"
 #include "config.h"
 #include "rbk/mustache/extra.h"
 
@@ -296,4 +298,5 @@ std::string digiProducts() {
 
 )EOD";
 }
+
 

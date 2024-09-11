@@ -68,6 +68,9 @@ class Config {
 	// we can even change it as encrypted data sent around is not supposed to last long ?
 	std::string cryptKey;
 
+
+    std::string stripeKey;
+
 	u32 userSessionTTL = 3600 * 24 * 31; //31 days
 
 	Config();

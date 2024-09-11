@@ -84,7 +84,8 @@ Config::Config() {
 	config.http.port               = 8082;
 	config.http.worker             = 10;
 	config.http.basePath           = F("http://{}:{}/", config.http.address, config.http.port);
-	config.pp                      = "";
+    config.pp                      = "";
+    // auto key = "sk_test_your_secret_key";
 
 	config.dbConf.defaultDB = "ttheKClub";
 

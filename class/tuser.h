@@ -105,7 +105,7 @@ class TUser : public Cachable {
 	bool    verifyEmail(const QString& code);
 	void    setMailVerified();
 	void    set2FAEnabled();
-    void setStripeCustomerId(std::string_view stripeCustomerId);
+    void setStripeCustomerId(std::string_view stripeCustomerId_);
 
 	/**
 	 * This will check if the user can access and use the platform
@@ -117,7 +117,9 @@ class TUser : public Cachable {
 
 	void setLogged(bool newLogged = true);
 
-      protected:
+    std::string getStripeCustomerId() const;
+
+protected:
 	QString email;
 	Duty    duty    = Duty::NA;
 	Type    type    = Type::NA;
@@ -134,6 +136,7 @@ class TUser : public Cachable {
 	std::string phone;
 	std::string name;
     std::string surname;
+    std::string stripeCustomerId;
     std::string country;
 	std::string IP;
 	std::string UA;

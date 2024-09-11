@@ -67,6 +67,7 @@ void TUser::fromRow(const sqlRow& row) {
 	row.rq("is_verified_phone", is_verified_phone);
 	row.rq("is_verified_OTP", is_verified_OTP);
 	row.rq("subscriptionValidUntil", subscriptionValidUntil);
+    row.rq("stripeCustomerId", stripeCustomerId);
 }
 
 ErrorCode TUser::fromEmail(const QStringAdt& _email) {
@@ -475,11 +476,13 @@ void TUser::set2FAEnabled() {
 	mainDB->query(c.composeUpdate());
 }
 
-void TUser::setStripeCustomerId(string_view stripeCustomerId)
+void TUser::setStripeCustomerId(string_view stripeCustomerId_)
 {
+    stripeCustomerId = string(stripeCustomerId_);
+
     SqlComposer sql(mainDB);
     sql.setTable("user");
-    sql.push("stripeCustomerId", stripeCustomerId);
+    sql.push("stripeCustomerId", stripeCustomerId_);
     sql.where->push("id",getId());
     mainDB->query(sql.composeUpdate());
 }
@@ -521,6 +524,7 @@ bool TUser::usageOk(bool redirect) const {
 	}
 
 	if (!isSubscriptionActive()) {
+
 		QString target = "/enableSubscription";
 		return !redirectIfMismatch(path, target, redirect);
 	}
@@ -535,4 +539,9 @@ bool TUser::usageOk(bool redirect) const {
 
 void TUser::setLogged(bool newLogged) {
 	logged = newLogged;
+}
+
+std::string TUser::getStripeCustomerId() const
+{
+    return stripeCustomerId;
 }
