@@ -9,12 +9,17 @@
 #include "test/test.h"
 #include <QCoreApplication>
 #include <rbk/misc/QCommandLineParserV2.h>
-
+#include "rbk/caching/apcu2.h"
 #include "class/stripe.h"
 
 const QCoreApplication* applicationP = nullptr;
 
 //extern DB* mainDB;
+
+void startupfun (void) __attribute__ ((constructor));
+
+void startupfun (void)
+{   APCU::disableAPCU = false;    }
 
 int main(int argc, char* argv[]) {
 	preInit();

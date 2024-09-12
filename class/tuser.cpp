@@ -57,7 +57,7 @@ void TUser::fromRow(const sqlRow& row) {
 	row.rq("type", type);
 	row.rqe("duty", duty);
 	row.rq("id", id);
-	row.rq("enabled", enabled);
+    row.rq("status", status);
 	row.rq("email", email);
 	row.rq("name", name);
 	row.rq("surname", surname);
@@ -131,7 +131,7 @@ bool TUser::isAtLeast(Duty _duty) const {
 }
 
 bool TUser::isLogged() const {
-	if (!enabled || errorCode != ErrorCode::ok) {
+    if (errorCode != ErrorCode::ok) {
 		return false;
 	}
 	return logged;
@@ -247,7 +247,6 @@ void TUser::logout() {
 ErrorCode TUser::fromJson(const boost::json::object& json) {
     name = asString(json.at("name"));
     surname = asString(json.at("surname"));
-    country = asString(json.at("country"));
     bool okay = false;
     geoname_cid = QS(json.at("geoname_cid")).toUInt(&okay);
     if(!okay){
@@ -302,9 +301,8 @@ TUser& TUser::createUser(TUser& user, const QString& password) {
 	c.push("surname", user.surname);
 	c.push("email", user.email);
 	c.push({{"hashed"}, SScol::Value{base64this(crypt2(user.email, password)).toStdString(), true}});
-    c.push("enabled", user.enabled);
+    c.push("status", user.status);
 	c.push("type", user.type);
-    c.push("country", user.country);
     c.push("geoname_cid", user.geoname_cid);
 
     c.push("phone", user.phone);
@@ -345,9 +343,8 @@ void TUser::userRegistration(const QString& password) {
     c.push("surname", surname);
     c.push("email", email);
     c.push({{"hashed"}, SScol::Value{base64this(crypt2(email, password)).toStdString(), true}});
-    c.push("enabled", enabled);
+    c.push("enabled", status);
     c.push("type", type);
-    c.push("country", country);
     c.push("geoname_cid", geoname_cid);
 
     c.push("phone", phone);
@@ -407,7 +404,7 @@ void DiterAdmin::initialAdminSetup(const QStringAdt& _email, const QString& pass
 		email   = _email;
 		duty    = Duty::sudosu;
 		type    = Type::Manager;
-		enabled = true;
+        status = Status::enabled;
 		createUser(*this, password);
 	} else {
 		userAuditTrail(0, "admin account creation blocked, users table is not empty", ErrorCode::invalidState);
@@ -427,7 +424,15 @@ bool TUser::isSudosu() const {
 }
 
 bool TUser::isEnabled() const {
-	return enabled;
+    return status == Status::enabled;
+}
+
+bool TUser::isPending() const {
+    return status == Status::pending;
+}
+
+bool TUser::isSuspended() const {
+    return status == Status::suspended;
 }
 
 bool TUser::isVerifiedEmail() const {
@@ -439,7 +444,8 @@ bool TUser::isVerifiedPhone() const {
 }
 
 bool TUser::isSubscriptionActive() const {
-	return subscriptionValidUntil > QDateTime::currentSecsSinceEpoch();
+    //add 2 days of grace time, in case stripe has some delay or whatever
+    return (subscriptionValidUntil + 3600 * 24 * 2) > QDateTime::currentSecsSinceEpoch();
 }
 
 bool TUser::isEnabled2Fa() const {
@@ -504,10 +510,15 @@ bool TUser::usageOk(bool redirect) const {
 	}
 	auto path = dk().status->url.url.path();
 
-	if (!isEnabled()) {
+    if (isSuspended()) {
 		QString target = "/userDisabled";
 		return !redirectIfMismatch(path, target, redirect);
 	}
+
+    if (isPending()) {
+        QString target = "/userPending";
+        return !redirectIfMismatch(path, target, redirect);
+    }
 
 	if (!isVerifiedEmail()) {
 		QString target = "/verifyEmail";
@@ -528,11 +539,6 @@ bool TUser::usageOk(bool redirect) const {
 		QString target = "/enableSubscription";
 		return !redirectIfMismatch(path, target, redirect);
 	}
-
-    /*if (isSubscriptionActive()) {
-        QString target = "/checkSubscription";
-        return !redirectIfMismatch(path, target, redirect);
-    }*/
 
 	return true;
 }

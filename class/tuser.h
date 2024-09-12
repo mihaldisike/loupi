@@ -96,6 +96,8 @@ class TUser : public Cachable {
 	[[nodiscard]] bool isSudosu() const;
 
 	[[nodiscard]] bool isEnabled() const;
+    [[nodiscard]] bool isPending() const;
+    [[nodiscard]] bool isSuspended() const;
 	[[nodiscard]] bool isVerifiedEmail() const;
 	[[nodiscard]] bool isVerifiedPhone() const;
 	[[nodiscard]] bool isSubscriptionActive() const;
@@ -123,7 +125,12 @@ protected:
 	QString email;
 	Duty    duty    = Duty::NA;
 	Type    type    = Type::NA;
-	bool    enabled = false;
+    enum class Status{
+        enabled,
+            pending,
+                suspended,
+        NA
+    } status= Status::NA;
 	friend class TestUser;
 
       private:
@@ -137,7 +144,6 @@ protected:
 	std::string name;
     std::string surname;
     std::string stripeCustomerId;
-    std::string country;
 	std::string IP;
 	std::string UA;
 	bool        is_verified_email = false;

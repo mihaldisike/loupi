@@ -172,8 +172,10 @@ bool whitelistedResources(PMFCGI& status, Payload& payload) {
 		static const mapV2<QString, bool> allowed = {
 		    {"login", true},
 		    {"register", true},
+            {"userPending", true},
 		    {"favicon.ico", true},
 		    {"ajax/regionList", true},
+            {"users/userRegistration", true},
 		    {"ajax/cityList", true},
 		    {"stripe", true},
 		};
@@ -360,6 +362,22 @@ void _register(PMFCGI& status, Payload& payload) {
 	mustache(res.content, payload.html, json);
 }
 
+/**
+ * @brief temporary pending function just till email verification is active
+ * - also ovveride for basic known users to expedite process of registration
+ */
+void userPending(PMFCGI& status, Payload& payload) {
+    payload.setStandardHeaders();
+    auto       res = fileGetContents2("pages/userPending.html"s, false, 0);
+    bj::object json;
+    json["DEFAULT_HEADER"] = defaultHeader();
+    json["BASE_PATH"]      = conf().http.basePath;
+
+    (void)status;
+    payload.statusCode = 200;
+    mustache(res.content, payload.html, json);
+}
+
 ////The first stage will generate the secret, save into the db and show to the user a QR code
 void verify2FA(PMFCGI& status, Payload& payload) {
 	payload.setStandardHeaders();
@@ -379,6 +397,11 @@ void verify2FA(PMFCGI& status, Payload& payload) {
  */
 void verifyEmail(PMFCGI& status, Payload& payload) {
 	payload.setStandardHeaders();
+    if(dk().user->isVerifiedEmail()){
+        QString target = "/index";
+        dk().payload->redirect(target);
+        return;
+    }
 	auto       res = fileGetContents2("pages/verifyEmail.html"s, false, 0);
 	bj::object json;
 	json["DEFAULT_HEADER"] = defaultHeader();
@@ -506,7 +529,8 @@ void listeningLoop() {
 	b1.conf.routingSimple.insert({"index", index});
 	b1.conf.routingSimple.insert({"digittheK", digittheK});
 	b1.conf.routingSimple.insert({"login", login});
-	b1.conf.routingSimple.insert({"register", _register});
+    b1.conf.routingSimple.insert({"register", _register});
+    b1.conf.routingSimple.insert({"userPending", userPending});
 
 	b1.conf.routingSimple.insert({"ajax/regionList", ajax::regionList});
 	b1.conf.routingSimple.insert({"ajax/cityList", ajax::cityList});
