@@ -4,14 +4,12 @@ CONFIG += c++2b cmdline
 
 WITH_BOOST_BEAST = true
 WITH_SODIUM = true
+WITH_SSL = true
 
 include(rbk/rbk.pri)
 exists(local.pri){
     include(local.pri)
 }
-
-
-LIBS += -L'$$PWD/cotp' -lcotp
 
 QMAKE_LFLAGS += -B/usr/bin/mold.d/
 QMAKE_CXX = g++-13

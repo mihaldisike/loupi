@@ -1,14 +1,7 @@
 #include "totp.h"
-#include "config.h"
-
-#include "cotp/cotp.hpp"
-#include "cotp/deps/QR-Code-generator/qrcodegen.hpp"
-#include "cotp/otp_factory.hpp"
-#include "cotp/otp_uri.hpp"
-#include "cotp/qr_code.hpp"
-
 #include "class/datakart.h"
 #include "class/tuser.h"
+#include "config.h"
 
 #include <QCryptographicHash>
 
@@ -16,11 +9,13 @@
 #include "rbk/BoostJson/extra.h"
 #include "rbk/HTTP/PMFCGI.h"
 #include "rbk/HTTP/Payload.h"
+#include "rbk/QR/qr_code.h"
 #include "rbk/fmtExtra/includeMe.h"
 #include "rbk/misc/b64.h"
 #include "rbk/misc/base32.h"
 #include "rbk/misc/echo.h"
 #include "rbk/mustache/extra.h"
+#include "rbk/totp/totp.h"
 
 using namespace std;
 /**
@@ -32,8 +27,11 @@ using namespace std;
 
 //The secret must be DIFFERENT for each user! Same secret = Same Code!!!
 std::string genBase32Secret(TUser* user) {
-	auto sha = QCryptographicHash::hash(QByteArray::number(user->getId()).append(conf().pp), QCryptographicHash::Algorithm::Sha1);
-	return encodeBase32(sha.right(8).toStdString());
+	auto base   = F8("{}_{}_{}", user->getId(), conf().pp, user->getEmail());
+	auto sha    = QCryptographicHash::hash(base, QCryptographicHash::Algorithm::Sha512);
+	auto secret = encodeBase32(sha.right(20).toStdString());
+	//qDebug() << secret;
+	return secret;
 }
 
 //Default uri function put too many useless info and produce a large QR Code...
@@ -51,30 +49,23 @@ std::string genTOTPUri(TUser* user) {
 	return uri;
 }
 
-//	auto now = time(NULL);
-std::shared_ptr<cotp::TOTP> makeTOTP(TUser* user) {
-	auto uri  = genTOTPUri(user);
-	auto totp = dynamic_pointer_cast<cotp::TOTP>(cotp::TOTP::create(uri));
-	return totp;
-}
-
 /**
  * @brief generate2FAQrCode
  */
 std::string generate2FAQrCode(TUser* user) {
-	static const cotp::QR_decoration decoration = {R"DECO(<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="%viewbox%" id="FA_QrSVG" stroke="none">
+	static const QR_decoration decoration = {R"DECO(<svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="%viewbox%" id="FA_QrSVG" stroke="none">
 	<rect width="100%" height="100%" fill="#FFFFFF"/>
 	<g transform="translate(%translate%)">
 		%qr_code%
 	</g>
 </svg>
 )DECO",
-	                                               1000,
-	                                               1000,
-	                                               0,
-	                                               0};
+	                                         1000,
+	                                         1000,
+	                                         0,
+	                                         0};
 
-	cotp::QR_code totp_qr;
+	QR_code totp_qr;
 	totp_qr.set_decoration(decoration);
 	//custom shorter string
 	totp_qr.set_content(genTOTPUri(user));
@@ -106,25 +97,20 @@ std::string prettyRecoveryCodes(TUser* user) {
 	return pretty;
 }
 
-bool verify2FA(const std::string& code, TUser* user) {
-	// auto uri   = genTOTPUri(user);
-	// auto totp0 = dynamic_pointer_cast<cotp::TOTP>(cotp::TOTP::create(uri));
-	//auto c0    = totp0->code();
-	auto totp = makeTOTP(user);
-	auto q    = totp->get_qr_string();
-	echo("QR Code: {}\n", q);
-	std::map<std::string, int> codes;
+bool verify2FA(int code, TUser* user) {
+	auto secret = genBase32Secret(user);
+
+	std::map<int, int> codes;
 	for (auto i = -4; i < 4; i++) {
-		//codes.insert({totp->code_at(time(NULL), i), i});
-		echo("{:>2} {} \n", totp->code_at(time(NULL), i), i);
+		auto ts   = time(NULL) + i * 30;
+		auto tick = generateTotpAt(secret, ts / 30);
+		//echo("{:06} {} \n", tick, QDateTime::fromSecsSinceEpoch(ts).toString(mysqlDateTimeFormat));
+		codes[tick] = 1;
 	}
-	// for (auto& [cur, time] : codes) {
-	// 	//echo("{:>2} {} \n", cur, time);
-	// }
-	//up to 1 min old or in the future
-	auto ok = totp->verify(code, 2);
-	return ok;
+
+	return codes.contains(code);
 }
+
 /**
  * @brief enable2FA_P2 is when the user has imported the QR Code, and is now asked to send the 6 digit
  * code that has just been generated now, so we check if the import is successfull
@@ -133,7 +119,7 @@ bool verify2FA(const std::string& code, TUser* user) {
  * the 2FA is not available (broken phone or whatever) or error
  */
 void enable2FA_P2(PMFCGI& status, Payload& payload) {
-	auto code = status.get.rq("2FA_code").toStdString();
+	auto code = status.get.rq<uint>("2FA_code");
 	auto ok   = verify2FA(code, dk().user.get());
 
 	bj::object json;
