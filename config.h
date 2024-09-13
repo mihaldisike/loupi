@@ -20,10 +20,10 @@ struct Http : public BeastConf {
 };
 
 struct Devel {
-	uint sqlCache      = 0;
-	bool logStackTrace = false;
-	bool testMODE      = false;
-    std::optional<bool> deleteByEmail = false;
+	uint                sqlCache      = 0;
+	bool                logStackTrace = false;
+	bool                testMODE      = false;
+	std::optional<bool> deleteByEmail = false;
 
 	//This is for the auto login
 	std::optional<std::pair<QString, QString>> develUser;
@@ -44,13 +44,20 @@ struct Path {
 	void createFolder();
 };
 
+struct SMTP {
+	std::string server;
+	std::string user;
+	std::string password;
+};
+
 class Config {
       public:
 	static Config newConfig();
 	static void   dumpExample();
 	DBConf        dbConf;
-    DBConf        dbGeonamesConf;
+	DBConf        dbGeonamesConf;
 
+	SMTP        smtp;
 	Path        path;
 	std::string mainAdmin;
 
@@ -68,8 +75,7 @@ class Config {
 	// we can even change it as encrypted data sent around is not supposed to last long ?
 	std::string cryptKey;
 
-
-    std::string stripeKey;
+	std::string stripeKey;
 
 	u32 userSessionTTL = 3600 * 24 * 31; //31 days
 

@@ -21,6 +21,7 @@
 #include "rbk/Sodium/crypto.h"
 #include "rbk/filesystem/filefunction.h"
 #include "rbk/fmtExtra/includeMe.h"
+#include "rbk/minCurl/curlpp.h"
 #include "rbk/minMysql/min_mysql.h"
 #include "rbk/minMysql/sqlcomposer.h"
 #include "rbk/mustache/extra.h"
@@ -166,20 +167,19 @@ void prePhase1(PMFCGI& status, Payload& payload) {
 
 bool whitelistedResources(PMFCGI& status, Payload& payload) {
 	(void)payload;
-	auto path = status.url.url.path().mid(1);
 	{
 		//This is the list of URL for which we allow NON LOGGED IN USER
 		static const mapV2<QString, bool> allowed = {
 		    {"login", true},
 		    {"register", true},
-            {"userPending", true},
+		    {"userPending", true},
 		    {"favicon.ico", true},
 		    {"ajax/regionList", true},
-            {"users/userRegistration", true},
+		    {"users/userRegistration", true},
 		    {"ajax/cityList", true},
 		    {"stripe", true},
 		};
-		if (allowed.contains(path)) {
+		if (allowed.contains(status.url.path)) {
 			return true;
 		}
 	}
@@ -187,7 +187,7 @@ bool whitelistedResources(PMFCGI& status, Payload& payload) {
 		//we can also whitelist entire folder
 		static const vector<QString> folders = {"js/", "css/", "img/", "stripe/"};
 		for (auto& folder : folders) {
-			if (path.startsWith(folder)) {
+			if (status.url.path.startsWith(folder)) {
 				return true;
 			}
 		}
@@ -367,15 +367,15 @@ void _register(PMFCGI& status, Payload& payload) {
  * - also ovveride for basic known users to expedite process of registration
  */
 void userPending(PMFCGI& status, Payload& payload) {
-    payload.setStandardHeaders();
-    auto       res = fileGetContents2("pages/userPending.html"s, false, 0);
-    bj::object json;
-    json["DEFAULT_HEADER"] = defaultHeader();
-    json["BASE_PATH"]      = conf().http.basePath;
+	payload.setStandardHeaders();
+	auto       res = fileGetContents2("pages/userPending.html"s, false, 0);
+	bj::object json;
+	json["DEFAULT_HEADER"] = defaultHeader();
+	json["BASE_PATH"]      = conf().http.basePath;
 
-    (void)status;
-    payload.statusCode = 200;
-    mustache(res.content, payload.html, json);
+	(void)status;
+	payload.statusCode = 200;
+	mustache(res.content, payload.html, json);
 }
 
 ////The first stage will generate the secret, save into the db and show to the user a QR code
@@ -392,16 +392,17 @@ void verify2FA(PMFCGI& status, Payload& payload) {
 	mustache(res.content, payload.html, json);
 }
 
+namespace verifyEmail {
 /**
  * @brief verifyEmail this is the page to handle the verification of the email
  */
-void verifyEmail(PMFCGI& status, Payload& payload) {
+void verify(PMFCGI& status, Payload& payload) {
 	payload.setStandardHeaders();
-    if(dk().user->isVerifiedEmail()){
-        QString target = "/index";
-        dk().payload->redirect(target);
-        return;
-    }
+	if (dk().user->isVerifiedEmail()) {
+		QString target = "/index";
+		dk().payload->redirect(target);
+		return;
+	}
 	auto       res = fileGetContents2("pages/verifyEmail.html"s, false, 0);
 	bj::object json;
 	json["DEFAULT_HEADER"] = defaultHeader();
@@ -416,18 +417,20 @@ void verifyEmail(PMFCGI& status, Payload& payload) {
  * this is called from the panel when the user after the initial registration is redirected to the second page that ask for the email code
  *
  */
-void verifyEmailCode(PMFCGI& status, Payload& payload) {
-	auto code = status.post.rq("code");
+void code(PMFCGI& status, Payload& payload) {
+	//decode as a json
+	auto json = parseJson(status.body, true).json.as_object();
+	auto code = QS(json["code"]);
 
-	bj::object json;
+	bj::object res;
 	if (dk().user->verifyEmail(code)) {
-		json["success"] = true;
-		json["message"] = "ok";
+		res["success"] = true;
+		res["message"] = "ok";
 	} else {
-		json["success"] = false;
-		json["message"] = "invalid email verification code!";
+		res["success"] = false;
+		res["message"] = "invalid email verification code!";
 	}
-	payload.html = boost::json::serialize(json);
+	payload.html = boost::json::serialize(res);
 }
 
 /**
@@ -436,7 +439,7 @@ void verifyEmailCode(PMFCGI& status, Payload& payload) {
  * @param status
  * @param payload
  */
-void verifyEmailLink(PMFCGI& status, Payload& payload) {
+void link(PMFCGI& status, Payload& payload) {
 
 	payload.statusCode = 200;
 	auto       res     = fileGetContents2("pages/default.html"s, false, 0);
@@ -479,6 +482,34 @@ void verifyEmailLink(PMFCGI& status, Payload& payload) {
 	json["MESSAGE"] = "invalid email verification code!";
 	mustache(res.content, payload.html, json);
 }
+
+void send(PMFCGI& status, Payload& payload) {
+	(void)status;
+	bj::object json;
+	json["verification_code"] = dk().user->genEmailVerifyCode().toStdString();
+	json["user_name"]         = dk().user->getName();
+	json["current_year"]      = QDate::currentDate().year();
+	json["verification_link"] = conf().http.basePath + "/verifyEmailLink?email=" + encode(dk().user->getEmail().toStdString(), conf().cryptKey);
+	auto msg                  = fileGetContents2("template/email/verifyEmail.html"s, false, 0).content;
+	auto pay                  = mustache(msg, json);
+
+	auto& smtp = conf().smtp;
+
+	CURLpp marx = CURLpp::Builder()
+	                  .set_email_details(pay, "Club ttheK Verification Email", dk().user->getEmail().toStdString())
+	                  .set_smtp_details(smtp.user, smtp.password, "noreply@tthek.club", smtp.server)
+	                  .build();
+	curl_easy_setopt(marx.getMarx(), CURLOPT_USE_SSL, (long)CURLUSESSL_ALL);
+
+	marx.perform();
+	if (!marx.getLastError().empty()) {
+		payload.html = marx.getLastError();
+		return;
+	}
+
+	payload.html = "ok";
+}
+} // namespace verifyEmail
 
 void dynamicInterfaceJs(PMFCGI& status, Payload& payload) {
 	(void)status;
@@ -526,11 +557,13 @@ void listeningLoop() {
 	b1.conf = conf().http;
 	auto& r = b1.conf.routingSimple;
 	r.insert({"", index});
+	auto& rs = b1.conf.routingSimple;
+
 	b1.conf.routingSimple.insert({"index", index});
 	b1.conf.routingSimple.insert({"digittheK", digittheK});
 	b1.conf.routingSimple.insert({"login", login});
-    b1.conf.routingSimple.insert({"register", _register});
-    b1.conf.routingSimple.insert({"userPending", userPending});
+	b1.conf.routingSimple.insert({"register", _register});
+	b1.conf.routingSimple.insert({"userPending", userPending});
 
 	b1.conf.routingSimple.insert({"ajax/regionList", ajax::regionList});
 	b1.conf.routingSimple.insert({"ajax/cityList", ajax::cityList});
@@ -541,12 +574,10 @@ void listeningLoop() {
 	b1.conf.routingSimple.insert({"userBilling", userBilling});
 	/* b1.conf.routingSimple.insert({"ajax/saveSubscription", saveSubscription});*/
 
-	/**
-	 * Questa è una pagina HTML liscia
-	 */
-	b1.conf.routingSimple.insert({"verifyEmail", verifyEmail});
-	b1.conf.routingSimple.insert({"verifyEmailCode", verifyEmailCode});
-	b1.conf.routingSimple.insert({"verifyEmailLink", verifyEmailLink});
+	rs["verifyEmail"]         = verifyEmail::verify;
+	rs["verifyEmailCode"]     = verifyEmail::code;
+	rs["verifyEmailLink"]     = verifyEmail::link;
+	rs["verifyEmailSendMail"] = verifyEmail::send;
 
 	//This is an actual web page that will glue and provide the interaction for the steps 1,2,3
 	b1.conf.routingSimple.insert({"verify2FA", verify2FA});

@@ -12,13 +12,15 @@
 #include "rbk/minMysql/DBConfDescribe.h"
 #include "rbk/misc/NanoSpammerConfigDescribe.h"
 
+BOOST_DESCRIBE_STRUCT(SMTP, (), (server, user, password))
+
 BOOST_DESCRIBE_STRUCT(Http, (BeastConf), (basePath))
 
 BOOST_DESCRIBE_STRUCT(Devel, (), (sqlCache, logStackTrace, testMODE, deleteByEmail, develUser, noAuditTrailOnLogin))
 
 BOOST_DESCRIBE_STRUCT(DBMaintainance, (), (checkCongruency, refreshDBSchema))
 
-BOOST_DESCRIBE_STRUCT(Config, (), (dbConf, devel, pp, cryptKey, mainAdmin, userSessionTTL, spamConf, dbMaintainance, http, stripeKey))
+BOOST_DESCRIBE_STRUCT(Config, (), (dbConf, dbGeonamesConf, smtp, devel, pp, cryptKey, mainAdmin, userSessionTTL, spamConf, dbMaintainance, http, stripeKey))
 
 namespace boost {
 namespace json {

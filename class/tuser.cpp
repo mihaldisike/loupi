@@ -50,14 +50,14 @@ QString TUser::getErrorString(QString) const {
 }
 
 string TUser::getName() const {
-    return name;
+	return name;
 }
 
 void TUser::fromRow(const sqlRow& row) {
 	row.rq("type", type);
 	row.rqe("duty", duty);
 	row.rq("id", id);
-    row.rq("status", status);
+	row.rq("status", status);
 	row.rq("email", email);
 	row.rq("name", name);
 	row.rq("surname", surname);
@@ -67,7 +67,7 @@ void TUser::fromRow(const sqlRow& row) {
 	row.rq("is_verified_phone", is_verified_phone);
 	row.rq("is_verified_OTP", is_verified_OTP);
 	row.rq("subscriptionValidUntil", subscriptionValidUntil);
-    row.rq("stripeCustomerId", stripeCustomerId);
+	row.rq("stripeCustomerId", stripeCustomerId);
 }
 
 ErrorCode TUser::fromEmail(const QStringAdt& _email) {
@@ -131,7 +131,7 @@ bool TUser::isAtLeast(Duty _duty) const {
 }
 
 bool TUser::isLogged() const {
-    if (errorCode != ErrorCode::ok) {
+	if (errorCode != ErrorCode::ok) {
 		return false;
 	}
 	return logged;
@@ -245,36 +245,36 @@ void TUser::logout() {
 }
 
 ErrorCode TUser::fromJson(const boost::json::object& json) {
-    name = asString(json.at("name"));
-    surname = asString(json.at("surname"));
-    bool okay = false;
-    geoname_cid = QS(json.at("geoname_cid")).toUInt(&okay);
-    if(!okay){
-       throw HttpException("Seems you live on the moon");
-    }
-    email = QS(json.at("email")).trimmed();
-    //duty  = magic_enum::fromString<TUser::Duty>(QS(json, "duty"));
-    type  = magic_enum::fromString<TUser::Type>(QS(json, "type"));
-    return ErrorCode::ok;
+	name        = asString(json.at("name"));
+	surname     = asString(json.at("surname"));
+	bool okay   = false;
+	geoname_cid = QS(json.at("geoname_cid")).toUInt(&okay);
+	if (!okay) {
+		throw HttpException("Seems you live on the moon");
+	}
+	email = QS(json.at("email")).trimmed();
+	//duty  = magic_enum::fromString<TUser::Duty>(QS(json, "duty"));
+	type = magic_enum::fromString<TUser::Type>(QS(json, "type"));
+	return ErrorCode::ok;
 }
 
 void TUser::deleteUser() {
-    auto sql = F("DELETE FROM user_has_container WHERE userId = {}", id);
-    mainDB->query(sql);
+	auto sql = F("DELETE FROM user_has_container WHERE userId = {}", id);
+	mainDB->query(sql);
 
-    sql = F("DELETE FROM user WHERE id = {}", id);
-    mainDB->query(sql);
+	sql = F("DELETE FROM user WHERE id = {}", id);
+	mainDB->query(sql);
 
-    userAuditTrail(getId(), F("user {} deleted", email), ErrorCode::ok);
+	userAuditTrail(getId(), F("user {} deleted", email), ErrorCode::ok);
 }
 
 //this will be used for  registration of admin users
 TUser& TUser::createUser(TUser& user, const QString& password) {
-    if (getDuty() != Duty::sudosu) {
-        auditTrail(F("blocked user {} creation", user.email), ErrorCode::privilegeError);
-        if (!conf().devel.testMODE) {
-            logout();
-            throw HttpException("The abuse has been reported");
+	if (getDuty() != Duty::sudosu) {
+		auditTrail(F("blocked user {} creation", user.email), ErrorCode::privilegeError);
+		if (!conf().devel.testMODE) {
+			logout();
+			throw HttpException("The abuse has been reported");
 		}
 		user.errorCode = ErrorCode::privilegeError;
 
@@ -286,8 +286,8 @@ TUser& TUser::createUser(TUser& user, const QString& password) {
 		SqlComposer c(mainDB);
 		c.setTable("user");
 		c.where->push("email", user.email);
-        string sql = c.composeSelect("id");
-        auto res = mainDB->queryCacheLine2(sql, 0, false);
+		string sql = c.composeSelect("id");
+		auto   res = mainDB->queryCacheLine2(sql, 0, false);
 		if (!res.empty()) {
 			user.errorCode = ErrorCode::emailAlreadyExists;
 			userAuditTrail(getId(), F("blocked user {} creation", user.email), user.errorCode);
@@ -301,16 +301,16 @@ TUser& TUser::createUser(TUser& user, const QString& password) {
 	c.push("surname", user.surname);
 	c.push("email", user.email);
 	c.push({{"hashed"}, SScol::Value{base64this(crypt2(user.email, password)).toStdString(), true}});
-    c.push("status", user.status);
+	c.push("status", user.status);
 	c.push("type", user.type);
-    c.push("geoname_cid", user.geoname_cid);
+	c.push("geoname_cid", user.geoname_cid);
 
-    c.push("phone", user.phone);
+	c.push("phone", user.phone);
 	c.push("notes", "");
 	c.push("registered", QDateTime::currentSecsSinceEpoch());
 
-    string sql = c.composeInsert();
-    mainDB->query(sql);
+	string sql = c.composeInsert();
+	mainDB->query(sql);
 
 	user.id        = mainDB->lastId();
 	user.errorCode = ErrorCode::ok;
@@ -323,43 +323,43 @@ TUser& TUser::createUser(TUser& user, const QString& password) {
 //without using a user manager to create
 void TUser::userRegistration(const QString& password) {
 
-    {
-        //check if the user already exists
-        SqlComposer c(mainDB);
-        c.setTable("user");
-        c.where->push("email", email);
-        string sql = c.composeSelect("id");
-        auto res = mainDB->queryCacheLine2(sql, 0, false);
-        if (!res.empty()) {
-            errorCode = ErrorCode::emailAlreadyExists;
-            userAuditTrail(getId(), F("blocked user {} creation", email), errorCode);
-            //return null;
-        }
-    }
+	{
+		//check if the user already exists
+		SqlComposer c(mainDB);
+		c.setTable("user");
+		c.where->push("email", email);
+		string sql = c.composeSelect("id");
+		auto   res = mainDB->queryCacheLine2(sql, 0, false);
+		if (!res.empty()) {
+			errorCode = ErrorCode::emailAlreadyExists;
+			userAuditTrail(getId(), F("blocked user {} creation", email), errorCode);
+			//return null;
+		}
+	}
 
-    SqlComposer c(mainDB);
-    c.setTable("user");
-    c.push("name", name);
-    c.push("surname", surname);
-    c.push("email", email);
-    c.push({{"hashed"}, SScol::Value{base64this(crypt2(email, password)).toStdString(), true}});
-    c.push("enabled", status);
-    c.push("type", type);
-    c.push("geoname_cid", geoname_cid);
+	SqlComposer c(mainDB);
+	c.setTable("user");
+	c.push("name", name);
+	c.push("surname", surname);
+	c.push("email", email);
+	c.push({{"hashed"}, SScol::Value{base64this(crypt2(email, password)).toStdString(), true}});
+	c.push("enabled", status);
+	c.push("type", type);
+	c.push("geoname_cid", geoname_cid);
 
-    c.push("phone", phone);
-    c.push("notes", "");
-    c.push("registered", QDateTime::currentSecsSinceEpoch());
+	c.push("phone", phone);
+	c.push("notes", "");
+	c.push("registered", QDateTime::currentSecsSinceEpoch());
 
-    string sql = c.composeInsert();
-    mainDB->query(sql);
+	string sql = c.composeInsert();
+	mainDB->query(sql);
 
-    id        = mainDB->lastId();
-    errorCode = ErrorCode::ok;
+	id        = mainDB->lastId();
+	errorCode = ErrorCode::ok;
 
-    userAuditTrail(getId(), F("user {} created", email), ErrorCode::ok);
+	userAuditTrail(getId(), F("user {} created", email), ErrorCode::ok);
 
-    //return user;
+	//return user;
 }
 
 bool TUser::changePassword(const QString& password) {
@@ -399,12 +399,12 @@ void DiterAdmin::initialAdminSetup(const QStringAdt& _email, const QString& pass
 	//this function can be called ONLY on an empty user table!
 	auto sql = "SELECT COUNT(*) as c FROM user"s;
 	if (mainDB->queryCacheLine2(sql, 0, true).rq<uint>("c") == 0) {
-		duty    = Duty::sudosu;
-		type    = Type::Manager;
-		email   = _email;
-		duty    = Duty::sudosu;
-		type    = Type::Manager;
-        status = Status::enabled;
+		duty   = Duty::sudosu;
+		type   = Type::Manager;
+		email  = _email;
+		duty   = Duty::sudosu;
+		type   = Type::Manager;
+		status = Status::enabled;
 		createUser(*this, password);
 	} else {
 		userAuditTrail(0, "admin account creation blocked, users table is not empty", ErrorCode::invalidState);
@@ -424,15 +424,15 @@ bool TUser::isSudosu() const {
 }
 
 bool TUser::isEnabled() const {
-    return status == Status::enabled;
+	return status == Status::enabled;
 }
 
 bool TUser::isPending() const {
-    return status == Status::pending;
+	return status == Status::pending;
 }
 
 bool TUser::isSuspended() const {
-    return status == Status::suspended;
+	return status == Status::suspended;
 }
 
 bool TUser::isVerifiedEmail() const {
@@ -444,8 +444,8 @@ bool TUser::isVerifiedPhone() const {
 }
 
 bool TUser::isSubscriptionActive() const {
-    //add 2 days of grace time, in case stripe has some delay or whatever
-    return (subscriptionValidUntil + 3600 * 24 * 2) > QDateTime::currentSecsSinceEpoch();
+	//add 2 days of grace time, in case stripe has some delay or whatever
+	return (subscriptionValidUntil + 3600 * 24 * 2) > QDateTime::currentSecsSinceEpoch();
 }
 
 bool TUser::isEnabled2Fa() const {
@@ -461,7 +461,12 @@ QString TUser::genEmailVerifyCode() const {
 
 bool TUser::verifyEmail(const QString& code) {
 	auto ref = genEmailVerifyCode();
-	return ref == code;
+	if (ref == code) {
+		setMailVerified();
+		return true;
+	}
+
+	return false;
 }
 
 void TUser::setMailVerified() {
@@ -482,21 +487,20 @@ void TUser::set2FAEnabled() {
 	mainDB->query(c.composeUpdate());
 }
 
-void TUser::setStripeCustomerId(string_view stripeCustomerId_)
-{
-    stripeCustomerId = string(stripeCustomerId_);
+void TUser::setStripeCustomerId(string_view stripeCustomerId_) {
+	stripeCustomerId = string(stripeCustomerId_);
 
-    SqlComposer sql(mainDB);
-    sql.setTable("user");
-    sql.push("stripeCustomerId", stripeCustomerId_);
-    sql.where->push("id",getId());
-    mainDB->query(sql.composeUpdate());
+	SqlComposer sql(mainDB);
+	sql.setTable("user");
+	sql.push("stripeCustomerId", stripeCustomerId_);
+	sql.where->push("id", getId());
+	mainDB->query(sql.composeUpdate());
 }
 
 bool redirectIfMismatch(const QString& path, const QString& target, bool redirect) {
 	if (path != target) {
 		if (redirect) {
-			dk().payload->redirect(target);
+			dk().payload->redirect("/" + target);
 		}
 		return true;
 	}
@@ -508,35 +512,39 @@ bool TUser::usageOk(bool redirect) const {
 		//user is not logged IN, so no need for the check it is going into login...
 		return true;
 	}
-	auto path = dk().status->url.url.path();
+	auto path = dk().status->url.path;
 
-    if (isSuspended()) {
-		QString target = "/userDisabled";
+	if (isSuspended()) {
+		QString target = "userDisabled";
 		return !redirectIfMismatch(path, target, redirect);
 	}
 
-    if (isPending()) {
-        QString target = "/userPending";
-        return !redirectIfMismatch(path, target, redirect);
-    }
+	if (isPending()) {
+		QString target = "userPending";
+		return !redirectIfMismatch(path, target, redirect);
+	}
 
 	if (!isVerifiedEmail()) {
-		QString target = "/verifyEmail";
-		return !redirectIfMismatch(path, target, redirect);
+		//we allow the access to some pages connected to email verification
+		static const QVector<QString> allowed = {"verifyEmail", "verifyEmailCode", "verifyEmailLink", "verifyEmailSendMail"};
+		if (allowed.contains(path)) {
+			return true;
+		}
+		dk().payload->redirect("/verifyEmail");
+		return false;
 	}
 
 	if (!isEnabled2Fa()) {
 		//we allow the access to enable2FA_P2 and enable2FA_P3
-		if (path == "/enable2FA_P2" || path == "/enable2FA_P3") {
+		if (path == "enable2FA_P2" || path == "enable2FA_P3") {
 			return true;
 		}
-		QString target = "/verify2FA";
+		QString target = "verify2FA";
 		return !redirectIfMismatch(path, target, redirect);
 	}
 
 	if (!isSubscriptionActive()) {
-
-		QString target = "/enableSubscription";
+		QString target = "enableSubscription";
 		return !redirectIfMismatch(path, target, redirect);
 	}
 
@@ -547,7 +555,6 @@ void TUser::setLogged(bool newLogged) {
 	logged = newLogged;
 }
 
-std::string TUser::getStripeCustomerId() const
-{
-    return stripeCustomerId;
+std::string TUser::getStripeCustomerId() const {
+	return stripeCustomerId;
 }

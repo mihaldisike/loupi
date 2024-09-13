@@ -20,7 +20,7 @@ extern Runnable runnable;
 static Config config = Config::newConfig();
 DB            mainDBVal;
 DB*           mainDB = &mainDBVal;
-DB dbGeonames;
+DB            dbGeonames;
 
 namespace bj = boost::json;
 
@@ -82,11 +82,12 @@ Config::Config() {
 	config.http.staticFileCacheTTL = 3600;
 	config.http.staticFile         = "static";
 	config.http.port               = 8082;
-	config.http.worker             = 10;
+	config.http.worker             = 1;
 	config.http.basePath           = F("http://{}:{}/", config.http.address, config.http.port);
-    config.pp                      = "";
-    // auto key = "sk_test_your_secret_key";
+	config.pp                      = "";
+	// auto key = "sk_test_your_secret_key";
 
+	config.smtp.server      = "smtp://server.com:587";
 	config.dbConf.defaultDB = "ttheKClub";
 
 	config.path.createFolder();

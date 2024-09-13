@@ -67,16 +67,16 @@ class TUser : public Cachable {
 
 	TUser& createUser(TUser& tU, const QString& password);
 
-    void userRegistration(const QString& password);
-	bool   changePassword(const QString& password);
-	void   deleteUser();
+	void userRegistration(const QString& password);
+	bool changePassword(const QString& password);
+	void deleteUser();
 
 	u64              getId() const;
 	ErrorCode        getErrorCode() const;
 	std::string_view getErrorString() const;
 	QString          getErrorString(QString) const;
 	std::string      getName() const;
-    std::string      getFullName() const;
+	std::string      getFullName() const;
 
 	void setIP(const std::string& newIP);
 	void setUA(const std::string& newUA);
@@ -96,8 +96,8 @@ class TUser : public Cachable {
 	[[nodiscard]] bool isSudosu() const;
 
 	[[nodiscard]] bool isEnabled() const;
-    [[nodiscard]] bool isPending() const;
-    [[nodiscard]] bool isSuspended() const;
+	[[nodiscard]] bool isPending() const;
+	[[nodiscard]] bool isSuspended() const;
 	[[nodiscard]] bool isVerifiedEmail() const;
 	[[nodiscard]] bool isVerifiedPhone() const;
 	[[nodiscard]] bool isSubscriptionActive() const;
@@ -107,7 +107,7 @@ class TUser : public Cachable {
 	bool    verifyEmail(const QString& code);
 	void    setMailVerified();
 	void    set2FAEnabled();
-    void setStripeCustomerId(std::string_view stripeCustomerId_);
+	void    setStripeCustomerId(std::string_view stripeCustomerId_);
 
 	/**
 	 * This will check if the user can access and use the platform
@@ -119,18 +119,18 @@ class TUser : public Cachable {
 
 	void setLogged(bool newLogged = true);
 
-    std::string getStripeCustomerId() const;
+	std::string getStripeCustomerId() const;
 
-protected:
+      protected:
 	QString email;
-	Duty    duty    = Duty::NA;
-	Type    type    = Type::NA;
-    enum class Status{
-        enabled,
-            pending,
-                suspended,
-        NA
-    } status= Status::NA;
+	Duty    duty = Duty::NA;
+	Type    type = Type::NA;
+	enum class Status {
+		enabled,
+		pending,
+		suspended,
+		NA
+	} status = Status::NA;
 	friend class TestUser;
 
       private:
@@ -138,12 +138,12 @@ protected:
 	bool          logged = false;
 
 	u64         id                     = 0;
-    u32         geoname_cid            = 0;
+	u32         geoname_cid            = 0;
 	u32         subscriptionValidUntil = 0;
 	std::string phone;
 	std::string name;
-    std::string surname;
-    std::string stripeCustomerId;
+	std::string surname;
+	std::string stripeCustomerId;
 	std::string IP;
 	std::string UA;
 	bool        is_verified_email = false;
