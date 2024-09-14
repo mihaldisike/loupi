@@ -540,8 +540,11 @@ bool TUser::usageOk(bool redirect) const {
 	}
 
 	if (!isSubscriptionActive()) {
-		QString target = "enableSubscription";
-		return !redirectIfMismatch(path, target, redirect);
+		if (path == "enableSubscription" || path == "checkSubscription") {
+			return true;
+		}
+		dk().payload->redirect("/enableSubscription");
+		return false;
 	}
 
 	if (isPending()) {
