@@ -519,7 +519,7 @@ bool TUser::usageOk(bool redirect) const {
 		return !redirectIfMismatch(path, target, redirect);
 	}
 
-	if (isPending()) {
+    if (isPending()) {
 		QString target = "userPending";
 		return !redirectIfMismatch(path, target, redirect);
 	}

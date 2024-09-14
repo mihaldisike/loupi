@@ -51,8 +51,7 @@ body {
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
-    /*background-blend-mode: color-dodge;*/
-    /*background-color: rgba(18, 21, 39, 0.86);*/
+    background-color: var(--body-primary);
     background-color: white;
     display: flex;
     justify-content: center;
@@ -65,19 +64,6 @@ body {
 }
 
 
-body::before {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(163deg, #c9c8cd 21%, rgba(41, 8, 241, 0.11) 64%);
-    opacity: 0.4;
-    content: "";
-    z-index: -1;
-
-}
-
 .container {
     background-color: var(--body-primary);
     /*background: linear-gradient(180deg, #000, #00000052);*/
@@ -89,7 +75,6 @@ body::before {
     border-radius: 20px;
     font-size: 15px;
     font-weight: 500;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
     position: relative;
     padding: 5%;
 }
@@ -177,3 +162,53 @@ html, body {
 #disclaimer1 {
     font-size: 20px;
 }
+
+.send-code-section {
+    text-align: center;
+}
+.email-code-verification .main-header {
+    font-weight: 500;
+    font-size: 1.5rem;
+}
+
+@media screen and (max-width: 700px) {
+    .container #tthek_L_white {
+        width: 5em;
+    }
+    .button {
+        font-size: 4.5vmin;
+    }
+    .container {
+        background-color: var(--body-primary);
+        display: flex;
+        overflow: hidden;
+        width: 100%;
+        height: 100%;
+        border-radius: 20px;
+        font-size: 15px;
+        font-weight: 500;
+        position: relative;
+        flex-direction: column;
+        max-width: 99%;
+    }
+    body {
+        font-family: var(--body-font);
+        color: var(--body-color);
+        background-color: var(--body-primary);
+        margin: 0;
+    }
+    .main-header {
+        display: initial;
+    }
+
+}
+
+@media screen and (max-width: 480px) {
+    body {
+        padding: 0;
+    }
+    .sidebar {
+        height: 60%;
+    }
+}
+
