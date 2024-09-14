@@ -61,7 +61,7 @@ std::string generate2FAQrCode(TUser* user) {
 </svg>
 )DECO",
 	                                         1000,
-	                                         1000,
+	                                         700,
 	                                         0,
 	                                         0};
 

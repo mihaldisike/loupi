@@ -463,8 +463,6 @@ void link(PMFCGI& status, Payload& payload) {
 		email = decoded.value();
 	}
 
-	auto code = status.post.rq("code");
-
 	TUser* user = dk().user.get();
 	if (user->fromEmail(email) != ErrorCode::ok) {
 		json["MESSAGE"] = "invalid email";
@@ -472,24 +470,20 @@ void link(PMFCGI& status, Payload& payload) {
 		return;
 	}
 
-	if (user->verifyEmail(code)) {
-		user->setMailVerified();
-		payload.redirect("/index");
-		return;
-	}
-
-	payload.setStandardHeaders();
-	json["MESSAGE"] = "invalid email verification code!";
-	mustache(res.content, payload.html, json);
+	user->setMailVerified();
+	payload.redirect("/index");
 }
 
 void send(PMFCGI& status, Payload& payload) {
 	(void)status;
+	auto       encoded = encode(dk().user->getEmail().toStdString(), conf().cryptKey);
+	auto       qb      = QByteArray::fromStdString(encoded);
+	auto       b64     = qb.toBase64(QByteArray::Base64UrlEncoding).toStdString();
 	bj::object json;
 	json["verification_code"] = dk().user->genEmailVerifyCode().toStdString();
 	json["user_name"]         = dk().user->getName();
 	json["current_year"]      = QDate::currentDate().year();
-	json["verification_link"] = conf().http.basePath + "/verifyEmailLink?email=" + encode(dk().user->getEmail().toStdString(), conf().cryptKey);
+	json["verification_link"] = conf().http.basePath + "verifyEmailLink?email=" + b64;
 	auto msg                  = fileGetContents2("template/email/verifyEmail.html"s, false, 0).content;
 	auto pay                  = mustache(msg, json);
 
