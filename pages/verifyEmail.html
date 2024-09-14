@@ -86,14 +86,17 @@
     </script>
 
     <script>
-        // Select the button and the section
+    // Select the button and the section
         const button = document.querySelector('.send-code-button');
         const section = document.querySelector('.email-code-verification');
 
         // Add event listener to the button
         button.addEventListener('click', function () {
-            // Toggle the visibility of the section with a delay for opacity transition
-            section.classList.toggle('show');
+            // Add the fade-in class only once to show the section
+            section.classList.add('fade-in');
+
+            // Disable further clicks by removing the event listener after the first click
+            button.removeEventListener('click', arguments.callee);
         });
     </script>
 </div>
