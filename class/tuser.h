@@ -121,6 +121,8 @@ class TUser : public Cachable {
 
 	std::string getStripeCustomerId();
 
+	void setSubscriptionValidUntil(const u64& newSubscriptionValidUntil);
+
       protected:
 	QString email;
 	Duty    duty = Duty::NA;
@@ -139,7 +141,7 @@ class TUser : public Cachable {
 
 	u64         id                     = 0;
 	u32         geoname_cid            = 0;
-	u32         subscriptionValidUntil = 0;
+	u64         subscriptionValidUntil = 0;
 	std::string phone;
 	std::string name;
 	std::string surname;

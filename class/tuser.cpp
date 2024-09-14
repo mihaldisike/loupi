@@ -446,7 +446,7 @@ bool TUser::isVerifiedPhone() const {
 
 bool TUser::isSubscriptionActive() const {
 	//add 2 days of grace time, in case stripe has some delay or whatever
-	return (subscriptionValidUntil + 3600 * 24 * 2) > QDateTime::currentSecsSinceEpoch();
+	return (subscriptionValidUntil + 3600 * 24 * 2) > (u64)QDateTime::currentSecsSinceEpoch();
 }
 
 bool TUser::isEnabled2Fa() const {
@@ -493,7 +493,7 @@ void TUser::setStripeCustomerId(string_view stripeCustomerId_) {
 
 	SqlComposer sql(mainDB);
 	sql.setTable("user");
-	sql.push("stripeCustomerId", stripeCustomerId_);
+	sql.push("stripeCustomerId", stripeCustomerId);
 	sql.where->push("id", getId());
 	mainDB->query(sql.composeUpdate());
 }
@@ -565,4 +565,14 @@ std::string TUser::getStripeCustomerId() {
 		setStripeCustomerId(stripeCustomerId);
 	}
 	return stripeCustomerId;
+}
+
+void TUser::setSubscriptionValidUntil(const u64& newSubscriptionValidUntil) {
+	subscriptionValidUntil = newSubscriptionValidUntil;
+
+	SqlComposer sql(mainDB);
+	sql.setTable("user");
+	sql.push("subscriptionValidUntil", subscriptionValidUntil);
+	sql.where->push("id", getId());
+	mainDB->query(sql.composeUpdate());
 }

@@ -67,26 +67,16 @@ StripeSubscriptionStatus hasActiveSubscription(TUser& user) {
 	auto subscriptionUrl = "https://api.stripe.com/v1/subscriptions?customer=" + customerId;
 	auto resSub          = urlGetContent2(subscriptionUrl, false, curl);
 
-	auto subJson   = parseJson(resSub.result, true).json.as_object();
-	auto dataArray = subJson["data"].as_array();
-	auto status    = dataArray[0].as_object()["status"].as_string().c_str();
-	//auto status =  subJson["status"].as_string().c_str();
-	if (string(status).empty()) {
-		return StripeSubscriptionStatus::notActive;
-	}
+	auto subJson = parseJson(resSub.result, true).json.as_object();
+	auto obj     = subJson["data"].as_array()[0].as_object();
+	auto status  = asString(obj["status"]);
 
-	if (string(status) == "active") {
+	if (status == "active") {
+		auto current_period_end = obj["current_period_end"].to_number<uint>();
+		user.setSubscriptionValidUntil(current_period_end);
 		return StripeSubscriptionStatus::active; // Active subscription found
 	}
 
-	/*
-	if (subJson.contains("status")){
-	    if(subJson["status"].as_string() == "active") {
-
-	    return StripeSubscriptionStatus::active;  // Active subscription found
-	    }
-	}
-    */
 	return StripeSubscriptionStatus::notActive; // No active subscriptions found
 }
 
