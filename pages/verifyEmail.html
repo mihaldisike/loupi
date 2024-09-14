@@ -22,77 +22,78 @@
             </g>
         </svg>
     </div>
-    <div class="main-header anim" style="--delay: 0s">ttheK Club - Verify Email
-        <br>
-            <button class="send-code-button button" onclick="sendVerificationCode()">Send Verification Code</button>
+    <div class="send-code-section">
+        <div class="main-header anim" style="--delay: 0s">ttheK Club - Verify Email</div>
+
+        <button class="send-code-button button" onclick="sendVerificationCode()">Send Verification Code</button>
     </div>
 
-    <br>
-        <div class="email-code-verification">
-            <div class="main-header anim">Enter the verification code sent to your email address
-                <input type="text" id="code" class="input-field" placeholder="Verification Code" required>
-                    <button class="verify-button button"  onclick="verifyMail()">Verify</button>
-            </div>
+    <div class="email-code-verification show">
+        <div class="main-header anim">Enter the verification code sent to your email address</div>
+        <div class="verfication-section">
+            <input type="text" id="code" class="input-field" placeholder="Verification Code" required>
+                <button class="verify-button button"  onclick="verifyMail()">Verify</button>
         </div>
+    </div>
 
-        <script>
-            function sendVerificationCode() {
-                // Call the backend API to send the verification code
-                fetch("{{BASE_PATH}}verifyEmailSendMail")
-                        .then(response => {
-                            // Handle the response from the backend
-                            if (response.ok) {
-                                // Code sent successfully
-                                alert("Verification code sent!");
-                            } else {
-                                // Error sending the code
-                                alert("Failed to send verification code. Please try again later.");
-                            }
-                        })
-                        .catch(error => {
-                            // Error occurred during the API call
-                            console.error("Error sending verification code:", error);
-                            alert("An error occurred. Please try again later.");
-                        });
-            }
+    <script>
+        function sendVerificationCode() {
+            // Call the backend API to send the verification code
+            fetch("{{BASE_PATH}}verifyEmailSendMail")
+                    .then(response => {
+                        // Handle the response from the backend
+                        if (response.ok) {
+                            // Code sent successfully
+                            alert("Verification code sent!");
+                        } else {
+                            // Error sending the code
+                            alert("Failed to send verification code. Please try again later.");
+                        }
+                    })
+                    .catch(error => {
+                        // Error occurred during the API call
+                        console.error("Error sending verification code:", error);
+                        alert("An error occurred. Please try again later.");
+                    });
+        }
 
-            function verifyMail() {
-                // Call the backend API to verify the email
-                var code = document.getElementById("code").value;
-                fetch("{{BASE_PATH}}verifyEmailCode", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({code: code})
-                })
-                        .then(response => response.json()) // Parse the JSON response
-                        .then(data => {
-                            if (data.success) {
-                                // Email verified successfully
-                                alert("Email verified successfully!");
-                            } else {
-                                // Error verifying the email
-                                alert(data.message || "Failed to verify email. Please try again.");
-                            }
-                        })
-                        .catch(error => {
-                            // Error occurred during the API call
-                            console.error("Error verifying email:", error);
-                            alert("An error occurred. Please try again later.");
-                        });
-            }
-        </script>
+        function verifyMail() {
+            // Call the backend API to verify the email
+            var code = document.getElementById("code").value;
+            fetch("{{BASE_PATH}}verifyEmailCode", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({code: code})
+            })
+                    .then(response => response.json()) // Parse the JSON response
+                    .then(data => {
+                        if (data.success) {
+                            // Email verified successfully
+                            alert("Email verified successfully!");
+                        } else {
+                            // Error verifying the email
+                            alert(data.message || "Failed to verify email. Please try again.");
+                        }
+                    })
+                    .catch(error => {
+                        // Error occurred during the API call
+                        console.error("Error verifying email:", error);
+                        alert("An error occurred. Please try again later.");
+                    });
+        }
+    </script>
 
-        <script>
-            // Select the button and the section
-            const button = document.querySelector('.send-code-button');
-            const section = document.querySelector('.email-code-verification');
+    <script>
+        // Select the button and the section
+        const button = document.querySelector('.send-code-button');
+        const section = document.querySelector('.email-code-verification');
 
-            // Add event listener to the button
-            button.addEventListener('click', function () {
-                // Toggle the visibility of the section with a delay for opacity transition
-                section.classList.toggle('show');
-            });
-        </script>
+        // Add event listener to the button
+        button.addEventListener('click', function () {
+            // Toggle the visibility of the section with a delay for opacity transition
+            section.classList.toggle('show');
+        });
+    </script>
 </div>
