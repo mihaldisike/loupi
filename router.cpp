@@ -205,6 +205,10 @@ bool loginManager(PMFCGI& status, Payload& payload) {
 			payload.redirect("/login?error=7");
 			return false;
 		}
+
+		//reload from db a la wordpress, later we will put under cache
+		dk().user->loadFromId(dk().user->getId());
+
 		if (!dk().user->isLogged()) {
 			//invalid session
 			dk().user->logout();
