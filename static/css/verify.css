@@ -177,7 +177,6 @@ html, body {
     text-align: center;
 }
 
-
 .email-code-verification {
     display: none;
     opacity: 0;
@@ -186,9 +185,20 @@ html, body {
 
 }
 
-.show {
+/* Animation for fading in */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* When the section is shown */
+.fade-in {
     display: block;
-    opacity: 1;
+    animation: fadeIn 0.5s ease-in forwards; /* Animate the fade-in effect */
 }
 
 @media screen and (max-width: 700px) {
