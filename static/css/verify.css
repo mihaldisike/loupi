@@ -177,3 +177,42 @@ html, body {
 #disclaimer1 {
     font-size: 20px;
 }
+
+@media screen and (max-width: 700px) {
+    .container #tthek_L_white {
+        width: 5em;
+    }
+    .button {
+        font-size: 4.5vmin;
+    }
+    .container {
+        background-color: var(--body-primary);
+        display: flex;
+        overflow: hidden;
+        width: 100%;
+        height: 100%;
+        border-radius: 20px;
+        font-size: 15px;
+        font-weight: 500;
+        position: relative;
+        flex-direction: column;
+        max-width: 99%;
+    }
+    body {
+        font-family: var(--body-font);
+        color: var(--body-color);
+        background-color: var(--body-primary);
+        margin: 0;
+    }
+
+}
+
+@media screen and (max-width: 480px) {
+    body {
+        padding: 0;
+    }
+    .sidebar {
+        height: 60%;
+    }
+}
+
