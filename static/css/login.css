@@ -26,7 +26,7 @@
 input {
     height: 40px;
     display: flex;
-    max-width: 300px;
+    max-width: 80%;
     border: none;
     background-color: var(--button-bg);
     border-radius: 8px;
@@ -45,73 +45,48 @@ input.login-button {
 
 }
 
+.container #tthek_L_white {
+    width: 8em;
+}
+
 body {
     font-family: var(--body-font);
     color: var(--body-color);
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
-    /*background-blend-mode: color-dodge;*/
-    /*background-color: rgba(18, 21, 39, 0.86);*/
     background-color: white;
     display: flex;
     justify-content: center;
     align-items: center;
     flex-direction: column;
-    padding: 1em 1em;
     width: 100%;
-    height: 100vh;
     overflow: hidden;
-}
-
-
-body::before {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(163deg, #c9c8cd 21%, rgba(41, 8, 241, 0.11) 64%);
-    opacity: 0.4;
-    content: "";
-    z-index: -1;
-
 }
 
 .container {
     background-color: var(--body-primary);
-    /*background: linear-gradient(180deg, #000, #00000052);*/
-    max-width: 1240px;
-    max-height: 900px;
-    height: 95vh;
+    max-width: 90%;
+    height: 100%;
     display: flex;
     overflow: hidden;
     width: 100%;
     border-radius: 20px;
     font-size: 15px;
     font-weight: 500;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
     position: relative;
 }
 
 
 html, body {
     width: 100vw;
-    height: 100vh;
     overflow: hidden;
-}
-.login-slide {
-    position: absolute;
-    height: 100%;
-    width: 100%;
-    animation-delay: 0.625s;
-    z-index: 1;
 }
 
 .sidebar {
     width: 30%;
     height: 100%;
-    padding: 100px 0 0 40px;
+    padding: 60px 0 0 40px;
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
@@ -135,157 +110,22 @@ html, body {
     position: absolute;
     top: -30px;
     left: 0;
-    /*background: var(--theme-bg);*/
     width: 200px;
     height: 70px;
     z-index: -1;
 }
 
-@media screen and (max-width: 1110px) {
-    .sidebar {
-        width: 100%;
-        height: 50%;
-        padding: 30px 0 0 40px;
-        z-index: 2;
-    }
-}
-
-
-.shutters {
-    position: absolute;
-    height: 150vmax;
-    width: 150vmax;
-    left: calc(50% - 75vmax);
-    top: calc(50% - 75vmax);
-    pointer-events: none;
-    z-index: 2;
-    animation: rotateFrame 10s linear infinite;
-}
-
-@keyframes rotateFrame {
-    0% {
-        transform: rotate(0deg);
-    }
-    100% {
-        transform: rotate(180deg);
-    }
-}
-.shutters:before, .shutters:after {
-    content: '';
-    position: absolute;
-    height: 100%;
-    width: 100%;
-    left: 50%;
-    transform: translate3d(-50%, 0, 0);
-    background-color: #00c3ff;
-    pointer-events: auto;
-}
-
-.shutters:before {
-    bottom: 50%;
-    animation: openTop 5s infinite;
-}
-
-@keyframes openTop {
-    0% {
-        transform: translate3d(-50%, 0, 0);
-        animation-timing-function: cubic-bezier(0.8, 0, 0.1, 1);
-    }
-    40% {
-        transform: translate3d(-50%, -65vmax, 0);
-        animation-timing-functon: cubic-bezier(0.6, 0.04, 0.98, 0.335);
-        background-color: #00c3ff7d;
-    }
-    70% {
-        transform: translate3d(-50%, -65vmax, 0);
-        animation-timing-functon: cubic-bezier(0.6, 0.04, 0.98, 0.335);
-    }
-    100% {
-        transform: translate3d(-50%, 0, 0);
-        animation-timing-function: cubic-bezier(0.6, 0.04, 0.98, 0.335);
-    }
-}
-.shutters:after {
-    top: 50%;
-    animation: openBottom 5s infinite;
-}
-@keyframes openBottom {
-    0% {
-        transform: translate3d(-50%, 0, 0);
-        animation-timing-function: cubic-bezier(0.8, 0, 0.1, 1);
-    }
-    40% {
-        transform: translate3d(-50%, 65vmax, 0);
-        animation-timing-functon: cubic-bezier(0.6, 0.04, 0.98, 0.335);
-        background-color: #00c3ff7d;
-    }
-    70% {
-        transform: translate3d(-50%, 65vmax, 0);
-        animation-timing-functon: cubic-bezier(0.6, 0.04, 0.98, 0.335);
-    }
-    100% {
-        transform: translate3d(-50%, 0, 0);
-        animation-timing-function: cubic-bezier(0.6, 0.04, 0.98, 0.335);
-    }
-}
-.slides {
-    position: absolute;
-    height: 100%;
-    width: 100%;
-    top: 0;
-    left: 0;
-}
 .single-slide {
     position: absolute;
     height: 100%;
     width: 100%;
     opacity: 0;
-    animation: showHideSlide infinite 20s steps(1);
 }
-@keyframes showHideSlide {
-    0% {
-        opacity: 1;
-        pointer-events: auto;
-        z-index: 1;
-    }
-    25% {
-        opacity: 0;
-        pointer-events: none;
-        z-index: -1;
-    }
-    100% {
-        opacity: 0;
-        pointer-events: none;
-        z-index: -1;
-    }
-}
-.single-slide:nth-child(1) {
-    animation-delay: 0s;
-}
-.single-slide:nth-child(1) .slideBg {
-    background-image: url(https://images.unsplash.com/photo-1722503281726-37999cd45366);
-}
-.single-slide:nth-child(2) {
-    animation-delay: 5s;
-}
-.single-slide:nth-child(2) .slideBg {
-    background-image: url(https://unsplash.com/photos/a-man-walking-down-a-street-holding-a-briefcase-3cWxxW2ggKE);
-}
-.single-slide:nth-child(3) {
-    animation-delay: 10s;
-}
-.single-slide:nth-child(3) .slideBg {
-    background-image: url(https://source.unsplash.com/random/900×700/?houses);
-}
-.single-slide:nth-child(4) {
-    animation-delay: 15s;
-}
-.single-slide:nth-child(4) .slideBg {
-    background-image: url(https://source.unsplash.com/random/900×700/?light);
-}
+
 
 .slideBg {
     position: relative;
+    background-image: url(https://images.unsplash.com/photo-1722503281726-37999cd45366);
     height: 100%;
     width: 100%;
     top: 0;
@@ -312,11 +152,13 @@ html, body {
     background: linear-gradient(180deg, #00c3ff7d, #59566b12);
     padding: 20px;
 }
+
 .slideContent span {
     display: block;
     font-size: 15vmin;
     padding-bottom: 30px;
 }
+
 .button {
     font-weight: 800;
     text-transform: uppercase;
@@ -366,4 +208,62 @@ html, body {
     top: 0;
     left: 0;
     z-index: 11;
+}
+
+
+@media screen and (max-width: 1110px) {
+    .sidebar {
+        width: 100%;
+        height: 50%;
+        padding: 15px 0 0 20px;
+        z-index: 2;
+    }
+}
+
+@media screen and (max-width: 700px) {
+    .container #tthek_L_white {
+        width: 5em;
+    }
+    .button {
+        font-size: 4.5vmin;
+    }
+    .container {
+        background-color: var(--body-primary);
+        display: flex;
+        overflow: hidden;
+        width: 100%;
+        height: 100%;
+        border-radius: 20px;
+        font-size: 15px;
+        font-weight: 500;
+        position: relative;
+    }
+    .slideContent {
+        position: absolute;
+        top: 73%;
+        left: -115px;
+        transform: translate3d(-50%, -50%, 0);
+        color: white;
+        font-family: var(--body-font);
+        line-height: 0.8;
+        letter-spacing: -0.025em;
+        z-index: 2;
+        opacity: 1;
+        text-shadow: 0 0 0.5em rgba(179, 64, 26, 0.25);
+        background: linear-gradient(180deg, #00c3ff7d, #59566b12);
+        padding: 20px;
+    }
+
+    body {
+        font-family: var(--body-font);
+        color: var(--body-color);
+        background-color: var(--primary-body);
+    }
+
+}
+
+@media screen and (max-width: 480px) {
+    body {
+        padding: 0;
+    }
 }
