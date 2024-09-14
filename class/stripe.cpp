@@ -7,8 +7,8 @@
 #include "rbk/HTTP/PMFCGI.h"
 #include "rbk/HTTP/Payload.h"
 #include "rbk/filesystem/filefunction.h"
-#include "rbk/mustache/extra.h"
 #include "rbk/minCurl/mincurl.h"
+#include "rbk/mustache/extra.h"
 
 using namespace std;
 
@@ -16,88 +16,84 @@ Stripe::Stripe() {
 }
 
 void enableSubscription(PMFCGI& status, Payload& payload) {
-    payload.setStandardHeaders();
+	payload.setStandardHeaders();
 
-    bj::object json;
-    json["DEFAULT_HEADER"] = defaultHeader();
-    json["BASE_PATH"]      = conf().http.basePath;
-    json["USER_EMAIL"]      = dk().user->getEmail().toStdString();
+	bj::object json;
+	json["DEFAULT_HEADER"] = defaultHeader();
+	json["BASE_PATH"]      = conf().http.basePath;
+	json["USER_EMAIL"]     = dk().user->getEmail().toStdString();
 
-    (void)status;
-    payload.statusCode = 200;
-    payload.html = mustache("pages/enableSubscription.html"_p, json);
+	(void)status;
+	payload.statusCode = 200;
+	payload.html       = mustache("pages/enableSubscription.html"_p, json);
 }
 
+string stripeCustomerIdFetch(const string& email) {
+	// Replace with your Stripe secret key
+	CurlKeeper curl;
+	curl_easy_setopt(curl, CURLOPT_USERPWD, conf().stripeKey.c_str());
+	auto postData = "email=" + email;
 
-string stripeCustomerIdFetch (const string& email){
-   // Replace with your Stripe secret key
-    CurlKeeper curl;
-    curl_easy_setopt(curl, CURLOPT_USERPWD, conf().stripeKey.c_str());
-    auto postData = "email=" + email;
+	auto getCustomerUrl = "https://api.stripe.com/v1/customers?" + postData;
+	auto res            = urlGetContent2(getCustomerUrl, true, curl);
+	auto json           = parseJson(res.result, false).json.as_object();
+	if (!json.contains("data")) {
+		return {};
+	}
 
-    auto getCustomerUrl = "https://api.stripe.com/v1/customers?" + postData;
-    auto res = urlGetContent2(getCustomerUrl, true, curl);
-    auto json = parseJson(res.result,false).json.as_object();
-    if (!json.contains("data")) {
-        return {};
-    }
+	// Access the "data" array
+	auto dataArray = json["data"].as_array();
 
-    // Access the "data" array
-    auto dataArray = json["data"].as_array();
+	// Access the first customer object and fetch the "id"
+	auto customerId = dataArray[0].as_object()["id"].as_string().c_str();
 
-    // Access the first customer object and fetch the "id"
-    auto customerId = dataArray[0].as_object()["id"].as_string().c_str();
+	// Return the customer ID
+	return string(customerId);
 
-    // Return the customer ID
-    return string(customerId);
-
-
-    //return std::string(customerId);
+	//return std::string(customerId);
 }
-
 
 StripeSubscriptionStatus hasActiveSubscription(TUser& user) {
 
-    // Step 1: Find customer by email
-    auto customerId = user.getStripeCustomerId();
+	// Step 1: Find customer by email
+	auto customerId = user.getStripeCustomerId();
 
-    if (customerId.empty()) {
-    customerId = stripeCustomerIdFetch(user.getEmail().toStdString());
-        if (customerId.empty()){
-           // if (customerId == "0") i had zero in the db
-        return StripeSubscriptionStatus::notFound;
-        }
-        user.setStripeCustomerId(customerId);
-    }
+	if (customerId.empty()) {
+		customerId = stripeCustomerIdFetch(user.getEmail().toStdString());
+		if (customerId.empty()) {
+			// if (customerId == "0") i had zero in the db
+			return StripeSubscriptionStatus::notFound;
+		}
+		user.setStripeCustomerId(customerId);
+	}
 
-    // Step 2: Check subscriptions for the customer
-    CurlKeeper curl;
-    curl_easy_setopt(curl, CURLOPT_USERPWD, conf().stripeKey.c_str());
-    auto subscriptionUrl = "https://api.stripe.com/v1/subscriptions?customer=" + customerId;
-    auto resSub = urlGetContent2(subscriptionUrl, false,curl);
+	// Step 2: Check subscriptions for the customer
+	CurlKeeper curl;
+	curl_easy_setopt(curl, CURLOPT_USERPWD, conf().stripeKey.c_str());
+	auto subscriptionUrl = "https://api.stripe.com/v1/subscriptions?customer=" + customerId;
+	auto resSub          = urlGetContent2(subscriptionUrl, false, curl);
 
-    auto subJson = parseJson(resSub.result,true).json.as_object();
-    auto dataArray = subJson["data"].as_array();
-    auto status =  dataArray[0].as_object()["status"].as_string().c_str();
-    //auto status =  subJson["status"].as_string().c_str();
-    if (string(status).empty()){
-        return StripeSubscriptionStatus::notActive;
-    }
+	auto subJson   = parseJson(resSub.result, true).json.as_object();
+	auto dataArray = subJson["data"].as_array();
+	auto status    = dataArray[0].as_object()["status"].as_string().c_str();
+	//auto status =  subJson["status"].as_string().c_str();
+	if (string(status).empty()) {
+		return StripeSubscriptionStatus::notActive;
+	}
 
-    if (string(status) == "active"){
-            return StripeSubscriptionStatus::active;  // Active subscription found
-    }
+	if (string(status) == "active") {
+		return StripeSubscriptionStatus::active; // Active subscription found
+	}
 
+	/*
+	if (subJson.contains("status")){
+	    if(subJson["status"].as_string() == "active") {
 
-    /*
-    if (subJson.contains("status")){
-        if(subJson["status"].as_string() == "active") {
-
-        return StripeSubscriptionStatus::active;  // Active subscription found
-        }
-    }
-*/
-    return StripeSubscriptionStatus::notActive; // No active subscriptions found
+	    return StripeSubscriptionStatus::active;  // Active subscription found
+	    }
+	}
+    */
+	return StripeSubscriptionStatus::notActive; // No active subscriptions found
 }
 
 /*
@@ -180,19 +176,19 @@ void createCheckoutSession (){
     // header("Location: " . $checkout_session->url);
 }
 */
-    /*
+/*
 void saveCustomer(PMFCGI& status, Payload& payload) {
-    (void)status;
-    (void)payload;
-    // auto json = parseJson(status.body,true).json.as_object();
-    // json["token"].as_string();
+(void)status;
+(void)payload;
+// auto json = parseJson(status.body,true).json.as_object();
+// json["token"].as_string();
 
-    // string key = "sk_test_REMOVED";
+// string key = "sk_test_REMOVED";
 
-    // CurlKeeper curl;
-    // curl_easy_setopt(curl, CURLOPT_USERPWD, key.c_str());
+// CurlKeeper curl;
+// curl_easy_setopt(curl, CURLOPT_USERPWD, key.c_str());
 
-    // urlPostContent("https://api.stripe.com/v1/customers", post ,false,curl);
+// urlPostContent("https://api.stripe.com/v1/customers", post ,false,curl);
 
 }*/
 /*
@@ -205,23 +201,22 @@ void activateSubscription(PMFCGI& status, Payload& payload) {
 }
 */
 
-string StripeSubscriptionStatus::toString()
-{
-    switch (status) {
-    case active:
-        return R"EOD(
+string StripeSubscriptionStatus::toString() {
+	switch (status) {
+	case active:
+		return R"EOD(
 the user is active!
 )EOD";
-        break;
-    case notActive:
-        return R"EOD(
+		break;
+	case notActive:
+		return R"EOD(
 Are you trying to Rob us, we hope you are not!
 )EOD";
-        break;
-    case notFound:
-        return R"EOD(
+		break;
+	case notFound:
+		return R"EOD(
 Remake Payment!
 )EOD";
-    }
-    return {};
+	}
+	return {};
 }
