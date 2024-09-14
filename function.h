@@ -30,4 +30,6 @@ void preInit();
 void checkDbSchema();
 
 void veryifyDBState();
+
+std::string getCacheBuster();
 #endif // HOME_ROY_PUBLIC_DITER_FUNCTION_H

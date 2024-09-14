@@ -197,3 +197,10 @@ void checkDbSchema() {
 
 void veryifyDBState() {
 }
+
+string getCacheBuster() {
+	if (!conf().devel.cacheBusterOn) {
+		return {};
+	}
+	return F("?ts={}", QDateTime::currentSecsSinceEpoch());
+}

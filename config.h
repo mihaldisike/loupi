@@ -21,6 +21,7 @@ struct Http : public BeastConf {
 
 struct Devel {
 	uint                sqlCache      = 0;
+	bool                cacheBusterOn = false;
 	bool                logStackTrace = false;
 	bool                testMODE      = false;
 	std::optional<bool> deleteByEmail = false;

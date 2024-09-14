@@ -387,6 +387,7 @@ void verify2FA(PMFCGI& status, Payload& payload) {
 	bj::object json;
 	json["DEFAULT_HEADER"]     = defaultHeader();
 	json["BASE_PATH"]          = conf().http.basePath;
+	json["CACHE_BUSTER"]      = getCacheBuster();
 	json["2FA_Initial_QrCode"] = generate2FAQrCode(dk().user.get());
 	json["2FA_URL"]            = genTOTPUri(dk().user.get());
 
