@@ -172,6 +172,8 @@ html, body {
         width: 100%;
         padding: 15px 0 0 20px;
         z-index: 2;
+        margin: 0;
+        height: 40%;
     }
 }
 
@@ -192,11 +194,14 @@ html, body {
         font-size: 15px;
         font-weight: 500;
         position: relative;
+        flex-direction: column;
+        max-width: 99%;
     }
     body {
         font-family: var(--body-font);
         color: var(--body-color);
-        background-color: var(--primary-body);
+        background-color: var(--body-primary);
+        margin: 0;
     }
 
 }
@@ -205,8 +210,13 @@ html, body {
     body {
         padding: 0;
     }
+    .sidebar {
+        height: 60%;
+    }
 }
 
 .wrapper {
-  background: url(/img/family.jpg);
+    background: url(/img/family.jpg);
+    background-position: center;
+    background-size: cover;
 }

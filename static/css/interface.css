@@ -1,10 +1,13 @@
 /* ttheK css */
-
+@import url("https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@300;400;500;600&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700&display=swap");
 * {
     outline: none;
     box-sizing: border-box;
 }
+
+
+
 
 
 /* project interested */
@@ -43,7 +46,7 @@
     --border-color: rgba(113 119 144 / 25%);
     --theme-color: #f9fafb;
     --inactive-color: rgb(113 119 144 / 78%);
-    --body-font: "Poppins", sans-serif;
+    --body-font: "Alegreya Sans", sans-serif;
     --hover-menu-bg: rgba(12 15 25 / 30%);
     --content-title-color: #999ba5;
     --content-bg: rgb(146 151 179 / 13%);
@@ -92,9 +95,7 @@ body {
     overflow: hidden;
 }
 @media screen and (max-width: 480px) {
-    body {
-        padding: 0.8em;
-    }
+
 }
 
 .video-bg {
