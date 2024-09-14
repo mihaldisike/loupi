@@ -520,6 +520,9 @@ bool TUser::usageOk(bool redirect) const {
 	}
 
 	if (isPending()) {
+        if (isEnabled()) {
+            dk().payload->redirect("/verifyEmail");
+        }
 		QString target = "userPending";
 		return !redirectIfMismatch(path, target, redirect);
 	}
