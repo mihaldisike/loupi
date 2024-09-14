@@ -24,66 +24,75 @@
     </div>
     <div class="main-header anim" style="--delay: 0s">ttheK Club - Verify Email
         <br>
+            <button class="send-code-button button" onclick="sendVerificationCode()">Send Verification Code</button>
+    </div>
 
-    <button class="send-code-button" onclick="sendVerificationCode()">Send Verification Code</button>
+    <br>
+        <div class="email-code-verification">
+            <div class="main-header anim">Enter the verification code sent to your email address
+                <input type="text" id="code" class="input-field" placeholder="Verification Code" required>
+                    <button class="verify-button button"  onclick="verifyMail()">Verify</button>
+            </div>
+        </div>
 
-    <div class="main-header anim" style="--delay: 0s">Enter the verification code sent to your email address</div>
-    <input type="text" id="code" class="input-field" placeholder="Verification Code" required>
-    <button class="verify-button"  onclick="verifyMail()">Verify</button>
-</div>
-    <script>
-        function sendVerificationCode() {
-            // Call the backend API to send the verification code
-            fetch("{{BASE_PATH}}verifyEmailSendMail")
-                .then(response => {
-                    // Handle the response from the backend
-                    if (response.ok) {
-                        // Code sent successfully
-                        alert("Verification code sent!");
-                    } else {
-                        // Error sending the code
-                        alert("Failed to send verification code. Please try again later.");
-                    }
+        <script>
+            function sendVerificationCode() {
+                // Call the backend API to send the verification code
+                fetch("{{BASE_PATH}}verifyEmailSendMail")
+                        .then(response => {
+                            // Handle the response from the backend
+                            if (response.ok) {
+                                // Code sent successfully
+                                alert("Verification code sent!");
+                            } else {
+                                // Error sending the code
+                                alert("Failed to send verification code. Please try again later.");
+                            }
+                        })
+                        .catch(error => {
+                            // Error occurred during the API call
+                            console.error("Error sending verification code:", error);
+                            alert("An error occurred. Please try again later.");
+                        });
+            }
+
+            function verifyMail() {
+                // Call the backend API to verify the email
+                var code = document.getElementById("code").value;
+                fetch("{{BASE_PATH}}verifyEmailCode", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({code: code})
                 })
-                .catch(error => {
-                    // Error occurred during the API call
-                    console.error("Error sending verification code:", error);
-                    alert("An error occurred. Please try again later.");
-                });
-        }
-        
-        function verifyMail() {
-            // Call the backend API to verify the email
-            var code = document.getElementById("code").value;
-            fetch("{{BASE_PATH}}verifyEmailCode", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ code: code })
-            })
-            .then(response => response.json()) // Parse the JSON response
-            .then(data => {
-                if (data.success) {
-                    // Email verified successfully
-                    alert("Email verified successfully!");
-                } else {
-                    // Error verifying the email
-                    alert(data.message || "Failed to verify email. Please try again.");
-                }
-            })
-            .catch(error => {
-                // Error occurred during the API call
-                console.error("Error verifying email:", error);
-                alert("An error occurred. Please try again later.");
-            });
-        }
-    </script>
+                        .then(response => response.json()) // Parse the JSON response
+                        .then(data => {
+                            if (data.success) {
+                                // Email verified successfully
+                                alert("Email verified successfully!");
+                            } else {
+                                // Error verifying the email
+                                alert(data.message || "Failed to verify email. Please try again.");
+                            }
+                        })
+                        .catch(error => {
+                            // Error occurred during the API call
+                            console.error("Error verifying email:", error);
+                            alert("An error occurred. Please try again later.");
+                        });
+            }
+        </script>
 
-    <!--div class="callRegister">
-        <div class="main-header anim register" style="--delay: 0s">New here? </div>
-        <a class="button register" 
-           href="{{BASE_PATH}}register" value="Login" target="_blank"> 
-            REGISTER</a>
-    </div--->
+        <script>
+            // Select the button and the section
+            const button = document.querySelector('.send-code-button');
+            const section = document.querySelector('.email-code-verification');
+
+            // Add event listener to the button
+            button.addEventListener('click', function () {
+                // Toggle the visibility of the section with a delay for opacity transition
+                section.classList.toggle('show');
+            });
+        </script>
 </div>
