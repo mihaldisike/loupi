@@ -45,6 +45,7 @@
                         if (response.ok) {
                             // Code sent successfully
                             alert("Verification code sent!");
+
                         } else {
                             // Error sending the code
                             alert("Failed to send verification code. Please try again later.");
@@ -71,7 +72,11 @@
                     .then(data => {
                         if (data.success) {
                             // Email verified successfully
-                            alert("Email verified successfully!");
+                            alert("Email verified successfully! Redirecting");
+                            // Redirect to a new page after 3 seconds
+                            setTimeout(function () {
+                                window.location.href = '/verify2FA';
+                            }, 3000);
                         } else {
                             // Error verifying the email
                             alert(data.message || "Failed to verify email. Please try again.");
@@ -86,7 +91,7 @@
     </script>
 
     <script>
-    // Select the button and the section
+        // Select the button and the section
         const button = document.querySelector('.send-code-button');
         const section = document.querySelector('.email-code-verification');
 
