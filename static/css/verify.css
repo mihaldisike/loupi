@@ -25,7 +25,7 @@
 
 input {
     height: 40px;
-    display: flex;
+    /*display: flex;*/
     max-width: 300px;
     border: none;
     background-color: var(--button-bg);
@@ -66,7 +66,6 @@ body {
 
 .container {
     background-color: var(--body-primary);
-    /*background: linear-gradient(180deg, #000, #00000052);*/
     max-width: 1240px;
     height: 95vh;
     display: inline;
@@ -95,7 +94,7 @@ html, body {
     border: 3px solid white;
     box-shadow: -0.5vmin 0.5vmin 0 rgba(255, 255, 255, 0.5);
     background: transparent;
-    margin-top: 5vmin;
+    margin-top: 1vmin;
     mix-blend-mode: lighten;
     color: white;
     padding: 2vmin 2vmin 1.8vmin 2vmin;
@@ -106,6 +105,8 @@ html, body {
     transition: all 100ms linear;
     text-decoration: none;
 }
+
+
 
 /*.button.register {
     margin-top: 2vmin;
@@ -171,12 +172,37 @@ html, body {
     font-size: 1.5rem;
 }
 
+.verfication-section {
+    display: inherit;
+    text-align: center;
+}
+
+
+.email-code-verification {
+    display: none;
+    opacity: 0;
+    margin-top: 30px;
+    transition: opacity 2.2s ease-in;
+
+}
+
+.show {
+    display: block;
+    opacity: 1;
+}
+
 @media screen and (max-width: 700px) {
     .container #tthek_L_white {
         width: 5em;
     }
+    .verfication-section {
+        display: block;
+    }
     .button {
         font-size: 4.5vmin;
+    }
+    .send-code-section .button {
+        margin-top: 7vmin;
     }
     .container {
         background-color: var(--body-primary);
@@ -197,10 +223,10 @@ html, body {
         background-color: var(--body-primary);
         margin: 0;
     }
-    .main-header {
+
+    .main-header.pending {
         display: initial;
     }
-
 }
 
 @media screen and (max-width: 480px) {
