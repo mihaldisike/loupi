@@ -520,11 +520,6 @@ bool TUser::usageOk(bool redirect) const {
 		return !redirectIfMismatch(path, target, redirect);
 	}
 
-	if (isPending()) {
-		QString target = "userPending";
-		return !redirectIfMismatch(path, target, redirect);
-	}
-
 	if (!isVerifiedEmail()) {
 		//we allow the access to some pages connected to email verification
 		static const QVector<QString> allowed = {"verifyEmail", "verifyEmailCode", "verifyEmailLink", "verifyEmailSendMail"};
@@ -546,6 +541,11 @@ bool TUser::usageOk(bool redirect) const {
 
 	if (!isSubscriptionActive()) {
 		QString target = "enableSubscription";
+		return !redirectIfMismatch(path, target, redirect);
+	}
+
+	if (isPending()) {
+		QString target = "userPending";
 		return !redirectIfMismatch(path, target, redirect);
 	}
 
