@@ -172,12 +172,10 @@ bool whitelistedResources(PMFCGI& status, Payload& payload) {
 		static const mapV2<QString, bool> allowed = {
 		    {"login", true},
 		    {"register", true},
-		    {"userPending", true},
 		    {"favicon.ico", true},
 		    {"ajax/regionList", true},
 		    {"users/userRegistration", true},
 		    {"ajax/cityList", true},
-		    {"stripe", true},
 		};
 		if (allowed.contains(status.url.path)) {
 			return true;
@@ -390,6 +388,7 @@ void verify2FA(PMFCGI& status, Payload& payload) {
 	json["DEFAULT_HEADER"]     = defaultHeader();
 	json["BASE_PATH"]          = conf().http.basePath;
 	json["2FA_Initial_QrCode"] = generate2FAQrCode(dk().user.get());
+	json["2FA_URL"]            = genTOTPUri(dk().user.get());
 
 	(void)status;
 	payload.statusCode = 200;

@@ -8,7 +8,7 @@ class TUser;
 #include <string>
 
 std::string generate2FAQrCode(TUser* user);
-
+std::string genTOTPUri(TUser* user);
 
 //second stage is the user send the validation code, we check it and send back the Recovery Codes
 //TODO this function can be called multiple time to show AGAIN the QR code if the user want to sync another device ?
