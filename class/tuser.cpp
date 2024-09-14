@@ -1,4 +1,5 @@
 #include "tuser.h"
+#include "class/stripe.h"
 #include "class/useraudittrail.h"
 #include "config.h"
 #include "datakart.h"
@@ -519,7 +520,7 @@ bool TUser::usageOk(bool redirect) const {
 		return !redirectIfMismatch(path, target, redirect);
 	}
 
-    if (isPending()) {
+	if (isPending()) {
 		QString target = "userPending";
 		return !redirectIfMismatch(path, target, redirect);
 	}
@@ -555,6 +556,13 @@ void TUser::setLogged(bool newLogged) {
 	logged = newLogged;
 }
 
-std::string TUser::getStripeCustomerId() const {
+std::string TUser::getStripeCustomerId() {
+	if (stripeCustomerId.empty()) {
+		stripeCustomerId = stripeCustomerIdFetch(getEmail().toStdString());
+		if (stripeCustomerId.empty()) {
+			return {};
+		}
+		setStripeCustomerId(stripeCustomerId);
+	}
 	return stripeCustomerId;
 }

@@ -57,14 +57,8 @@ StripeSubscriptionStatus hasActiveSubscription(TUser& user) {
 
 	// Step 1: Find customer by email
 	auto customerId = user.getStripeCustomerId();
-
 	if (customerId.empty()) {
-		customerId = stripeCustomerIdFetch(user.getEmail().toStdString());
-		if (customerId.empty()) {
-			// if (customerId == "0") i had zero in the db
-			return StripeSubscriptionStatus::notFound;
-		}
-		user.setStripeCustomerId(customerId);
+		return StripeSubscriptionStatus::notFound;
 	}
 
 	// Step 2: Check subscriptions for the customer

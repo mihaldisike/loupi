@@ -119,7 +119,7 @@ class TUser : public Cachable {
 
 	void setLogged(bool newLogged = true);
 
-	std::string getStripeCustomerId() const;
+	std::string getStripeCustomerId();
 
       protected:
 	QString email;
