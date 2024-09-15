@@ -36,21 +36,15 @@ string stripeCustomerIdFetch(const string& email) {
 
 	auto getCustomerUrl = "https://api.stripe.com/v1/customers?" + postData;
 	auto res            = urlGetContent2(getCustomerUrl, true, curl);
-	auto json           = parseJson(res.result, false).json.as_object();
-	if (!json.contains("data")) {
-		return {};
-	}
+    auto json           = parseJson(res.result, false).json;
 
-	// Access the "data" array
-	auto dataArray = json["data"].as_array();
-
-	// Access the first customer object and fetch the "id"
-	auto customerId = dataArray[0].as_object()["id"].as_string().c_str();
-
-	// Return the customer ID
-	return string(customerId);
-
-	//return std::string(customerId);
+    auto ptr = "/data/0/id";
+    boost::system::error_code ec;
+    if( auto val = json.find_pointer(ptr,ec); !val){
+        return {};
+    }else{
+        return asStdString(val->as_string());
+    }
 }
 
 StripeSubscriptionStatus hasActiveSubscription(TUser& user) {
@@ -58,7 +52,7 @@ StripeSubscriptionStatus hasActiveSubscription(TUser& user) {
 	// Step 1: Find customer by email
 	auto customerId = user.getStripeCustomerId();
 	if (customerId.empty()) {
-		return StripeSubscriptionStatus::notFound;
+        return StripeSubscriptionStatus::userNotFound;
 	}
 
 	// Step 2: Check subscriptions for the customer
@@ -67,17 +61,25 @@ StripeSubscriptionStatus hasActiveSubscription(TUser& user) {
 	auto subscriptionUrl = "https://api.stripe.com/v1/subscriptions?customer=" + customerId;
 	auto resSub          = urlGetContent2(subscriptionUrl, false, curl);
 
-	auto subJson = parseJson(resSub.result, true).json.as_object();
-	auto obj     = subJson["data"].as_array()[0].as_object();
-	auto status  = asString(obj["status"]);
+    auto json = parseJson(resSub.result, true).json;
 
-	if (status == "active") {
-		auto current_period_end = obj["current_period_end"].to_number<uint>();
-		user.setSubscriptionValidUntil(current_period_end);
-		return StripeSubscriptionStatus::active; // Active subscription found
-	}
+    boost::system::error_code ec;
 
-	return StripeSubscriptionStatus::notActive; // No active subscriptions found
+
+    if( auto val = json.find_pointer("/data/0/status",ec); !val){
+        return StripeSubscriptionStatus::subscriptionNotFound;
+    }else{
+        auto status  = asString(*val);
+        if (status == "active") {
+            if( auto val2 = json.find_pointer("/data/0/current_period_end",ec); !val2){
+                auto current_period_end = val2->to_number<uint>();
+                user.setSubscriptionValidUntil(current_period_end);
+            }
+
+            return StripeSubscriptionStatus::active; // Active subscription found
+        }
+        return StripeSubscriptionStatus::notActive;
+    }
 }
 
 /*
@@ -189,15 +191,20 @@ string StripeSubscriptionStatus::toString() {
 	switch (status) {
 	case active:
 		return R"EOD(
-the user is active!
+Welcome to ttheK Club!
 )EOD";
 		break;
+    case userNotFound:
+        return R"EOD(
+You never finished your payment registration!
+)EOD";
+
 	case notActive:
 		return R"EOD(
 Are you trying to Rob us, we hope you are not!
 )EOD";
 		break;
-	case notFound:
+    case subscriptionNotFound:
 		return R"EOD(
 Remake Payment!
 )EOD";

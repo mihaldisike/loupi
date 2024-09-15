@@ -324,6 +324,8 @@ TUser& TUser::createUser(TUser& user, const QString& password) {
 //without using a user manager to create
 void TUser::userRegistration(const QString& password) {
 
+    status = Status::enabled;
+
 	{
 		//check if the user already exists
 		SqlComposer c(mainDB);
@@ -344,7 +346,7 @@ void TUser::userRegistration(const QString& password) {
 	c.push("surname", surname);
 	c.push("email", email);
 	c.push({{"hashed"}, SScol::Value{base64this(crypt2(email, password)).toStdString(), true}});
-	c.push("enabled", status);
+    c.push("status", status);
 	c.push("type", type);
 	c.push("geoname_cid", geoname_cid);
 

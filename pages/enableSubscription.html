@@ -1,54 +1,77 @@
 {{{DEFAULT_HEADER}}}
 
-<link href="css/register.css" rel="stylesheet" />
+<link href="css/verify.css" rel="stylesheet" />
 <link rel="stylesheet" href="{{BASE_PATH}}css/themify-icons.css">
-    <script src="https://js.stripe.com/v3/"></script>
 
     <style>
-        #submit {
-            font-weight: 800;
-            text-transform: uppercase;
-            font-size: 2.5vmin;
-            display: inline-block;
-            position: relative;
-            border: 3px solid white;
-            box-shadow: -0.5vmin 0.5vmin 0 rgba(255, 255, 255, 0.5);
-            background: transparent;
-            margin-top: 5vmin;
-            mix-blend-mode: lighten;
-            color: white;
-            padding: 2vmin 2vmin 1.8vmin 2vmin;
-            letter-spacing: 0.1em;
-            text-shadow: none;
-            line-height: 1;
-            transform: translate3d(0.5vmin, -0.5vmin, 0);
-            transition: all 100ms linear;
-            text-decoration: none;
+        /* Style for the radio button blocks */
+        .radio-blocks {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .radio-block {
+            width: 200px;
+            height: 120px;
+            background-color: #f0f0f0;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
             cursor: pointer;
-        }
-        .StripeElement {
-            box-sizing: border-box;
-            height: 40px;
-            padding: 10px 12px;
-            border: 1px solid transparent;
-            border-radius: 4px;
-            background-color: white;
-            box-shadow: 0 1px 3px 0 #e6ebf1;
-            -webkit-transition: box-shadow 150ms ease;
-            transition: box-shadow 150ms ease;
-            min-width: 600px;
+            transition: 0.3s;
+            padding: 10px;
+            text-align: center;
         }
 
-        .StripeElement--focus {
-            box-shadow: 0 1px 3px 0 #cfd7df;
+        /* Hover effect: change border to white and background to black */
+        .radio-block:hover {
+            border-color: white;
+            background-color: black;
         }
 
-        .StripeElement--invalid {
-            border-color: #fa755a;
+        .radio-block:hover .big-text,
+        .radio-block:hover .small-text {
+            color: white;
         }
 
-        .StripeElement--webkit-autofill {
-            background-color: #fefde5 !important;
+        input[type="radio"] {
+            display: none;
+        }
+
+        input[type="radio"]:checked + .radio-block {
+            border-color: #007BFF;
+            background-color: #e0f7ff;
+        }
+
+        /* Style for the big text (title) */
+        .big-text {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 0;
+            color: black;
+        }
+
+        /* Style for the small text (subtitle) */
+        .small-text {
+            font-size: 14px;
+            color: #555;
+            margin: 0;
+        }
+
+        /* Button styles */
+        .fade-button {
+            opacity: 0;
+            display: none;
+            color: white;
+            transition: opacity 0.5s ease-in;
+        }
+
+        .fade-in {
+            display: inline-block;
+            opacity: 1;
         }
     </style>
     <script src="https://js.stripe.com/v3/"></script>
@@ -76,23 +99,47 @@
 
     <div class="main-header anim" style="--delay: 0s">ttheK Club - Add Payment</div>
 
-
-    <!--    <div class="callRegister">
-            <div class="main-header anim register" style="--delay: 0s"> </div>
-             Input field for the email address 
-            <input type="email" name="email" value="ciao@gmail.com" id="email" pattern=".+@.+.\.[a-zA-Z]{2,4}" placeholder="Enter you email" required>
-                <a class="button register" onclick="openSecondaryPage('exampleParameterValue')" value="Login" target="_blank">  PAY NOW | $2</a>
-        </div>-->
-
-
-
-    <div id="card-element" class="StripeElement">
-        <!-- A Stripe Element will be inserted here. -->
+    <!-- Radio buttons as blocks -->
+    <div class="radio-blocks">
+        <label>
+            <input type="radio" name="options" id="option1">
+                <div class="radio-block">
+                    <p class="big-text">Option 1</p>
+                    <p class="small-text">This is the first option</p>
+                </div>
+        </label>
+        <label>
+            <input type="radio" name="options" id="option2">
+                <div class="radio-block">
+                    <p class="big-text">Option 2</p>
+                    <p class="small-text">This is the second option</p>
+                </div>
+        </label>
     </div>
-    <a href="https://buy.stripe.com/test_cN214wgon9L11Da4gg?prefilled_email={{USER_EMAIL}}" id="submit">Pay Now</a>
 
+    <!-- Buttons that will fade in, one for each option -->
+    <a id="monthly" class="fade-button button">Pay $2 Monthly </a>
+    <a id="yearly" class="fade-button button">Submit for Option 2</button>
+
+        <a class="button" href="https://buy.stripe.com/test_cN214wgon9L11Da4gg?prefilled_email={{USER_EMAIL}}" id="submit">Pay Now</a>
 </div>
 
 <script>
+// Select the radio buttons and corresponding buttons
+const radioOption1 = document.getElementById('option1');
+const radioOption2 = document.getElementById('option2');
+const button1 = document.getElementById('monthly');
+const button2 = document.getElementById('yearly');
 
+// Add event listener for the first radio button
+radioOption1.addEventListener('change', () => {
+    button1.classList.add('fade-in'); // Show button 1
+    button2.classList.remove('fade-in'); // Hide button 2
+});
+
+// Add event listener for the second radio button
+radioOption2.addEventListener('change', () => {
+    button2.classList.add('fade-in'); // Show button 2
+    button1.classList.remove('fade-in'); // Hide button 1
+});
 </script>

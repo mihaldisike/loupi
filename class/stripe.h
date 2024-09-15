@@ -10,7 +10,8 @@ class StripeSubscriptionStatus {
       public:
 	enum Status {
 		active,
-		notFound,
+        userNotFound,
+        subscriptionNotFound,
 		notActive
 	} status;
 	StripeSubscriptionStatus(StripeSubscriptionStatus::Status state_) {
