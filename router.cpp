@@ -382,12 +382,16 @@ void userPending(PMFCGI& status, Payload& payload) {
 
 ////The first stage will generate the secret, save into the db and show to the user a QR code
 void verify2FA(PMFCGI& status, Payload& payload) {
+	if (dk().user->isEnabled2Fa()) {
+		payload.redirect("/index");
+		return;
+	}
 	payload.setStandardHeaders();
 	auto       res = fileGetContents2("pages/verify2FA.html"s, false, 0);
 	bj::object json;
 	json["DEFAULT_HEADER"]     = defaultHeader();
 	json["BASE_PATH"]          = conf().http.basePath;
-	json["CACHE_BUSTER"]      = getCacheBuster();
+	json["CACHE_BUSTER"]       = getCacheBuster();
 	json["2FA_Initial_QrCode"] = generate2FAQrCode(dk().user.get());
 	json["2FA_URL"]            = genTOTPUri(dk().user.get());
 
@@ -533,7 +537,6 @@ bool common1(PMFCGI& status, Payload& payload) {
 
 	return dk().user->usageOk(true);
 }
-void enableSubscription(PMFCGI& status, Payload& payload);
 
 void checkSubscription(PMFCGI& status, Payload& payload) {
 	payload.setStandardHeaders();

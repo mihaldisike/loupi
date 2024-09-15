@@ -119,6 +119,10 @@ bool verify2FA(int code, TUser* user) {
  * the 2FA is not available (broken phone or whatever) or error
  */
 void enable2FA_P2(PMFCGI& status, Payload& payload) {
+	if (dk().user->isEnabled2Fa()) {
+		payload.redirect("/index");
+		return;
+	}
 	auto code = status.get.rq<uint>("2FA_code");
 	auto ok   = verify2FA(code, dk().user.get());
 
@@ -140,6 +144,10 @@ void enable2FA_P2(PMFCGI& status, Payload& payload) {
  * @param payload is an ajax that return ok or error
  */
 void enable2FA_P3(PMFCGI& status, Payload& payload) {
+	if (dk().user->isEnabled2Fa()) {
+		payload.redirect("/index");
+		return;
+	}
 	auto ok = status.get.rq<bool>("confirm");
 	if (ok) {
 		dk().user->set2FAEnabled();
