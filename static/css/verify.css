@@ -254,8 +254,10 @@ html, body {
     #disclaimer1 {
         font-size: 15px;
     }
+    .subs .main-header {
+        display: block;
 
-
+    }
 }
 
 
@@ -271,6 +273,10 @@ html, body {
     #FA_QrSVG {
         width: 185px;
         border-radius: 14px;
+    }
+
+    .main-header {
+        font-size: 28px;
     }
 
 }

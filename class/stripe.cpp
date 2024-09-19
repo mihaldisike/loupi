@@ -25,7 +25,12 @@ void enableSubscription(PMFCGI& status, Payload& payload) {
 
 	(void)status;
 	payload.statusCode = 200;
-	payload.html       = mustache("pages/enableSubscription.html"_p, json);
+    if(conf().devel.useTestSubscription){
+        payload.html       = mustache("pages/enableSubscriptionTEST.html"_p, json);
+    }else{
+        payload.html       = mustache("pages/enableSubscription.html"_p, json);
+    }
+
 }
 
 string stripeCustomerIdFetch(const string& email) {

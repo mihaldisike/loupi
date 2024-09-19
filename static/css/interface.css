@@ -58,6 +58,9 @@
     --overlay-bg: rgba(36, 39, 59, 0.3);
     --scrollbar-bg: rgb(1 2 3 / 40%);
     --body-primary: #1E5DA5;
+    --tepo-color: #228b22;
+    --hepo-color: #417d86;
+    --digi-color: #0047ab;
 }
 
 .light-mode {

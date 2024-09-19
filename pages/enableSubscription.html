@@ -11,10 +11,18 @@
             justify-content: center;
         }
 
+        /* Style for the radio button blocks */
+        .button-blocks {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
         .radio-block {
-            width: 200px;
-            height: 120px;
-            background-color: #f0f0f0;
+            width: 9em;
+            height: 100px;
+            background-color: #fff;
             border: 2px solid transparent;
             display: flex;
             flex-direction: column;
@@ -28,13 +36,13 @@
 
         /* Hover effect: change border to white and background to black */
         .radio-block:hover {
-            border-color: white;
-            background-color: black;
+            border-color: #fff;
+            background-color: var(--body-primary);
         }
 
         .radio-block:hover .big-text,
         .radio-block:hover .small-text {
-            color: white;
+            color: #fff;
         }
 
         input[type="radio"] {
@@ -42,8 +50,15 @@
         }
 
         input[type="radio"]:checked + .radio-block {
-            border-color: #007BFF;
-            background-color: #e0f7ff;
+            border-color: #fff;
+            background-color: #95ff86;
+            color: #fff;
+        }
+
+
+        input[type="radio"]:checked + .radio-block:hover {
+            border-color: #fff;
+            background-color: var(--body-primary);
         }
 
         /* Style for the big text (title) */
@@ -56,7 +71,7 @@
 
         /* Style for the small text (subtitle) */
         .small-text {
-            font-size: 14px;
+            font-size: 1.3em;
             color: #555;
             margin: 0;
         }
@@ -77,7 +92,7 @@
     <script src="https://js.stripe.com/v3/"></script>
 </head>
 
-<div class="container">
+<div class="container subs">
     <div class="logo">
         <svg id="tthek_L_white" data-name="tthek L white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205.77 205.77">
             <defs>
@@ -97,31 +112,35 @@
         </svg>
     </div>
 
-    <div class="main-header anim" style="--delay: 0s">ttheK Club - Add Payment</div>
+    <div class="main-header anim" style="--delay: 0s">Select Payment Module</div>
 
     <!-- Radio buttons as blocks -->
     <div class="radio-blocks">
         <label>
             <input type="radio" name="options" id="option1">
                 <div class="radio-block">
-                    <p class="big-text">Option 1</p>
-                    <p class="small-text">This is the first option</p>
+                    <p class="big-text">$2</p>
+                    <p class="small-text">Pay Monthly </p>
                 </div>
         </label>
         <label>
             <input type="radio" name="options" id="option2">
                 <div class="radio-block">
-                    <p class="big-text">Option 2</p>
-                    <p class="small-text">This is the second option</p>
+                    <p class="big-text">$20</p>
+                    <p class="small-text">Pay Yearly</p>
                 </div>
         </label>
+
+
     </div>
 
-    <!-- Buttons that will fade in, one for each option -->
-    <a id="monthly" class="fade-button button">Pay $2 Monthly </a>
-    <a id="yearly" class="fade-button button">Submit for Option 2</button>
+    <div class="button-blocks">
+        <!-- Buttons that will fade in, one for each option -->
+        <a id="monthly"  href="https://buy.stripe.com/4gw3cdcQL8Zo4iQ3cc?prefilled_email={{USER_EMAIL}}" class="fade-button button">Pay $2 Monthly </a>
+        <a id="yearly" href="https://buy.stripe.com/test_cN214wgon9L11Da4gg?prefilled_email={{USER_EMAIL}}" class="fade-button button">Pay $20 Yearly</a>
 
-        <a class="button" href="https://buy.stripe.com/test_cN214wgon9L11Da4gg?prefilled_email={{USER_EMAIL}}" id="submit">Pay Now</a>
+        <!--a class="button" href="https://buy.stripe.com/test_cN214wgon9L11Da4gg?prefilled_email={{USER_EMAIL}}" id="submit">Pay Now</a-->
+    </div>
 </div>
 
 <script>

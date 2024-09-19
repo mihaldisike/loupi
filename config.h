@@ -31,6 +31,8 @@ struct Devel {
 
 	//else it will write each time you use curl or something else who does not use the cookie when you have the develUser mode on
 	bool noAuditTrailOnLogin = false;
+
+    std::optional<bool> useTestSubscription = false;
 };
 
 struct Path {
