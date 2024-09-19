@@ -7,6 +7,7 @@
 #include "rbk/HTTP/PMFCGI.h"
 #include "rbk/HTTP/Payload.h"
 #include "rbk/filesystem/filefunction.h"
+#include "rbk/fmtExtra/includeMe.h"
 #include "rbk/minCurl/mincurl.h"
 #include "rbk/mustache/extra.h"
 
@@ -25,12 +26,11 @@ void enableSubscription(PMFCGI& status, Payload& payload) {
 
 	(void)status;
 	payload.statusCode = 200;
-    if(conf().devel.useTestSubscription){
-        payload.html       = mustache("pages/enableSubscriptionTEST.html"_p, json);
-    }else{
-        payload.html       = mustache("pages/enableSubscription.html"_p, json);
-    }
-
+	if (conf().devel.useTestSubscription) {
+		payload.html = mustache("pages/enableSubscriptionTEST.html"_p, json);
+	} else {
+		payload.html = mustache("pages/enableSubscription.html"_p, json);
+	}
 }
 
 string stripeCustomerIdFetch(const string& email) {
@@ -41,15 +41,15 @@ string stripeCustomerIdFetch(const string& email) {
 
 	auto getCustomerUrl = "https://api.stripe.com/v1/customers?" + postData;
 	auto res            = urlGetContent2(getCustomerUrl, true, curl);
-    auto json           = parseJson(res.result, false).json;
+	auto json           = parseJson(res.result, false).json;
 
-    auto ptr = "/data/0/id";
-    boost::system::error_code ec;
-    if( auto val = json.find_pointer(ptr,ec); !val){
-        return {};
-    }else{
-        return asStdString(val->as_string());
-    }
+	auto                      ptr = "/data/0/id";
+	boost::system::error_code ec;
+	if (auto val = json.find_pointer(ptr, ec); !val) {
+		return {};
+	} else {
+		return asStdString(val->as_string());
+	}
 }
 
 StripeSubscriptionStatus hasActiveSubscription(TUser& user) {
@@ -57,7 +57,7 @@ StripeSubscriptionStatus hasActiveSubscription(TUser& user) {
 	// Step 1: Find customer by email
 	auto customerId = user.getStripeCustomerId();
 	if (customerId.empty()) {
-        return StripeSubscriptionStatus::userNotFound;
+		return StripeSubscriptionStatus::userNotFound;
 	}
 
 	// Step 2: Check subscriptions for the customer
@@ -66,25 +66,28 @@ StripeSubscriptionStatus hasActiveSubscription(TUser& user) {
 	auto subscriptionUrl = "https://api.stripe.com/v1/subscriptions?customer=" + customerId;
 	auto resSub          = urlGetContent2(subscriptionUrl, false, curl);
 
-    auto json = parseJson(resSub.result, true).json;
+	auto json = parseJson(resSub.result, true).json;
 
-    boost::system::error_code ec;
+	boost::system::error_code ec;
 
-
-    if( auto val = json.find_pointer("/data/0/status",ec); !val){
-        return StripeSubscriptionStatus::subscriptionNotFound;
-    }else{
-        auto status  = asString(*val);
-        if (status == "active") {
-            if( auto val2 = json.find_pointer("/data/0/current_period_end",ec); !val2){
-                auto current_period_end = val2->to_number<uint>();
-                user.setSubscriptionValidUntil(current_period_end);
-            }
-
-            return StripeSubscriptionStatus::active; // Active subscription found
-        }
-        return StripeSubscriptionStatus::notActive;
-    }
+	if (auto val = json.find_pointer("/data/0/status", ec); !val) {
+		return StripeSubscriptionStatus::subscriptionNotFound;
+	} else {
+		auto status = asString(*val);
+		if (status == "active") {
+			if (auto val2 = json.find_pointer("/data/0/current_period_end", ec); val2) {
+				auto current_period_end = val2->to_number<uint>();
+				user.setSubscriptionValidUntil(current_period_end);
+			} else {
+				auto current_period_end = QDateTime::currentSecsSinceEpoch();
+				user.setSubscriptionValidUntil(current_period_end);
+				//this should not happen! record an error or something !
+				qCritical() << F16("for user {} current_period_end not found", user.getEmail());
+			}
+			return StripeSubscriptionStatus::active; // Active subscription found
+		}
+		return StripeSubscriptionStatus::notActive;
+	}
 }
 
 /*
@@ -199,8 +202,8 @@ string StripeSubscriptionStatus::toString() {
 Welcome to ttheK Club!
 )EOD";
 		break;
-    case userNotFound:
-        return R"EOD(
+	case userNotFound:
+		return R"EOD(
 You never finished your payment registration!
 )EOD";
 
@@ -209,7 +212,7 @@ You never finished your payment registration!
 Are you trying to Rob us, we hope you are not!
 )EOD";
 		break;
-    case subscriptionNotFound:
+	case subscriptionNotFound:
 		return R"EOD(
 Remake Payment!
 )EOD";
