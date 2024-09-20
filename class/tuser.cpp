@@ -58,6 +58,10 @@ string TUser::getSurname() const {
     return surname;
 }
 
+string TUser::getFullName() const {
+    return name + surname;
+}
+
 void TUser::fromRow(const sqlRow& row) {
 	row.rq("type", type);
 	row.rqe("duty", duty);

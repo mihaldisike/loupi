@@ -317,7 +317,8 @@ void userProfile(PMFCGI& status, Payload& payload) {
 	bj::object json;
 	json["DEFAULT_HEADER"] = defaultHeader();
 	json["PANEL_HEADER"]   = panelHeader();
-	json["BASE_PATH"]      = conf().http.basePath;
+    json["BASE_PATH"]      = conf().http.basePath;
+    //json["Email"]   = asSWString(dk().user->getEmail());
     auto jsonNew  = userData();
 
 	(void)status;

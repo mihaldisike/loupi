@@ -213,13 +213,13 @@ boost::json::object userData() {
         json["Full_Name"] = user->getFullName();
         json["Name"]   = user->getName();
         json["Surname"]   = user->getSurname();
+        //json["Surname"]   = user->getEmail();
+        json["Type"]   = asSWString(user->getType());
+
         //json["current_loco"]   = user->();
         //json["permanent_loco"]   = user->();
-        json["type"]   = asSWString(user->getType());
         //json["tax_code"]   = user->get();
-        //json["Surname"]   = user->getSurname();
-        //json["Surname"]   = user->getSurname();
-        //json["Surname"]   = user->getSurname();
+        //json["other_data"]   = user->others();
     }
     json["TSM"]       = getCacheBuster();
     return json;
