@@ -318,6 +318,7 @@ void userProfile(PMFCGI& status, Payload& payload) {
 	json["DEFAULT_HEADER"] = defaultHeader();
 	json["PANEL_HEADER"]   = panelHeader();
 	json["BASE_PATH"]      = conf().http.basePath;
+    auto jsonNew  = userData();
 
 	(void)status;
 	payload.statusCode = 200;
