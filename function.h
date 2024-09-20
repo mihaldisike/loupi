@@ -32,4 +32,5 @@ void checkDbSchema();
 void veryifyDBState();
 
 std::string getCacheBuster();
+boost::json::object userData();
 #endif // HOME_ROY_PUBLIC_DITER_FUNCTION_H

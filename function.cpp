@@ -204,3 +204,23 @@ string getCacheBuster() {
 	}
 	return F("?ts={}", QDateTime::currentSecsSinceEpoch());
 }
+
+boost::json::object userData() {
+    bj::object json;
+
+    auto user = dk().user;
+    if (user) {
+        json["Full_Name"] = user->getFullName();
+        json["Name"]   = user->getName();
+        json["Surname"]   = user->getSurname();
+        //json["current_loco"]   = user->();
+        //json["permanent_loco"]   = user->();
+        json["type"]   = asSWString(user->getType());
+        //json["tax_code"]   = user->get();
+        //json["Surname"]   = user->getSurname();
+        //json["Surname"]   = user->getSurname();
+        //json["Surname"]   = user->getSurname();
+    }
+    json["TSM"]       = getCacheBuster();
+    return json;
+}

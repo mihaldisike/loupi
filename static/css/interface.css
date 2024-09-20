@@ -92,10 +92,11 @@ body {
     justify-content: center;
     align-items: center;
     flex-direction: column;
-    padding: 2em;
+    padding: 0.6em;
     width: 100%;
     height: 100vh;
     overflow: hidden;
+    margin: 0;
 }
 @media screen and (max-width: 480px) {
 
@@ -790,6 +791,15 @@ body.light-mode .video-bg:before {
         margin-top: 20px;
         margin-left: 0px;
     }
+
+    body {
+        margin: 0;
+    }
+
+    .app {
+        height: 100vh;
+    }
+
 }
 @media screen and (max-width: 565px) {
     .proj-card {
@@ -798,6 +808,12 @@ body.light-mode .video-bg:before {
     }
     .proj-card + .proj-card {
         margin-left: 0;
+    }
+
+    element {
+    }
+    .app {
+        height: 97vh;
     }
 }
 
@@ -809,5 +825,9 @@ body.light-mode .video-bg:before {
 ::-webkit-scrollbar-thumb {
     background: var(--scrollbar-bg);
     border-radius: 10px;
+}
+
+.account-detail {
+    font-size: 22px;
 }
 

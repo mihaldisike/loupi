@@ -124,7 +124,8 @@ void index(PMFCGI& status, Payload& payload) {
 	json["DIGI_LOGO"]  = digiLogo();
 	json["TEPO_LOGO"]  = tepoLogo();
 	json["HEPO_LOGO"]  = hepoLogo();
-	json["WHITE_LOGO"] = whiteLogo();
+    json["WHITE_LOGO"] = whiteLogo();
+    json["USER_"] = whiteLogo();
 
 	(void)status;
 	payload.statusCode = 200;

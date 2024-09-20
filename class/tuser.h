@@ -46,7 +46,11 @@ class TUser : public Cachable {
 	//For the moment we ASSUME the order of the duties is the same as the hierarchy
 	[[nodiscard]] bool isAtLeast(Duty _duty) const;
 
-	[[nodiscard]]
+    //For isAType
+    [[nodiscard]] bool isA(Type _type) const;
+    bool isManager();
+
+    [[nodiscard]]
 
 	static vectorV2<TUser> getAdminAndManager();
 
@@ -76,6 +80,7 @@ class TUser : public Cachable {
 	std::string_view getErrorString() const;
 	QString          getErrorString(QString) const;
 	std::string      getName() const;
+    std::string      getSurname() const;
 	std::string      getFullName() const;
 
 	void setIP(const std::string& newIP);
@@ -92,7 +97,8 @@ class TUser : public Cachable {
 
 	QString getEmail() const;
 
-	[[nodiscard]] Duty getDuty() const;
+    [[nodiscard]] Duty getDuty() const;
+    [[nodiscard]] Type getType() const;
 	[[nodiscard]] bool isSudosu() const;
 
 	[[nodiscard]] bool isEnabled() const;

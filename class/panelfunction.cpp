@@ -10,22 +10,19 @@ namespace bj = boost::json;
 using namespace std;
 
 std::string panelHeader() {
+    //<div class="dark-light">
+    //<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    //    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" /></svg>
+    //    </div>
+
+
 	static const auto html = R"(
-<div class="dark-light">
-            <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" /></svg>
-        </div>
         <div class="app">
             <div class="header">
                 <div class="">
                     {{{WHITE_LOGO}}}
                 </div>
-
-                <div class="header-menu">
-                    <a class="menu-link is-active" href="#">Manage Users</a>
-                    <a class="menu-link notify" href="#">Manage Subscriptions</a>
-                </div>
-
+                {{{MANAGER_MENU_HEAD}}}
                 <div class="header-profile">
                     <div class="notification">
                         <span class="notification-number">3</span>
@@ -91,16 +88,6 @@ std::string panelHeader() {
 
                                 User Data
                             </a>
-                            <a href="/userBilling">
-                                <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2" stroke="currentColor" stroke-width="2" fill="none"/>
-                                    <line x1="1" y1="10" x2="23" y2="10" stroke="currentColor" stroke-width="2"/>
-                                    <rect x="4" y="14" width="6" height="2" fill="currentColor"/>
-                                    <rect x="12" y="14" width="6" height="2" fill="currentColor"/>
-                                </svg>
-
-                                Finances
-                            </a>
                         </div>
                     </div>
                 </div>
@@ -109,6 +96,19 @@ std::string panelHeader() {
                         {{{Breaking_News}}} Breaking News
                     </div>
 	)"s;
+
+//hidding menu userBilling finances for the mean time
+ /*   <a href="/userBilling">
+        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="4" width="22" height="16" rx="2" ry="2" stroke="currentColor" stroke-width="2" fill="none"/>
+        <line x1="1" y1="10" x2="23" y2="10" stroke="currentColor" stroke-width="2"/>
+        <rect x="4" y="14" width="6" height="2" fill="currentColor"/>
+        <rect x="12" y="14" width="6" height="2" fill="currentColor"/>
+        </svg>
+
+                Finances
+        </a>
+*/
 
 	bj::object json;
 	json["DIGI_LOGO"]     = digiLogo();
@@ -119,6 +119,14 @@ std::string panelHeader() {
 	json["MAIL_ICON"]     = mailIcon();
 	json["ADD_USER_PLUS"] = addManageUserPlus();
 	json["USER_NAME"]     = dk().user->getName();
+    if (dk().user->isManager()){
+        json["MANAGER_MENU_HEAD"] = R"(
+            <div class="header-menu">
+            <a class="menu-link is-active" href="#">Manage Users</a>
+            <a class="menu-link notify" href="#">Manage Subscriptions</a>
+            </div>
+)";
+    }
 
 	return mustache(html, json);
 }

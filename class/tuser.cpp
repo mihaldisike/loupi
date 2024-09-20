@@ -54,6 +54,10 @@ string TUser::getName() const {
 	return name;
 }
 
+string TUser::getSurname() const {
+    return surname;
+}
+
 void TUser::fromRow(const sqlRow& row) {
 	row.rq("type", type);
 	row.rqe("duty", duty);
@@ -120,9 +124,13 @@ bool TUser::isA(std::vector<Duty> _duties) const {
 	}
 	return false;
 }
-
+// This control the Duty passed
 bool TUser::isA(Duty _duty) const {
-	return getDuty() == _duty;
+    return getDuty() == _duty;
+}
+
+bool TUser::isManager() {
+    return isA(Type::Manager);
 }
 
 bool TUser::isAtLeast(Duty _duty) const {
@@ -143,6 +151,11 @@ QByteArray TUser::serialize() {
 		return {};
 	}
 	return QByteArray::number(id);
+}
+
+// This control the type passed
+bool TUser::isA(Type _type) const {
+    return getType() == _type;
 }
 
 void TUser::deserialize(const QByteArray& in) {
@@ -420,6 +433,10 @@ QString TUser::getEmail() const {
 
 TUser::Duty TUser::getDuty() const {
 	return duty;
+}
+
+TUser::Type TUser::getType() const {
+    return type;
 }
 
 bool TUser::isSudosu() const {
