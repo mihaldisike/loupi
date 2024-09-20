@@ -124,8 +124,8 @@ void index(PMFCGI& status, Payload& payload) {
 	json["DIGI_LOGO"]  = digiLogo();
 	json["TEPO_LOGO"]  = tepoLogo();
 	json["HEPO_LOGO"]  = hepoLogo();
-    json["WHITE_LOGO"] = whiteLogo();
-    json["USER_"] = whiteLogo();
+	json["WHITE_LOGO"] = whiteLogo();
+	json["USER_"]      = whiteLogo();
 
 	(void)status;
 	payload.statusCode = 200;
@@ -314,11 +314,10 @@ void updateUserPassword(PMFCGI& status, Payload& payload) {
 void userProfile(PMFCGI& status, Payload& payload) {
 	auto res = fileGetContents2("pages/userProfile.html"s, false, 0);
 
-	bj::object json;
+	bj::object json        = userData();
 	json["DEFAULT_HEADER"] = defaultHeader();
 	json["PANEL_HEADER"]   = panelHeader();
-    json["BASE_PATH"]      = conf().http.basePath;
-    auto jsonNew  = userData();
+	json["BASE_PATH"]      = conf().http.basePath;
 
 	(void)status;
 	payload.statusCode = 200;
