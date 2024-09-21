@@ -17,6 +17,7 @@
 #include <crypt.h>
 
 extern DB* mainDB;
+extern DB* dbGeonames;
 using namespace std;
 
 // vectorV2<DiterUser> DiterUser::getAdminAndManager() {
@@ -588,17 +589,20 @@ void TUser::setSubscriptionValidUntil(const u64& newSubscriptionValidUntil) {
 TUser::GeoInfo TUser::getGeoInfo(bool temporary) const {
 	GeoInfo           geo;
 	static const auto base = R"(
-SELECT SFORMAT("{} - {}, {} ", g.name as cityName, a.name as region , g.country )
-FROM geoname as g
-JOIN admin1CodesAscii as a ON a.country = g.country AND a.admin1 = g.admin1
+SELECT g.name as cityName, a.name as region , g.country
+FROM geonames.geoname as g
+JOIN geonames.admin1CodesAscii as a ON a.country = g.country AND a.admin1 = g.admin1
 WHERE g.geonameid = )";
 	string            sql;
 	if (temporary) {
+		if (!geoname_cid_temporary) {
+			return {};
+		}
 		sql = base + to_string(geoname_cid_temporary);
 	} else {
 		sql = base + to_string(geoname_cid);
 	}
-	auto row = mainDB->queryCacheLineV2(sql, 3600, true);
+	auto row = dbGeonames->queryCacheLineV2(sql, 3600, true);
 	row.rq("cityName", geo.city);
 	row.rq("region", geo.region);
 	row.rq("country", geo.country);

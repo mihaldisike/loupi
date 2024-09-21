@@ -20,7 +20,8 @@ extern Runnable runnable;
 static Config config = Config::newConfig();
 DB            mainDBVal;
 DB*           mainDB = &mainDBVal;
-DB            dbGeonames;
+DB            dbGeonamesVal;
+DB*           dbGeonames = &dbGeonamesVal;
 
 namespace bj = boost::json;
 
@@ -56,7 +57,7 @@ void initConfig(const QString& configFile) {
 	auto t2 = bj::try_value_to<Config>(json.json);
 	if (t2.has_error()) {
 		fmt::print("\n{}\n", BJIntrusive::composeMessage(&json.json, bj::value_from(config)));
-		
+
 		fmt::print(fmt::emphasis::bold | fg(fmt::color::red),
 		           R"(
 Are you 100% SURE you runned diter --printConfig to have a current up to date reference json ?
@@ -73,6 +74,7 @@ Or you are copy pasting blindly some old stuff and hoping for it to work ?
 
 	mainDB->setConf(config.dbConf);
 	runnable.setConf(mainDB);
+	dbGeonames->setConf(config.dbGeonamesConf);
 
 	initializationCheck();
 }
