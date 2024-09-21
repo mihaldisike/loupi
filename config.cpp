@@ -54,12 +54,14 @@ void initConfig(const QString& configFile) {
 	auto json = parseJson(fileGetContents2(configFile, false).content, true);
 
 	auto t2 = bj::try_value_to<Config>(json.json);
-
 	if (t2.has_error()) {
-		fmt::print("{} in {} \n{}\n{}\n", t2.error().message(), PushMe::compose(), PushMe::message, t2.error().location().to_string());
+		fmt::print("\n{}\n", BJIntrusive::composeMessage(&json.json, bj::value_from(config)));
+		
 		fmt::print(fmt::emphasis::bold | fg(fmt::color::red),
-		           R"(Are you 100% SURE you runned diter --printConfig to have a current up to date reference json ?
-	Or you are copy pasting blindly some old stuff and hoping for it to work ?)");
+		           R"(
+Are you 100% SURE you runned diter --printConfig to have a current up to date reference json ?
+Or you are copy pasting blindly some old stuff and hoping for it to work ?
+)");
 		exit(1);
 	}
 	config = t2.value();

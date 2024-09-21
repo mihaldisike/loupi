@@ -8,6 +8,7 @@
 #include "rbk/misc/intTypes.h"
 #include "rbk/string/stringoso.h"
 
+class SqlComposer;
 class sqlRow;
 class TUser;
 using DiterUserPtr = std::shared_ptr<TUser>;
@@ -46,11 +47,11 @@ class TUser : public Cachable {
 	//For the moment we ASSUME the order of the duties is the same as the hierarchy
 	[[nodiscard]] bool isAtLeast(Duty _duty) const;
 
-    //For isAType
-    [[nodiscard]] bool isA(Type _type) const;
-    bool isManager();
+	//For isAType
+	[[nodiscard]] bool isA(Type _type) const;
+	bool               isManager();
 
-    [[nodiscard]]
+	[[nodiscard]]
 
 	static vectorV2<TUser> getAdminAndManager();
 
@@ -69,7 +70,7 @@ class TUser : public Cachable {
 
 	ErrorCode fromJson(const boost::json::object& json);
 
-	TUser& createUser(TUser& tU, const QString& password);
+	TUser& createUser(TUser& tU, const QString& password) const;
 
 	void userRegistration(const QString& password);
 	bool changePassword(const QString& password);
@@ -80,7 +81,7 @@ class TUser : public Cachable {
 	std::string_view getErrorString() const;
 	QString          getErrorString(QString) const;
 	std::string      getName() const;
-    std::string      getSurname() const;
+	std::string      getSurname() const;
 	std::string      getFullName() const;
 
 	void setIP(const std::string& newIP);
@@ -97,8 +98,8 @@ class TUser : public Cachable {
 
 	QString getEmail() const;
 
-    [[nodiscard]] Duty getDuty() const;
-    [[nodiscard]] Type getType() const;
+	[[nodiscard]] Duty getDuty() const;
+	[[nodiscard]] Type getType() const;
 	[[nodiscard]] bool isSudosu() const;
 
 	[[nodiscard]] bool isEnabled() const;
@@ -128,6 +129,16 @@ class TUser : public Cachable {
 	std::string getStripeCustomerId();
 
 	void setSubscriptionValidUntil(const u64& newSubscriptionValidUntil);
+	struct GeoInfo {
+		u32         geoname_cid;
+		std::string country;
+		std::string region;
+		std::string city;
+	};
+	[[nodiscard]] GeoInfo             getGeoInfo(bool primary) const;
+	[[nodiscard]] boost::json::object getGeoInfoJs(bool primary) const;
+
+	static bool exists(const QString& email);
 
       protected:
 	QString email;
@@ -147,6 +158,7 @@ class TUser : public Cachable {
 
 	u64         id                     = 0;
 	u32         geoname_cid            = 0;
+	u32         geoname_cid_temporary  = 0;
 	u64         subscriptionValidUntil = 0;
 	std::string phone;
 	std::string name;
@@ -172,7 +184,8 @@ class TUser : public Cachable {
 
 	ErrorCode errorCode = ErrorCode::invalidState;
 
-	void fromRow(const sqlRow& row);
+	void        fromRow(const sqlRow& row);
+	SqlComposer toRow(const QString* password = nullptr) const;
 
 	static QByteArray crypt1(const QString& email, const QString& password, const std::string& salt);
 	static QByteArray crypt2(const QString& email, const QString& password);

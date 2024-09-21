@@ -55,11 +55,11 @@ string TUser::getName() const {
 }
 
 string TUser::getSurname() const {
-    return surname;
+	return surname;
 }
 
 string TUser::getFullName() const {
-    return name + " " + surname;
+	return name + " " + surname;
 }
 
 void TUser::fromRow(const sqlRow& row) {
@@ -71,12 +71,32 @@ void TUser::fromRow(const sqlRow& row) {
 	row.rq("name", name);
 	row.rq("surname", surname);
 	row.rq("geoname_cid", geoname_cid);
+	row.rq("geoname_cid_temporary", geoname_cid_temporary);
 	row.rq("phone", phone);
 	row.rq("is_verified_email", is_verified_email);
 	row.rq("is_verified_phone", is_verified_phone);
 	row.rq("is_verified_OTP", is_verified_OTP);
 	row.rq("subscriptionValidUntil", subscriptionValidUntil);
 	row.rq("stripeCustomerId", stripeCustomerId);
+}
+
+SqlComposer TUser::toRow(const QString* password) const {
+	SqlComposer c(mainDB);
+	c.setTable("user");
+	c.push("name", name);
+	c.push("surname", surname);
+	c.push("email", email);
+	if (password) {
+		c.push({{"hashed"}, SScol::Value{base64this(crypt2(email, *password)).toStdString(), true}});
+	}
+	c.push("status", status);
+	c.push("type", type);
+	c.push("geoname_cid", geoname_cid);
+	c.push("geoname_cid_temporary", geoname_cid_temporary);
+	c.push("phone", phone);
+	c.push("notes", "");
+	c.push("registered", QDateTime::currentSecsSinceEpoch());
+	return c;
 }
 
 ErrorCode TUser::fromEmail(const QStringAdt& _email) {
@@ -130,11 +150,11 @@ bool TUser::isA(std::vector<Duty> _duties) const {
 }
 // This control the Duty passed
 bool TUser::isA(Duty _duty) const {
-    return getDuty() == _duty;
+	return getDuty() == _duty;
 }
 
 bool TUser::isManager() {
-    return isA(Type::Manager);
+	return isA(Type::Manager);
 }
 
 bool TUser::isAtLeast(Duty _duty) const {
@@ -159,7 +179,7 @@ QByteArray TUser::serialize() {
 
 // This control the type passed
 bool TUser::isA(Type _type) const {
-    return getType() == _type;
+	return getType() == _type;
 }
 
 void TUser::deserialize(const QByteArray& in) {
@@ -287,11 +307,12 @@ void TUser::deleteUser() {
 }
 
 //this will be used for  registration of admin users
-TUser& TUser::createUser(TUser& user, const QString& password) {
+TUser& TUser::createUser(TUser& user, const QString& password) const {
 	if (getDuty() != Duty::sudosu) {
-		auditTrail(F("blocked user {} creation", user.email), ErrorCode::privilegeError);
+		auto msg = F("Logged in user {} blocked from user {} creation", email, user.email);
+		auditTrail(msg, ErrorCode::privilegeError);
 		if (!conf().devel.testMODE) {
-			logout();
+			const_cast<TUser*>(this)->logout();
 			throw HttpException("The abuse has been reported");
 		}
 		user.errorCode = ErrorCode::privilegeError;
@@ -300,34 +321,16 @@ TUser& TUser::createUser(TUser& user, const QString& password) {
 	}
 
 	{
-		//check if the user already exists
-		SqlComposer c(mainDB);
-		c.setTable("user");
-		c.where->push("email", user.email);
-		string sql = c.composeSelect("id");
-		auto   res = mainDB->queryCacheLine2(sql, 0, false);
-		if (!res.empty()) {
+		if (exists(user.email)) {
 			user.errorCode = ErrorCode::emailAlreadyExists;
-			userAuditTrail(getId(), F("blocked user {} creation", user.email), user.errorCode);
+			auto msg       = F("Logged in user {}, error {} creating user {} ", email, user.errorCode, user.email);
+			userAuditTrail(getId(), msg, user.errorCode);
 			return user;
 		}
 	}
 
-	SqlComposer c(mainDB);
-	c.setTable("user");
-	c.push("name", user.name);
-	c.push("surname", user.surname);
-	c.push("email", user.email);
-	c.push({{"hashed"}, SScol::Value{base64this(crypt2(user.email, password)).toStdString(), true}});
-	c.push("status", user.status);
-	c.push("type", user.type);
-	c.push("geoname_cid", user.geoname_cid);
-
-	c.push("phone", user.phone);
-	c.push("notes", "");
-	c.push("registered", QDateTime::currentSecsSinceEpoch());
-
-	string sql = c.composeInsert();
+	auto   sqlComp = toRow(&password);
+	string sql     = sqlComp.composeInsert();
 	mainDB->query(sql);
 
 	user.id        = mainDB->lastId();
@@ -340,46 +343,25 @@ TUser& TUser::createUser(TUser& user, const QString& password) {
 
 //without using a user manager to create
 void TUser::userRegistration(const QString& password) {
-
-    status = Status::enabled;
-
 	{
 		//check if the user already exists
-		SqlComposer c(mainDB);
-		c.setTable("user");
-		c.where->push("email", email);
-		string sql = c.composeSelect("id");
-		auto   res = mainDB->queryCacheLine2(sql, 0, false);
-		if (!res.empty()) {
+		if (exists(email)) {
 			errorCode = ErrorCode::emailAlreadyExists;
 			userAuditTrail(getId(), F("blocked user {} creation", email), errorCode);
 			//return null;
 		}
 	}
 
-	SqlComposer c(mainDB);
-	c.setTable("user");
-	c.push("name", name);
-	c.push("surname", surname);
-	c.push("email", email);
-	c.push({{"hashed"}, SScol::Value{base64this(crypt2(email, password)).toStdString(), true}});
-    c.push("status", status);
-	c.push("type", type);
-	c.push("geoname_cid", geoname_cid);
+	status = Status::enabled;
 
-	c.push("phone", phone);
-	c.push("notes", "");
-	c.push("registered", QDateTime::currentSecsSinceEpoch());
-
-	string sql = c.composeInsert();
+	auto   sqlComp = toRow(&password);
+	string sql     = sqlComp.composeInsert();
 	mainDB->query(sql);
 
 	id        = mainDB->lastId();
 	errorCode = ErrorCode::ok;
 
 	userAuditTrail(getId(), F("user {} created", email), ErrorCode::ok);
-
-	//return user;
 }
 
 bool TUser::changePassword(const QString& password) {
@@ -440,7 +422,7 @@ TUser::Duty TUser::getDuty() const {
 }
 
 TUser::Type TUser::getType() const {
-    return type;
+	return type;
 }
 
 bool TUser::isSudosu() const {
@@ -601,4 +583,38 @@ void TUser::setSubscriptionValidUntil(const u64& newSubscriptionValidUntil) {
 	sql.push("subscriptionValidUntil", subscriptionValidUntil);
 	sql.where->push("id", getId());
 	mainDB->query(sql.composeUpdate());
+}
+
+TUser::GeoInfo TUser::getGeoInfo(bool temporary) const {
+	GeoInfo           geo;
+	static const auto base = R"(
+SELECT SFORMAT("{} - {}, {} ", g.name as cityName, a.name as region , g.country )
+FROM geoname as g
+JOIN admin1CodesAscii as a ON a.country = g.country AND a.admin1 = g.admin1
+WHERE g.geonameid = )";
+	string            sql;
+	if (temporary) {
+		sql = base + to_string(geoname_cid_temporary);
+	} else {
+		sql = base + to_string(geoname_cid);
+	}
+	auto row = mainDB->queryCacheLineV2(sql, 3600, true);
+	row.rq("cityName", geo.city);
+	row.rq("region", geo.region);
+	row.rq("country", geo.country);
+	return geo;
+}
+
+boost::json::object TUser::getGeoInfoJs(bool primary) const {
+	bj::object json;
+	auto       geo  = getGeoInfo(primary);
+	json["city"]    = geo.city;
+	json["region"]  = geo.region;
+	json["country"] = geo.country;
+	return json;
+}
+
+bool TUser::exists(const QString& email) {
+	TUser user;
+	return user.fromEmail(email) == ErrorCode::ok;
 }

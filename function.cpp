@@ -206,20 +206,20 @@ string getCacheBuster() {
 }
 
 boost::json::object userData() {
-    bj::object json;
+	bj::object json;
 
-    auto user = dk().user;
-    if (user) {
-        json["Full_Name"] = user->getFullName();
-        json["Name"]   = user->getName();
-        json["Surname"]   = user->getSurname();
-        json["Email"]   = user->getEmail().toStdString();
-        json["Type"]   = asSWString(user->getType());
-        //json["current_loco"]   = user->();
-        //json["permanent_loco"]   = user->();
-        //json["tax_code"]   = user->get();
-        //json["other_data"]   = user->others();
-    }
-    json["TSM"]       = getCacheBuster();
-    return json;
+	auto user = dk().user;
+	if (user) {
+		json["Full_Name"]    = user->getFullName();
+		json["Name"]         = user->getName();
+		json["Surname"]      = user->getSurname();
+		json["Email"]        = user->getEmail().toStdString();
+		json["Type"]         = asSWString(user->getType());
+		json["primaryGeo"]   = user->getGeoInfoJs(false);
+		json["temporaryGeo"] = user->getGeoInfoJs(true);
+		//json["tax_code"]   = user->get();
+		//json["other_data"]   = user->others();
+	}
+	json["TSM"] = getCacheBuster();
+	return json;
 }
