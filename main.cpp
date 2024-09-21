@@ -58,6 +58,7 @@ int main(int argc, char* argv[]) {
 	ThreadVector tv;
 
 	tv.emplace_back(std::thread(maintainance));
+	tv.emplace_back(std::thread(stripeSubscriptionCheck));
 
 	if (parser.isSet("test")) {
 		Test();

@@ -63,7 +63,7 @@ string TUser::getFullName() const {
 	return name + " " + surname;
 }
 
-void TUser::fromRow(const sqlRow& row) {
+void TUser::fromRow(const SqlRowV2& row) {
 	row.rq("type", type);
 	row.rqe("duty", duty);
 	row.rq("id", id);
@@ -78,6 +78,7 @@ void TUser::fromRow(const sqlRow& row) {
 	row.rq("is_verified_phone", is_verified_phone);
 	row.rq("is_verified_OTP", is_verified_OTP);
 	row.rq("subscriptionValidUntil", subscriptionValidUntil);
+	row.rq("stripeNextInvoice", stripeNextInvoice);
 	row.rq("stripeCustomerId", stripeCustomerId);
 }
 
@@ -95,8 +96,7 @@ SqlComposer TUser::toRow(const QString* password) const {
 	c.push("geoname_cid", geoname_cid);
 	c.push("geoname_cid_temporary", geoname_cid_temporary);
 	c.push("phone", phone);
-	c.push("notes", "");
-	c.push("registered", QDateTime::currentSecsSinceEpoch());
+	c.push("stripeNextInvoice", stripeNextInvoice);
 	return c;
 }
 
@@ -330,8 +330,9 @@ TUser& TUser::createUser(TUser& user, const QString& password) const {
 		}
 	}
 
-	auto   sqlComp = toRow(&password);
-	string sql     = sqlComp.composeInsert();
+	auto sqlComp = toRow(&password);
+	sqlComp.push("registered", QDateTime::currentSecsSinceEpoch());
+	string sql = sqlComp.composeInsert();
 	mainDB->query(sql);
 
 	user.id        = mainDB->lastId();
@@ -355,8 +356,9 @@ void TUser::userRegistration(const QString& password) {
 
 	status = Status::enabled;
 
-	auto   sqlComp = toRow(&password);
-	string sql     = sqlComp.composeInsert();
+	auto sqlComp = toRow(&password);
+	sqlComp.push("registered", QDateTime::currentSecsSinceEpoch());
+	string sql = sqlComp.composeInsert();
 	mainDB->query(sql);
 
 	id        = mainDB->lastId();
@@ -504,6 +506,17 @@ void TUser::setStripeCustomerId(string_view stripeCustomerId_) {
 	mainDB->query(sql.composeUpdate());
 }
 
+void TUser::setStripeSubscriptionStatus(StripeSubscription::Status status_) {
+	if (stripeSubscriptionStatus != status_) {
+		stripeSubscriptionStatus = status_;
+		SqlComposer sql(mainDB);
+		sql.setTable("user");
+		sql.push("strypeSubscriptionStatus", stripeSubscriptionStatus);
+		sql.where->push("id", getId());
+		mainDB->query(sql.composeUpdate());
+	}
+}
+
 bool redirectIfMismatch(const QString& path, const QString& target, bool redirect) {
 	if (path != target) {
 		if (redirect) {
@@ -621,4 +634,8 @@ boost::json::object TUser::getGeoInfoJs(bool primary) const {
 bool TUser::exists(const QString& email) {
 	TUser user;
 	return user.fromEmail(email) == ErrorCode::ok;
+}
+
+u64 TUser::getSubscriptionValidUntil() const {
+	return subscriptionValidUntil;
 }

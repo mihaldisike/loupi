@@ -8,7 +8,7 @@ namespace ajax {
 void userList(PMFCGI& status, Payload& payload);
 void regionList(PMFCGI& status, Payload& payload);
 void cityList(PMFCGI& status, Payload& payload);
-
-} // namespace Ajax
+void getNextInvoiceTs(PMFCGI& status, Payload& payload);
+} // namespace ajax
 
 #endif // HOME_ROY_PUBLIC_DITER_HANDLER_AJAX_H

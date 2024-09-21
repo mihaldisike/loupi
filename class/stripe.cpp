@@ -9,9 +9,11 @@
 #include "rbk/filesystem/filefunction.h"
 #include "rbk/fmtExtra/includeMe.h"
 #include "rbk/minCurl/mincurl.h"
+#include "rbk/minMysql/min_mysql.h"
 #include "rbk/mustache/extra.h"
 
 using namespace std;
+extern DB* mainDB;
 
 Stripe::Stripe() {
 }
@@ -52,12 +54,12 @@ string stripeCustomerIdFetch(const string& email) {
 	}
 }
 
-StripeSubscriptionStatus hasActiveSubscription(TUser& user) {
+StripeSubscription hasActiveSubscription(TUser& user) {
 
 	// Step 1: Find customer by email
 	auto customerId = user.getStripeCustomerId();
 	if (customerId.empty()) {
-		return StripeSubscriptionStatus::userNotFound;
+		return StripeSubscription::userNotFound;
 	}
 
 	// Step 2: Check subscriptions for the customer
@@ -71,10 +73,11 @@ StripeSubscriptionStatus hasActiveSubscription(TUser& user) {
 	boost::system::error_code ec;
 
 	if (auto val = json.find_pointer("/data/0/status", ec); !val) {
-		return StripeSubscriptionStatus::subscriptionNotFound;
+		return StripeSubscription::subscriptionNotFound;
 	} else {
 		auto status = asString(*val);
 		if (status == "active") {
+			user.setStripeSubscriptionStatus(StripeSubscription::Status::active);
 			if (auto val2 = json.find_pointer("/data/0/current_period_end", ec); val2) {
 				auto current_period_end = val2->to_number<uint>();
 				user.setSubscriptionValidUntil(current_period_end);
@@ -84,10 +87,26 @@ StripeSubscriptionStatus hasActiveSubscription(TUser& user) {
 				//this should not happen! record an error or something !
 				qCritical() << F16("for user {} current_period_end not found", user.getEmail());
 			}
-			return StripeSubscriptionStatus::active; // Active subscription found
+			return StripeSubscription::active; // Active subscription found
 		}
-		return StripeSubscriptionStatus::notActive;
+		return StripeSubscription::notActive;
 	}
+}
+
+u32 getNextInvoiceTs(TUser* user) {
+	auto customerId = user->getStripeCustomerId();
+	if (customerId.empty()) { //impossible to arrive here if the customer is not yet working etc
+		throw ExceptionV2(F("No stripe customer ID found for user {}", user->getEmail()));
+	}
+	CurlKeeper curl;
+	curl_easy_setopt(curl, CURLOPT_USERPWD, conf().stripeKey.c_str());
+	auto url  = "https://api.stripe.com/v1/invoices/upcoming?customer=" + customerId;
+	auto res  = urlGetContent2(url, false, curl);
+	auto json = parseJson(res.result, true).json.as_object();
+	if (json.contains("next_payment_attempt")) {
+		return json["next_payment_attempt"].to_number<u32>();
+	}
+	return 0;
 }
 
 /*
@@ -195,13 +214,13 @@ void activateSubscription(PMFCGI& status, Payload& payload) {
 }
 */
 
-string StripeSubscriptionStatus::toString() {
+string StripeSubscription::toString() {
 	switch (status) {
 	case active:
 		return R"EOD(
 Welcome to ttheK Club!
 )EOD";
-		break;
+
 	case userNotFound:
 		return R"EOD(
 You never finished your payment registration!
@@ -211,11 +230,42 @@ You never finished your payment registration!
 		return R"EOD(
 Are you trying to Rob us, we hope you are not!
 )EOD";
-		break;
+
 	case subscriptionNotFound:
 		return R"EOD(
 Remake Payment!
 )EOD";
+
+	case NA:
+		return "something went terribly wrong";
 	}
+
 	return {};
+}
+
+void stripeSubscriptionCheck() {
+	while (true) {
+		try {
+			//Get all the user for which the subscription expired by 2 hour at least and status is active
+			//We check AFTER the expire, as stripe perform the REBILLING 1 hour after normally
+			//If the user is not enabled again after 24 hour we consider the subscription was cancelled
+			auto sql = "SELECT * FROM user WHERE subscriptionValidUntil < UNIX_TIMESTAMP() - 7200 AND strypeSubscriptionStatus = 'active'";
+			auto res = mainDB->queryV2(sql);
+			for (auto& row : res) {
+				TUser user;
+				user.fromRow(row);
+				auto status = hasActiveSubscription(user).status;
+
+				if (status == StripeSubscription::Status::notActive) {
+					if (user.getSubscriptionValidUntil() < (u64)QDateTime::currentSecsSinceEpoch() - 86400) {
+						user.setStripeSubscriptionStatus(StripeSubscription::Status::notActive);
+					}
+				}
+			}
+		} catch (ExceptionV2& e) {
+			qCritical() << e.what();
+		} catch (...) {
+		}
+		sleep(3600 * 12);
+	}
 }

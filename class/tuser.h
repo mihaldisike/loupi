@@ -7,9 +7,11 @@
 #include "rbk/mapExtensor/vectorV2.h"
 #include "rbk/misc/intTypes.h"
 #include "rbk/string/stringoso.h"
+#include "stripe.h"
 
 class SqlComposer;
 class sqlRow;
+class SqlRowV2;
 class TUser;
 using DiterUserPtr = std::shared_ptr<TUser>;
 
@@ -115,6 +117,7 @@ class TUser : public Cachable {
 	void    setMailVerified();
 	void    set2FAEnabled();
 	void    setStripeCustomerId(std::string_view stripeCustomerId_);
+	void    setStripeSubscriptionStatus(StripeSubscription::Status status_);
 
 	/**
 	 * This will check if the user can access and use the platform
@@ -138,9 +141,14 @@ class TUser : public Cachable {
 	[[nodiscard]] GeoInfo             getGeoInfo(bool primary) const;
 	[[nodiscard]] boost::json::object getGeoInfoJs(bool primary) const;
 
+	void        fromRow(const SqlRowV2& row);
+	SqlComposer toRow(const QString* password = nullptr) const;
+
 	static bool exists(const QString& email);
 
-      protected:
+	u64 getSubscriptionValidUntil() const;
+	
+	protected:
 	QString email;
 	Duty    duty = Duty::NA;
 	Type    type = Type::NA;
@@ -156,19 +164,21 @@ class TUser : public Cachable {
 	vectorV2<u64> allowedContainers;
 	bool          logged = false;
 
-	u64         id                     = 0;
-	u32         geoname_cid            = 0;
-	u32         geoname_cid_temporary  = 0;
-	u64         subscriptionValidUntil = 0;
-	std::string phone;
-	std::string name;
-	std::string surname;
-	std::string stripeCustomerId;
-	std::string IP;
-	std::string UA;
-	bool        is_verified_email = false;
-	bool        is_verified_phone = false;
-	bool        is_verified_OTP   = false;
+	u64                        id                       = 0;
+	u32                        geoname_cid              = 0;
+	u32                        geoname_cid_temporary    = 0;
+	u64                        subscriptionValidUntil   = 0;
+	u32                        stripeNextInvoice        = 0;
+	StripeSubscription::Status stripeSubscriptionStatus = StripeSubscription::Status::NA;
+	std::string                phone;
+	std::string                name;
+	std::string                surname;
+	std::string                stripeCustomerId;
+	std::string                IP;
+	std::string                UA;
+	bool                       is_verified_email = false;
+	bool                       is_verified_phone = false;
+	bool                       is_verified_OTP   = false;
 
 	//only loaded on demand
 	QString notes;
@@ -183,9 +193,6 @@ class TUser : public Cachable {
 	std::string sessionId;
 
 	ErrorCode errorCode = ErrorCode::invalidState;
-
-	void        fromRow(const sqlRow& row);
-	SqlComposer toRow(const QString* password = nullptr) const;
 
 	static QByteArray crypt1(const QString& email, const QString& password, const std::string& salt);
 	static QByteArray crypt2(const QString& email, const QString& password);

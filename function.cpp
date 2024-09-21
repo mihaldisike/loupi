@@ -162,6 +162,7 @@ void diterUsedMemory() {
 	}
 }
 void maintainance() {
+
 	while (true) {
 		checkFreeMemory();
 		diterUsedMemory();

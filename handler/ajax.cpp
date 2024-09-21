@@ -1,15 +1,17 @@
 #include "ajax.h"
 #include "class/datakart.h"
+#include "class/stripe.h"
 #include "config.h"
 #include "function.h"
+
 #include "rbk/BoostJson/extra.h"
 #include "rbk/HTTP/PMFCGI.h"
+#include "rbk/HTTP/Payload.h"
 #include "rbk/HTTP/router.h"
 #include "rbk/HTTP/select2.h"
 #include "rbk/filesystem/filefunction.h"
 #include "rbk/fmtExtra/includeMe.h"
 #include "rbk/minMysql/min_mysql.h"
-#include "rbk/misc/executor.h"
 #include "rbk/mustache/extra.h"
 
 extern DB* mainDB;
@@ -69,4 +71,32 @@ ORDER BY name {})",
 	auto   res = mainDB->queryCache2(sql, conf().devel.sqlCache, true);
 	Select2::packer2(res, payload);
 }
-} // namespace Ajax
+
+void getNextInvoiceTs(PMFCGI& status, Payload& payload) {
+	(void)status;
+	auto       ts = getNextInvoiceTs(dk().user.get());
+	bj::object json;
+	json["success"] = true;
+
+	if (ts) {
+		json["ts"] = ts;
+		//TODO salvare nel db il tz, opzionalmente editabile bla bla bla
+		//json["dateTime"] = QDateTime().fromSecsSinceEpoch(ts).toString("yyyy-MM-dd hh:mm:ss").toStdString();
+		/** per adesso facciamo la conversione nel browser
+		const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+		console.log(timeZone);
+
+		const timestamp = 1695210400000; //(in milliseconds !)
+		const localDate = new Date(timestamp);
+
+		const formattedDate = localDate.toLocaleString();
+
+		console.log(formattedDate);
+
+		*/
+	}
+
+	payload.html = pretty_print(json);
+}
+
+} // namespace ajax
