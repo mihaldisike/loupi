@@ -59,7 +59,7 @@ string TUser::getSurname() const {
 }
 
 string TUser::getFullName() const {
-    return name + surname;
+    return name + " " + surname;
 }
 
 void TUser::fromRow(const sqlRow& row) {

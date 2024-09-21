@@ -168,3 +168,17 @@ img {
         max-width: 1200px;
     }
 }
+
+@media screen and (max-width: 767px) {
+
+    .user-inner {
+        display: inline !important;
+    }
+
+    .extras {
+        max-width: fit-content;
+        width: 100%;
+        margin: 20px;
+        padding: 25px;
+    }
+}

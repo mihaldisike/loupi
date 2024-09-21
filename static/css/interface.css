@@ -801,21 +801,21 @@ body.light-mode .video-bg:before {
     }
 
 }
-@media screen and (max-width: 565px) {
-    .proj-card {
-        width: calc(100% - 20px);
-        margin-top: 20px;
-    }
-    .proj-card + .proj-card {
-        margin-left: 0;
+
+/*
+@media screen and (max-width: 767px) {
+    
+    .user-inner {
+        display: inline !important;
     }
 
-    element {
-    }
-    .app {
-        height: 97vh;
+    .extras {
+        max-width: 100%;
+        width: 100%;
+        margin: 30px;
     }
 }
+*/
 
 ::-webkit-scrollbar {
     width: 6px;
