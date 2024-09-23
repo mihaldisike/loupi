@@ -21,3 +21,7 @@ void userAuditTrail(u64 userId, const std::string& ip, const std::string& ua,
 void userAuditTrail(u64 userId, const StringAdt& action, ErrorCode error) {
 	userAuditTrail(userId, dk().user->getIP(), dk().user->getUA(), action, error);
 }
+
+void userAuditTrail(const StringAdt& action, ErrorCode error) {
+	userAuditTrail(dk().user->getId(), dk().user->getIP(), dk().user->getUA(), action, error);
+}

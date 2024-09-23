@@ -11,6 +11,7 @@
 #include "rbk/minCurl/mincurl.h"
 #include "rbk/minMysql/min_mysql.h"
 #include "rbk/mustache/extra.h"
+#include "class/useraudittrail.h"
 
 using namespace std;
 extern DB* mainDB;
@@ -18,6 +19,7 @@ extern DB* mainDB;
 void enableSubscription(PMFCGI& status, Payload& payload) {
 	payload.setStandardHeaders();
 	if (hasActiveSubscription(*dk().user).status == StripeSubscription::Status::active) {
+		userAuditTrail("user tried enabling again subscription!", ErrorCode::invalidState);
 		payload.statusCode = 200;
 		payload.html       = "You already have an active subscription";
 		return;

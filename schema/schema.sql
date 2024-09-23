@@ -53,24 +53,29 @@ CREATE TABLE `user` (
   `surname` varchar(255) NOT NULL,
   `duty` tinyint(3) unsigned NOT NULL DEFAULT 7 COMMENT 'Duties of the user',
   `geoname_cid` int(10) unsigned NOT NULL COMMENT 'City ID',
-  `type` enum('Private','Freelance','Business','Manager') CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'Private',
+  `geoname_cid_temporary` int(10) unsigned NOT NULL DEFAULT 0,
+  `type` enum('Private','Freelance','Business','Manager') CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'Private' COMMENT 'Manager = manager of this platform, check duty for which level',
   `tax_code` varchar(255) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL COMMENT 'P.Iva or Vat code',
   `email` varchar(255) NOT NULL,
   `phone` varchar(255) NOT NULL,
-  `enabled` tinyint(3) unsigned NOT NULL DEFAULT 0 COMMENT 'we might want to disable some users...',
+  `status` enum('enabled','pending','suspended') DEFAULT 'enabled' COMMENT 'we might want to disable some users...',
   `notes` mediumtext NOT NULL,
   `is_verified_email` tinyint(4) unsigned NOT NULL DEFAULT 0,
   `is_verified_phone` tinyint(4) unsigned NOT NULL DEFAULT 0,
   `subscriptionValidUntil` int(10) unsigned NOT NULL DEFAULT 0 COMMENT 'this will be managed by another tool that once in a while interacts with stripe',
+  `strypeSubscriptionStatus` enum('notActive','active') CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'notActive',
   `hashed` varchar(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  `hashedOTP` varchar(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-  `is_verified_OTP` tinytext NOT NULL DEFAULT '0',
-  `otpRecoveryCodes` text CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'jsonArray',
+  `is_verified_OTP` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `registered` int(10) unsigned NOT NULL,
+  `stripeCustomerId` varchar(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `stripeSubscriptionId` varchar(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `stripeNextInvoice` int(10) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 
+INSERT INTO `user` (`id`, `name`, `surname`, `duty`, `geoname_cid`, `geoname_cid_temporary`, `type`, `tax_code`, `email`, `phone`, `status`, `notes`, `is_verified_email`, `is_verified_phone`, `subscriptionValidUntil`, `strypeSubscriptionStatus`, `hashed`, `is_verified_OTP`, `registered`, `stripeCustomerId`, `stripeSubscriptionId`, `stripeNextInvoice`) VALUES
+(3,	'',	'',	1,	3176589,	0,	'Manager',	NULL,	'admin@seisho.us',	'',	'enabled',	'',	1,	0,	1728942809,	'active',	'GeY3SwqhvnYoxps9xwS1gMkLl3srXa91wHw14h1YWfMwK2eJ6Ga1Uz_ZM4Vs',	1,	1712767766,	'cus_QqlROJq2qtKr7d',	'sub_1Pz3uHI5NdLwf5WmVZNNlUly',	0);
 
 CREATE TABLE `userAuditTrail` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
@@ -88,4 +93,3 @@ CREATE TABLE `user_has_product` (
   `user_id` int(11) NOT NULL,
   `product_id` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
-

@@ -5,8 +5,8 @@
 #include "class/stripe.h"
 #include "class/totp.h"
 #include "class/tuser.h"
-#include "class/useraudittrail.h"
 
+#include "class/useraudittrail.h"
 #include "config.h"
 #include "function.h"
 #include "handler/ajax.h"
@@ -541,6 +541,7 @@ bool common1(PMFCGI& status, Payload& payload) {
 
 void checkSubscription(PMFCGI& status, Payload& payload) {
 	payload.setStandardHeaders();
+	userAuditTrail("user checking subscription status", ErrorCode::ok);
 
 	bj::object json;
 	json["DEFAULT_HEADER"]      = defaultHeader();
