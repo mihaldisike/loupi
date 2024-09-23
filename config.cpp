@@ -113,6 +113,7 @@ Path::Path() {
 
 void Path::createFolder() {
 	RBK::mkdir(log);
+	RBK::mkdir(log / "stripe");
 	RBK::mkdir(script);
 	RBK::mkdir(templates);
 	RBK::mkdir(temp);

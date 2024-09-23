@@ -173,7 +173,7 @@ class TUser : public Cachable {
 	u32                        geoname_cid              = 0;
 	u32                        geoname_cid_temporary    = 0;
     i64                        subscriptionValidUntil   = 0;
-	u32                        stripeNextInvoice        = 0;
+	//u32                        stripeNextInvoice        = 0;
 	StripeSubscription::Status stripeSubscriptionStatus = StripeSubscription::Status::NA;
 	std::string                phone;
 	std::string                name;
