@@ -1,11 +1,3 @@
--- Adminer 4.8.4-dev MySQL 11.2.3-MariaDB dump
-
-SET NAMES utf8;
-SET time_zone = '+00:00';
-SET foreign_key_checks = 0;
-
-SET NAMES utf8mb4;
-
 CREATE DATABASE `ttheKClub` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci */;
 USE `ttheKClub`;
 
@@ -17,6 +9,14 @@ CREATE TABLE `duty` (
   UNIQUE KEY `name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 
+INSERT INTO `duty` (`id`, `name`, `info`) VALUES
+(1,	'sudosu',	'Roy'),
+(2,	'sudo',	'Managerial and Decision making staff'),
+(3,	'sOrange',	'Staff Orange - Responsibilities XXL - High level of checking'),
+(4,	'sRed',	'Staff red - Responsibility XL - Making sure things don\'t go bad during emergencies.'),
+(5,	'sGreen',	'Staff green - Responsabilities L'),
+(6,	'sYellow',	'Staff Yellow - Responsibility M '),
+(7,	'consumer',	'regular user');
 
 CREATE TABLE `product` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -30,6 +30,10 @@ CREATE TABLE `product` (
   KEY `project_id` (`project_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 
+INSERT INTO `product` (`id`, `name`, `original_name`, `description`, `webpage`, `project_id`, `status`) VALUES
+(1,	'istos',	'istós',	'istós is an all-in-one web hosting solution designed to streamline and simplify the entire process of hosting websites, from basic shared hosting to advanced dedicated hosting. It caters to individuals, small businesses, and enterprises, providing a seamless and scalable hosting environment.',	'',	1,	'initiated'),
+(2,	'drive',	'Drive',	'tepottheK Drive stands out as a premier destination for both car rental and purchase services, offering a seamless and elevated driving experience. Our commitment to excellence extends beyond transactions, as we invite customers to join the exclusive ttheK Club, enhancing their journey with exclusive perks and benefits.',	'https://tthek.com/products/drive/',	2,	'approved'),
+(3,	'diamoni',	'diamoní - διαμονή',	'diamoní handles all it takes to stay and feel as comfortable as possible wherever ttheK can reach. Our goal is to alleviate one of life’s many worries by ensuring you find a place to stay with ease. Let us take care of the details so you can focus on what matters most!',	'https://tthek.com/products/diamoni/',	3,	'approved');
 
 CREATE TABLE `project` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -38,6 +42,10 @@ CREATE TABLE `project` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 
+INSERT INTO `project` (`id`, `name`, `description`) VALUES
+(1,	'digi',	'DigittheK Project - All digital solutions possibile'),
+(2,	'tepo',	'TepottheK project - Transport service possibile'),
+(3,	'hepo',	'HepottheK Project - Home solutions possible ');
 
 CREATE TABLE `user` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
@@ -60,11 +68,14 @@ CREATE TABLE `user` (
   `is_verified_OTP` tinyint(3) unsigned NOT NULL DEFAULT 0,
   `registered` int(10) unsigned NOT NULL,
   `stripeCustomerId` varchar(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `stripeSubscriptionId` varchar(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `stripeNextInvoice` int(10) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 
+INSERT INTO `user` (`id`, `name`, `surname`, `duty`, `geoname_cid`, `geoname_cid_temporary`, `type`, `tax_code`, `email`, `phone`, `status`, `notes`, `is_verified_email`, `is_verified_phone`, `subscriptionValidUntil`, `strypeSubscriptionStatus`, `hashed`, `is_verified_OTP`, `registered`, `stripeCustomerId`, `stripeSubscriptionId`, `stripeNextInvoice`) VALUES
+(3,	'',	'',	1,	3176589,	0,	'Manager',	NULL,	'admin@seisho.us',	'',	'enabled',	'',	1,	0,	1728942809,	'active',	'GeY3SwqhvnYoxps9xwS1gMkLl3srXa91wHw14h1YWfMwK2eJ6Ga1Uz_ZM4Vs',	1,	1712767766,	'cus_QqlROJq2qtKr7d',	'sub_1Pz3uHI5NdLwf5WmVZNNlUly',	0);
 
 CREATE TABLE `userAuditTrail` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
@@ -82,6 +93,3 @@ CREATE TABLE `user_has_product` (
   `user_id` int(11) NOT NULL,
   `product_id` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
-
-
--- 2024-09-21 23:20:19

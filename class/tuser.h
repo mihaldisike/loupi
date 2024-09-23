@@ -132,6 +132,8 @@ class TUser : public Cachable {
 	std::string getStripeCustomerId();
 
 	void setSubscriptionValidUntil(const u64& newSubscriptionValidUntil);
+	void setStripeSubscriptionId(std::string_view stripeSubscriptionId_);
+
 	struct GeoInfo {
 		u32         geoname_cid;
 		std::string country;
@@ -147,8 +149,10 @@ class TUser : public Cachable {
 	static bool exists(const QString& email);
 
 	u64 getSubscriptionValidUntil() const;
-	
-	protected:
+
+	std::string getStripeSubscriptionId();
+
+      protected:
 	QString email;
 	Duty    duty = Duty::NA;
 	Type    type = Type::NA;
@@ -174,6 +178,7 @@ class TUser : public Cachable {
 	std::string                name;
 	std::string                surname;
 	std::string                stripeCustomerId;
+	std::string                stripeSubscriptionId;
 	std::string                IP;
 	std::string                UA;
 	bool                       is_verified_email = false;

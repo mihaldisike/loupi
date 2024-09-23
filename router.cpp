@@ -571,6 +571,7 @@ void listeningLoop() {
 	b1.conf.routingSimple.insert({"ajax/cityList", ajax::cityList});
 	b1.conf.routingSimple.insert({"ajax/userList", ajax::userList});
 	b1.conf.routingSimple.insert({"ajax/getNextInvoiceTs", ajax::getNextInvoiceTs});
+	b1.conf.routingSimple.insert({"ajax/cancelSubscrition", ajax::cancelSubscrition});
 
 	b1.conf.routingSimple.insert({"help", help});
 	b1.conf.routingSimple.insert({"userProfile", userProfile});

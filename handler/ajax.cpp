@@ -99,4 +99,21 @@ void getNextInvoiceTs(PMFCGI& status, Payload& payload) {
 	payload.html = pretty_print(json);
 }
 
+void cancelSubscrition(PMFCGI& status, Payload& payload) {
+	(void)status;
+	Stripe     stripe;
+	auto       stripeSubscription = stripe.disableSubscription(dk().user.get());
+	bj::object json;
+
+	if (stripeSubscription.status == StripeSubscription::Status::notActive) {
+		json["success"] = true;
+		json["message"] = "Subscription cancelled";
+	} else {
+		json["success"]      = false;
+		json["message"]      = "Error cancelling subscription";
+		json["errorMessage"] = stripe.lastError;
+	}
+	payload.html = pretty_print(json);
+}
+
 } // namespace ajax

@@ -599,6 +599,15 @@ void TUser::setSubscriptionValidUntil(const u64& newSubscriptionValidUntil) {
 	mainDB->query(sql.composeUpdate());
 }
 
+void TUser::setStripeSubscriptionId(std::string_view stripeSubscriptionId_) {
+	stripeSubscriptionId = stripeSubscriptionId_;
+	SqlComposer sql(mainDB);
+	sql.setTable("user");
+	sql.push("stripeSubscriptionId", stripeSubscriptionId);
+	sql.where->push("id", getId());
+	mainDB->query(sql.composeUpdate());
+}
+
 TUser::GeoInfo TUser::getGeoInfo(bool temporary) const {
 	GeoInfo           geo;
 	static const auto base = R"(
@@ -638,4 +647,11 @@ bool TUser::exists(const QString& email) {
 
 u64 TUser::getSubscriptionValidUntil() const {
 	return subscriptionValidUntil;
+}
+
+std::string TUser::getStripeSubscriptionId() {
+	if (stripeSubscriptionId.empty()) {
+		hasActiveSubscription(*this);
+	}
+	return stripeSubscriptionId;
 }

@@ -15,11 +15,13 @@
 using namespace std;
 extern DB* mainDB;
 
-Stripe::Stripe() {
-}
-
 void enableSubscription(PMFCGI& status, Payload& payload) {
 	payload.setStandardHeaders();
+	if (hasActiveSubscription(*dk().user).status == StripeSubscription::Status::active) {
+		payload.statusCode = 200;
+		payload.html       = "You already have an active subscription";
+		return;
+	}
 
 	bj::object json;
 	json["DEFAULT_HEADER"] = defaultHeader();
@@ -55,31 +57,66 @@ string stripeCustomerIdFetch(const string& email) {
 }
 
 StripeSubscription hasActiveSubscription(TUser& user) {
+	bj::value      json;
+	string         subscriptionUrl;
+	CurlCallResult res;
+	{
+		// Step 1: Find customer by email
+		auto customerId = user.getStripeCustomerId();
+		if (customerId.empty()) {
+			return StripeSubscription::userNotFound;
+		}
 
-	// Step 1: Find customer by email
-	auto customerId = user.getStripeCustomerId();
-	if (customerId.empty()) {
-		return StripeSubscription::userNotFound;
+		// Step 2: Check subscriptions for the customer
+		CurlKeeper curl;
+		curl_easy_setopt(curl, CURLOPT_USERPWD, conf().stripeKey.c_str());
+		subscriptionUrl = "https://api.stripe.com/v1/subscriptions?customer=" + customerId;
+		res             = urlGetContent2(subscriptionUrl, false, curl);
+
+		json = parseJson(res.result, true).json;
 	}
 
-	// Step 2: Check subscriptions for the customer
-	CurlKeeper curl;
-	curl_easy_setopt(curl, CURLOPT_USERPWD, conf().stripeKey.c_str());
-	auto subscriptionUrl = "https://api.stripe.com/v1/subscriptions?customer=" + customerId;
-	auto resSub          = urlGetContent2(subscriptionUrl, false, curl);
-
-	auto json = parseJson(resSub.result, true).json;
-
 	boost::system::error_code ec;
+	bj::value *               data, *sub, *subId, *statusPtr;
+	//For the moment we assume a user has ONLY one active subscription
+	if (data = json.find_pointer("/data", ec); !data) {
+		return StripeSubscription::subscriptionNotFound;
+	}
+	if (!data->is_array()) {
+		//maybe some error who know
+		return StripeSubscription::subscriptionNotFound;
+	}
 
-	if (auto val = json.find_pointer("/data/0/status", ec); !val) {
+	sub = &data->as_array()[0];
+
+	if (subId = sub->find_pointer("/id", ec); !subId) {
+		//should not happen ?
+		qCritical() << F16(R"(
+mangled response for stripe, impossible to find the id for the subscription!
+json path is /data/0/id
+requested {}
+got {}
+)",
+		                   subscriptionUrl, res.result);
 		return StripeSubscription::subscriptionNotFound;
 	} else {
-		auto status = asString(*val);
-		if (status == "active") {
+		user.setStripeSubscriptionId(asString(subId->as_string()));
+	}
+
+	if (statusPtr = sub->find_pointer("/status", ec); !statusPtr) {
+		qCritical() << F16(R"(
+mangled response for stripe, impossible to find the status for the subscription!
+json path is /data/0/status
+requested {}
+got {}
+)",
+		                   subscriptionUrl, res.result);
+		return StripeSubscription::subscriptionNotFound;
+	} else {
+		if (statusPtr->as_string() == "active") {
 			user.setStripeSubscriptionStatus(StripeSubscription::Status::active);
-			if (auto val2 = json.find_pointer("/data/0/current_period_end", ec); val2) {
-				auto current_period_end = val2->to_number<uint>();
+			if (auto end = sub->find_pointer("/current_period_end", ec); end) {
+				auto current_period_end = end->to_number<uint>();
 				user.setSubscriptionValidUntil(current_period_end);
 			} else {
 				auto current_period_end = QDateTime::currentSecsSinceEpoch();
@@ -236,11 +273,52 @@ Are you trying to Rob us, we hope you are not!
 Remake Payment!
 )EOD";
 
-	case NA:
+	default:
 		return "something went terribly wrong";
 	}
 
 	return {};
+}
+
+StripeSubscription Stripe::disableSubscription(TUser* user) {
+	//https://docs.stripe.com/billing/subscriptions/cancel
+
+	auto subId = user->getStripeSubscriptionId();
+	if (subId.empty()) {
+		lastError = F("No stripe subscription ID found for user {}", user->getEmail());
+		return StripeSubscription::subscriptionNotFound;
+	}
+
+	auto url = F("https://api.stripe.com/v1/subscriptions/{}",
+	             subId);
+
+	CurlKeeper curl;
+	curl_easy_setopt(curl, CURLOPT_USERPWD, conf().stripeKey.c_str());
+
+	QUrlQuery query;
+	query.addQueryItem("cancel_at_period_end", "true");
+	auto post = query.query(QUrl::FullyEncoded).toUtf8();
+	auto res  = urlPostContent(url, post, false, curl);
+
+	auto json = parseJson(res.result, true).json.as_object();
+	if (json.contains("cancel_at_period_end")) {
+		if (json["cancel_at_period_end"].as_bool()) {
+			user->setStripeSubscriptionStatus(StripeSubscription::notActive);
+			return StripeSubscription::notActive;
+		}
+	} else {
+		lastError    = F(R"(
+mangled response for stripe, impossible to find the status for the subscription!
+json path is /cancel_at_period_end
+requested {}
+got {}
+)",
+		                 url, res.result);
+		lastResponse = res.result;
+		qCritical() << lastError;
+	}
+
+	return StripeSubscription::error;
 }
 
 void stripeSubscriptionCheck() {

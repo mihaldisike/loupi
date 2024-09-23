@@ -15,12 +15,22 @@ class StripeSubscription {
 		userNotFound,
 		subscriptionNotFound,
 		notActive,
+		error,
 		NA
 	} status;
 	StripeSubscription(StripeSubscription::Status state_) {
 		status = state_;
 	}
 	std::string toString();
+};
+
+//TODO wrap in a class, so we can pass better error etc
+class Stripe {
+      public:
+	std::string lastError;
+	std::string lastResponse;
+
+	StripeSubscription disableSubscription(TUser* user);
 };
 
 std::string stripeCustomerIdFetch(const std::string& email);
@@ -36,10 +46,5 @@ u32 getNextInvoiceTs(TUser* user);
 //void createCheckoutSession ();
 
 void stripeSubscriptionCheck();
-
-class Stripe {
-      public:
-	Stripe();
-};
 
 #endif // STRIPE_H
