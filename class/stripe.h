@@ -16,6 +16,7 @@ class StripeSubscription {
 		userNotFound,
 		subscriptionNotFound,
 		subscriptionNotActive,
+		rebillingNotActive,
 		notActive,
 		error,
 		NA

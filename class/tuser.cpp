@@ -78,7 +78,7 @@ void TUser::fromRow(const SqlRowV2& row) {
 	row.rq("is_verified_phone", is_verified_phone);
 	row.rq("is_verified_OTP", is_verified_OTP);
 	row.rq("subscriptionValidUntil", subscriptionValidUntil);
-	row.rq("stripeNextInvoice", stripeNextInvoice);
+	//row.rq("stripeNextInvoice", stripeNextInvoice);
 	row.rq("stripeCustomerId", stripeCustomerId);
 }
 
@@ -96,7 +96,7 @@ SqlComposer TUser::toRow(const QString* password) const {
 	c.push("geoname_cid", geoname_cid);
 	c.push("geoname_cid_temporary", geoname_cid_temporary);
 	c.push("phone", phone);
-	c.push("stripeNextInvoice", stripeNextInvoice);
+	//c.push("stripeNextInvoice", stripeNextInvoice);
 	return c;
 }
 

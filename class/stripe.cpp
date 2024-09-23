@@ -168,7 +168,7 @@ u32 Stripe::getNextInvoiceTs(TUser* user) {
 	}
 
 	if (code->as_string() == "invoice_upcoming_none") {
-		state = StripeSubscription::subscriptionNotActive;
+		state = StripeSubscription::rebillingNotActive;
 		return 0;
 	}
 	return 0;
@@ -311,6 +311,9 @@ Remake Payment!
 
 	case subscriptionNotActive:
 		return "Subscription not active";
+
+	case rebillingNotActive:
+		return "Rebilling not active";
 
 	default:
 		return "something went terribly wrong";
