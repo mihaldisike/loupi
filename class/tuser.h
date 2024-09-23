@@ -131,7 +131,7 @@ class TUser : public Cachable {
 
 	std::string getStripeCustomerId();
 
-	void setSubscriptionValidUntil(const u64& newSubscriptionValidUntil);
+    void setSubscriptionValidUntil(const i64 &newSubscriptionValidUntil);
 	void setStripeSubscriptionId(std::string_view stripeSubscriptionId_);
 
 	struct GeoInfo {
@@ -171,7 +171,7 @@ class TUser : public Cachable {
 	u64                        id                       = 0;
 	u32                        geoname_cid              = 0;
 	u32                        geoname_cid_temporary    = 0;
-	u64                        subscriptionValidUntil   = 0;
+    i64                        subscriptionValidUntil   = 0;
 	u32                        stripeNextInvoice        = 0;
 	StripeSubscription::Status stripeSubscriptionStatus = StripeSubscription::Status::NA;
 	std::string                phone;

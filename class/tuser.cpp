@@ -454,7 +454,7 @@ bool TUser::isVerifiedPhone() const {
 
 bool TUser::isSubscriptionActive() const {
 	//add 2 days of grace time, in case stripe has some delay or whatever
-	return (subscriptionValidUntil + 3600 * 24 * 2) > (u64)QDateTime::currentSecsSinceEpoch();
+    return (subscriptionValidUntil + 3600 * 24 * 2) > QDateTime::currentSecsSinceEpoch();
 }
 
 bool TUser::isEnabled2Fa() const {
@@ -589,7 +589,7 @@ std::string TUser::getStripeCustomerId() {
 	return stripeCustomerId;
 }
 
-void TUser::setSubscriptionValidUntil(const u64& newSubscriptionValidUntil) {
+void TUser::setSubscriptionValidUntil(const i64& newSubscriptionValidUntil) {
 	subscriptionValidUntil = newSubscriptionValidUntil;
 
 	SqlComposer sql(mainDB);
