@@ -625,11 +625,19 @@ WHERE g.geonameid = )";
 	} else {
 		sql = base + to_string(geoname_cid);
 	}
-	auto row = dbGeonames->queryCacheLineV2(sql, 3600, true);
-	row.rq("cityName", geo.city);
-	row.rq("region", geo.region);
-	row.rq("country", geo.country);
-	geo.set = true;
+	auto row = dbGeonames->queryCacheLineV2(sql, 3600, false);
+	geo.set  = true;
+
+	if (row.empty()) {
+		geo.city    = "invalid city";
+		geo.region  = "invalid region";
+		geo.country = "invalid country";
+	} else {
+		row.rq("cityName", geo.city);
+		row.rq("region", geo.region);
+		row.rq("country", geo.country);
+	}
+
 	return geo;
 }
 
