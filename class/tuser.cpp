@@ -628,6 +628,7 @@ WHERE g.geonameid = )";
 	row.rq("cityName", geo.city);
 	row.rq("region", geo.region);
 	row.rq("country", geo.country);
+    geo.set = true;
 	return geo;
 }
 
@@ -637,6 +638,7 @@ boost::json::object TUser::getGeoInfoJs(bool primary) const {
 	json["city"]    = geo.city;
 	json["region"]  = geo.region;
 	json["country"] = geo.country;
+    json["set"]     = geo.set;
 	return json;
 }
 

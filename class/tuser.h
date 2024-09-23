@@ -139,6 +139,7 @@ class TUser : public Cachable {
 		std::string country;
 		std::string region;
 		std::string city;
+        bool set = false;
 	};
 	[[nodiscard]] GeoInfo             getGeoInfo(bool primary) const;
 	[[nodiscard]] boost::json::object getGeoInfoJs(bool primary) const;

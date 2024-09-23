@@ -76,9 +76,10 @@ void getNextInvoiceTs(PMFCGI& status, Payload& payload) {
 	(void)status;
 	auto       ts = getNextInvoiceTs(dk().user.get());
 	bj::object json;
-	json["success"] = true;
+
 
 	if (ts) {
+        json["success"] = true;
 		json["ts"] = ts;
 		//TODO salvare nel db il tz, opzionalmente editabile bla bla bla
 		//json["dateTime"] = QDateTime().fromSecsSinceEpoch(ts).toString("yyyy-MM-dd hh:mm:ss").toStdString();
@@ -94,7 +95,9 @@ void getNextInvoiceTs(PMFCGI& status, Payload& payload) {
 		console.log(formattedDate);
 
 		*/
-	}
+    }else{
+        json["success"] = false;
+    }
 
 	payload.html = pretty_print(json);
 }

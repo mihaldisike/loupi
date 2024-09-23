@@ -1,5 +1,33 @@
 {{{DEFAULT_HEADER}}}
 <link href="{{BASE_PATH}}css/userpanel.css" rel="stylesheet" />
+<style>
+    input {
+        height: 40px;
+        display: flex;
+        max-width: 80%;
+        border: none;
+        background-color: var(--button-bg);
+        border-radius: 8px;
+        font-family: var(--body-font);
+        font-size: 18px;
+        font-weight: 500;
+        padding: 0 40px 0 16px;
+        box-shadow: 0 0 0 2px rgba(134, 140, 160, 0.02);
+        color: #fff;
+        margin: 10px 10px 10px 0;
+
+    }
+
+    input.login-button {
+        padding: 0 20px 0 20px;
+
+    }
+
+    .button {
+        color: var(--body-primary);
+        background: #fff;
+    }
+</style>
 </head>
 
 {{{PANEL_HEADER}}}
@@ -12,6 +40,8 @@
                 <span class="account-detail">{{{Full_Name}}} </span>
                 <span class="account-detail">{{{Type}}} </span>
                 <span class="account-detail">{{{Email}}}</span>
+                <input class="login-button button" type="submit" onclick="cancelSubscription()" value="Cancel Subscription">
+                <input class="login-button button" type="submit" onclick="getNextInvoiceTs()" value="View Next Debit">
             </div>
         </div>
         <!-- div class="account card">
@@ -27,14 +57,18 @@
             <div class="cols-2"> 
                 <div class="current-loc"> 
                     <p class="subtitle">Current Location</p>
-                    <span class="loc">London, UK</span>
+                    <span class="loc">{{{primaryGeo.city}}}, {{{primaryGeo.region}}} - {{{primaryGeo.country}}}</span>
                 </div>
-                <div class="resident-loc"> 
+
+                {{#temporaryGeo.set}}
+                <div class="current-loc">
                     <p class="subtitle">Home Location</p>
-                    <span class="loc">London, UK</span>
+                    <span class="loc">{{{temporaryGeo.city}}}, {{{temporaryGeo.region}}} - {{{temporaryGeo.country}}}</span>
                 </div>
+                {{/temporaryGeo.set}}
             </div>
-            <div class="cols-2"> 
+
+            <!-- div class="cols-2"> 
                 {{{Codice_Fiscale}}}
                 <div class="codice-fiscale"> 
                     <p class="subtitle">Codice Fiscale</p>
@@ -44,45 +78,45 @@
                 <div class="partita-iva"> 
                     <p class="subtitle">P.IVA</p>
                     <span class="loc">IT0000000000</span>
-                </div>
-            </div>
-            <!--div class="button extras-button">Modify Account Details</div-->
-            <!--div class="button extras-button">Request to Modify Account Details</div-->
+                </div -->
         </div>
+        <!--div class="button extras-button">Modify Account Details</div-->
+        <!--div class="button extras-button">Request to Modify Account Details</div-->
+    </div>
+
+</div>
+
+
+<!--<form method="post">
+    <div class="hideseek" id="bupdate">
+        <div class="addform">
+            <section class="domain">
+                <label for="userId">User</label>
+                <select id="userId" name="userId" class="domain">
+                </select>
+            </section>
+            <section class="domain">
+                <label for="newPassword">Password</label>
+                <input type="password" id="newPassword" placeholder="*******" name="newPassword">
+            </section>
+        </div>
+        <a onClick="updatePassword()">Update User Password</a>
+    </div>
+
+
+    <div class="hideseek" id="bassignContainer">
+
+        <section class="domain">
+            <label for="userId">User</label>
+            <select id="userId2" name="userId" class="domain">
+            </select>
+        </section>
+
 
     </div>
 
 
-    <!--<form method="post">
-        <div class="hideseek" id="bupdate">
-            <div class="addform">
-                <section class="domain">
-                    <label for="userId">User</label>
-                    <select id="userId" name="userId" class="domain">
-                    </select>
-                </section>
-                <section class="domain">
-                    <label for="newPassword">Password</label>
-                    <input type="password" id="newPassword" placeholder="*******" name="newPassword">
-                </section>
-            </div>
-            <a onClick="updatePassword()">Update User Password</a>
-        </div>
-    
-    
-        <div class="hideseek" id="bassignContainer">
-    
-            <section class="domain">
-                <label for="userId">User</label>
-                <select id="userId2" name="userId" class="domain">
-                </select>
-            </section>
-    
-    
-        </div>
-    
-    
-    </form>-->
+</form>-->
 </div>
 </div>
 </div>
@@ -171,5 +205,51 @@
 
 
     });
+
+
+    function cancelSubscription() {
+        const result = confirm('Are you sure you want to CANCEL the Subscription');
+        if (!result) {
+            return;
+        }
+
+        $.ajax({
+            type: "POST",
+            url: "{{BASE_PATH}}ajax/cancelSubscription",
+            dataType: 'json'
+        }).done(function (res) {
+            alert(res.message);
+        }).fail(function (jqXHR, msg) {
+            alert("Impossible to comunicate with our server!");
+            console.log(msg);
+        });
+    }
+
+
+    function getNextInvoiceTs() {
+        $.ajax({
+            type: "POST",
+            url: "{{BASE_PATH}}ajax/getNextInvoiceTs",
+            dataType: 'json'
+        }).done(function (res) {
+            if (res.success) {
+                const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                console.log(timeZone);
+
+                const timestamp = 1695210400000; //(in milliseconds !)
+                const localDate = new Date(timestamp);
+
+                const formattedDate = localDate.toLocaleString();
+
+                console.log(formattedDate);
+
+            } else {
+                alert("Something went wrong, sorry we are already fixing it!");
+            }
+        }).fail(function (jqXHR, msg) {
+            alert("Impossible to comunicate with our server!");
+            console.log(msg);
+        });
+    }
 
 </script>
