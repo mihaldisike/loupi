@@ -1,6 +1,7 @@
 #include "stripe.h"
 #include "class/datakart.h"
 #include "class/tuser.h"
+#include "class/useraudittrail.h"
 #include "config.h"
 #include "function.h"
 #include "rbk/BoostJson/extra.h"
@@ -11,14 +12,14 @@
 #include "rbk/minCurl/mincurl.h"
 #include "rbk/minMysql/min_mysql.h"
 #include "rbk/mustache/extra.h"
-#include "class/useraudittrail.h"
 
 using namespace std;
 extern DB* mainDB;
 
 void enableSubscription(PMFCGI& status, Payload& payload) {
 	payload.setStandardHeaders();
-	if (hasActiveSubscription(*dk().user).status == StripeSubscription::Status::active) {
+	Stripe s;
+	if (s.hasActiveSubscription(*dk().user).status == StripeSubscription::Status::active) {
 		userAuditTrail("user tried enabling again subscription!", ErrorCode::invalidState);
 		payload.statusCode = 200;
 		payload.html       = "You already have an active subscription";
@@ -39,15 +40,16 @@ void enableSubscription(PMFCGI& status, Payload& payload) {
 	}
 }
 
-string stripeCustomerIdFetch(const string& email) {
+string Stripe::stripeCustomerIdFetch(const TUser* user) {
 	// Replace with your Stripe secret key
 	CurlKeeper curl;
 	curl_easy_setopt(curl, CURLOPT_USERPWD, conf().stripeKey.c_str());
-	auto postData = "email=" + email;
+	auto postData = "email=" + user->getEmail();
 
 	auto getCustomerUrl = "https://api.stripe.com/v1/customers?" + postData;
 	auto res            = urlGetContent2(getCustomerUrl, true, curl);
-	auto json           = parseJson(res.result, false).json;
+	saveResponse(res.result, user->getId(), "hasActiveSubscription");
+	auto json = parseJson(res.result, false).json;
 
 	auto                      ptr = "/data/0/id";
 	boost::system::error_code ec;
@@ -58,7 +60,7 @@ string stripeCustomerIdFetch(const string& email) {
 	}
 }
 
-StripeSubscription hasActiveSubscription(TUser& user) {
+StripeSubscription Stripe::hasActiveSubscription(TUser& user) {
 	bj::value      json;
 	string         subscriptionUrl;
 	CurlCallResult res;
@@ -76,6 +78,7 @@ StripeSubscription hasActiveSubscription(TUser& user) {
 		res             = urlGetContent2(subscriptionUrl, false, curl);
 
 		json = parseJson(res.result, true).json;
+		saveResponse(res.result, user.getId(), "hasActiveSubscription");
 	}
 
 	boost::system::error_code ec;
@@ -132,18 +135,41 @@ got {}
 	}
 }
 
-u32 getNextInvoiceTs(TUser* user) {
+u32 Stripe::getNextInvoiceTs(TUser* user) {
 	auto customerId = user->getStripeCustomerId();
 	if (customerId.empty()) { //impossible to arrive here if the customer is not yet working etc
 		throw ExceptionV2(F("No stripe customer ID found for user {}", user->getEmail()));
 	}
 	CurlKeeper curl;
 	curl_easy_setopt(curl, CURLOPT_USERPWD, conf().stripeKey.c_str());
-	auto url  = "https://api.stripe.com/v1/invoices/upcoming?customer=" + customerId;
-	auto res  = urlGetContent2(url, false, curl);
-	auto json = parseJson(res.result, true).json.as_object();
-	if (json.contains("next_payment_attempt")) {
-		return json["next_payment_attempt"].to_number<u32>();
+	auto url = "https://api.stripe.com/v1/invoices/upcoming?customer=" + customerId;
+	auto res = urlGetContent2(url, false, curl);
+
+	saveResponse(res.result, user->getId(), "getNextInvoiceTs");
+
+	auto json = parseJson(res.result, true).json;
+
+	bj::value *               err, *code, *next;
+	boost::system::error_code ec;
+
+	if (next = json.find_pointer("/next_payment_attempt", ec), next) {
+		state = StripeSubscription::active;
+		return next->to_number<u32>();
+	}
+
+	if (err = json.find_pointer("/error", ec); !err) {
+		state = StripeSubscription::error;
+		return 0;
+	}
+
+	if (code = err->find_pointer("/code", ec); !code) {
+		state = StripeSubscription::error;
+		return 0;
+	}
+
+	if (code->as_string() == "invoice_upcoming_none") {
+		state = StripeSubscription::subscriptionNotActive;
+		return 0;
 	}
 	return 0;
 }
@@ -253,6 +279,14 @@ void activateSubscription(PMFCGI& status, Payload& payload) {
 }
 */
 
+StripeSubscription::StripeSubscription() {
+	status = NA;
+}
+
+StripeSubscription::StripeSubscription(Status state_) {
+	status = state_;
+}
+
 string StripeSubscription::toString() {
 	switch (status) {
 	case active:
@@ -275,6 +309,9 @@ Are you trying to Rob us, we hope you are not!
 Remake Payment!
 )EOD";
 
+	case subscriptionNotActive:
+		return "Subscription not active";
+
 	default:
 		return "something went terribly wrong";
 	}
@@ -287,7 +324,7 @@ StripeSubscription Stripe::disableSubscription(TUser* user) {
 
 	auto subId = user->getStripeSubscriptionId();
 	if (subId.empty()) {
-		lastError = F("No stripe subscription ID found for user {}", user->getEmail());
+		error = F("No stripe subscription ID found for user {}", user->getEmail());
 		return StripeSubscription::subscriptionNotFound;
 	}
 
@@ -301,6 +338,7 @@ StripeSubscription Stripe::disableSubscription(TUser* user) {
 	query.addQueryItem("cancel_at_period_end", "true");
 	auto post = query.query(QUrl::FullyEncoded).toUtf8();
 	auto res  = urlPostContent(url, post, false, curl);
+	saveResponse(res.result, user->getId(), "disableSubscription");
 
 	auto json = parseJson(res.result, true).json.as_object();
 	if (json.contains("cancel_at_period_end")) {
@@ -309,15 +347,15 @@ StripeSubscription Stripe::disableSubscription(TUser* user) {
 			return StripeSubscription::notActive;
 		}
 	} else {
-		lastError    = F(R"(
+		error    = F(R"(
 mangled response for stripe, impossible to find the status for the subscription!
 json path is /cancel_at_period_end
 requested {}
 got {}
 )",
-		                 url, res.result);
-		lastResponse = res.result;
-		qCritical() << lastError;
+		             url, res.result);
+		response = res.result;
+		qCritical() << error;
 	}
 
 	return StripeSubscription::error;
@@ -334,7 +372,8 @@ void stripeSubscriptionCheck() {
 			for (auto& row : res) {
 				TUser user;
 				user.fromRow(row);
-				auto status = hasActiveSubscription(user).status;
+				Stripe s;
+				auto   status = s.hasActiveSubscription(user).status;
 
 				if (status == StripeSubscription::Status::notActive) {
 					if (user.getSubscriptionValidUntil() < (u64)QDateTime::currentSecsSinceEpoch() - 86400) {
@@ -348,4 +387,10 @@ void stripeSubscriptionCheck() {
 		}
 		sleep(3600 * 12);
 	}
+}
+
+void Stripe::saveResponse(const QByteArray& res, u64 userId, std::string_view name) {
+	auto dt   = QDateTime::currentDateTime().toString(fileDateTimeFormat);
+	auto path = conf().path.log / "stripe" / F("u_{}_{}_ts_{}.json", userId, name, dt);
+	filePutContents(res, path, true);
 }

@@ -542,12 +542,13 @@ bool common1(PMFCGI& status, Payload& payload) {
 void checkSubscription(PMFCGI& status, Payload& payload) {
 	payload.setStandardHeaders();
 	userAuditTrail("user checking subscription status", ErrorCode::ok);
+	Stripe s;
 
 	bj::object json;
 	json["DEFAULT_HEADER"]      = defaultHeader();
 	json["BASE_PATH"]           = conf().http.basePath;
 	json["USER_EMAIL"]          = dk().user->getEmail().toStdString();
-	json["SUBSCRIPTION_STATUS"] = hasActiveSubscription(*dk().user.get()).toString();
+	json["SUBSCRIPTION_STATUS"] = s.hasActiveSubscription(*dk().user.get()).toString();
 
 	(void)status;
 	payload.statusCode = 200;

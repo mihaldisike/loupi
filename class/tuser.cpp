@@ -454,7 +454,7 @@ bool TUser::isVerifiedPhone() const {
 
 bool TUser::isSubscriptionActive() const {
 	//add 2 days of grace time, in case stripe has some delay or whatever
-    return (subscriptionValidUntil + 3600 * 24 * 2) > QDateTime::currentSecsSinceEpoch();
+	return (subscriptionValidUntil + 3600 * 24 * 2) > QDateTime::currentSecsSinceEpoch();
 }
 
 bool TUser::isEnabled2Fa() const {
@@ -580,7 +580,8 @@ void TUser::setLogged(bool newLogged) {
 
 std::string TUser::getStripeCustomerId() {
 	if (stripeCustomerId.empty()) {
-		stripeCustomerId = stripeCustomerIdFetch(getEmail().toStdString());
+		Stripe s;
+		stripeCustomerId = s.stripeCustomerIdFetch(this);
 		if (stripeCustomerId.empty()) {
 			return {};
 		}
@@ -628,7 +629,7 @@ WHERE g.geonameid = )";
 	row.rq("cityName", geo.city);
 	row.rq("region", geo.region);
 	row.rq("country", geo.country);
-    geo.set = true;
+	geo.set = true;
 	return geo;
 }
 
@@ -638,7 +639,7 @@ boost::json::object TUser::getGeoInfoJs(bool primary) const {
 	json["city"]    = geo.city;
 	json["region"]  = geo.region;
 	json["country"] = geo.country;
-    json["set"]     = geo.set;
+	json["set"]     = geo.set;
 	return json;
 }
 
@@ -653,7 +654,8 @@ u64 TUser::getSubscriptionValidUntil() const {
 
 std::string TUser::getStripeSubscriptionId() {
 	if (stripeSubscriptionId.empty()) {
-		hasActiveSubscription(*this);
+		Stripe s;
+		s.hasActiveSubscription(*this);
 	}
 	return stripeSubscriptionId;
 }

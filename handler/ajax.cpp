@@ -74,13 +74,13 @@ ORDER BY name {})",
 
 void getNextInvoiceTs(PMFCGI& status, Payload& payload) {
 	(void)status;
-	auto       ts = getNextInvoiceTs(dk().user.get());
+	Stripe     s;
+	auto       ts = s.getNextInvoiceTs(dk().user.get());
 	bj::object json;
 
-
 	if (ts) {
-        json["success"] = true;
-		json["ts"] = ts;
+		json["success"] = true;
+		json["ts"]      = ts;
 		//TODO salvare nel db il tz, opzionalmente editabile bla bla bla
 		//json["dateTime"] = QDateTime().fromSecsSinceEpoch(ts).toString("yyyy-MM-dd hh:mm:ss").toStdString();
 		/** per adesso facciamo la conversione nel browser
@@ -95,9 +95,10 @@ void getNextInvoiceTs(PMFCGI& status, Payload& payload) {
 		console.log(formattedDate);
 
 		*/
-    }else{
-        json["success"] = false;
-    }
+	} else {
+		json["success"] = false;
+		json["message"] = s.state.toString();
+	}
 
 	payload.html = pretty_print(json);
 }
@@ -114,7 +115,7 @@ void cancelSubscrition(PMFCGI& status, Payload& payload) {
 	} else {
 		json["success"]      = false;
 		json["message"]      = "Error cancelling subscription";
-		json["errorMessage"] = stripe.lastError;
+		json["errorMessage"] = stripe.error;
 	}
 	payload.html = pretty_print(json);
 }

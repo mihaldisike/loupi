@@ -7,6 +7,7 @@
 class TUser;
 class PMFCGI;
 class Payload;
+class QByteArray;
 
 class StripeSubscription {
       public:
@@ -14,35 +15,35 @@ class StripeSubscription {
 		active,
 		userNotFound,
 		subscriptionNotFound,
+		subscriptionNotActive,
 		notActive,
 		error,
 		NA
 	} status;
-	StripeSubscription(StripeSubscription::Status state_) {
-		status = state_;
-	}
+	StripeSubscription();
+	StripeSubscription(StripeSubscription::Status state_);
 	std::string toString();
 };
 
 //TODO wrap in a class, so we can pass better error etc
 class Stripe {
       public:
-	std::string lastError;
-	std::string lastResponse;
-
+	std::string        error;
+	std::string        response;
+	StripeSubscription state;
 	StripeSubscription disableSubscription(TUser* user);
+	u32                getNextInvoiceTs(TUser* user);
+	void               saveResponse(const QByteArray& res, u64 userId, std::string_view name);
+	StripeSubscription hasActiveSubscription(TUser& user);
+	std::string        stripeCustomerIdFetch(const TUser* user);
 };
-
-std::string stripeCustomerIdFetch(const std::string& email);
 
 void enableSubscription(PMFCGI& status, Payload& payload);
 void checkSubscription(PMFCGI& status, Payload& payload);
 //void saveCustomer(PMFCGI& status, Payload& payload);
-void               requestPayment(PMFCGI& status, Payload& payload);
-void               activateSubscription(PMFCGI& status, Payload& payload);
-StripeSubscription hasActiveSubscription(TUser& user);
+void requestPayment(PMFCGI& status, Payload& payload);
+void activateSubscription(PMFCGI& status, Payload& payload);
 
-u32 getNextInvoiceTs(TUser* user);
 //void createCheckoutSession ();
 
 void stripeSubscriptionCheck();
