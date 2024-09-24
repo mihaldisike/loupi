@@ -19,11 +19,13 @@ extern DB* mainDB;
 void enableSubscription(PMFCGI& status, Payload& payload) {
 	payload.setStandardHeaders();
 	Stripe s;
-	if (s.hasActiveSubscription(*dk().user).status == StripeSubscription::Status::active) {
-		userAuditTrail("user tried enabling again subscription!", ErrorCode::invalidState);
-		payload.statusCode = 200;
-		payload.html       = "You already have an active subscription";
-		return;
+	if (dk().user->getStripeCustomerId().empty()) {
+		if (s.hasActiveSubscription(*dk().user).status == StripeSubscription::Status::active) {
+			userAuditTrail("user tried enabling again subscription!", ErrorCode::invalidState);
+			payload.statusCode = 200;
+			payload.html       = "You already have an active subscription";
+			return;
+		}
 	}
 
 	bj::object json;
