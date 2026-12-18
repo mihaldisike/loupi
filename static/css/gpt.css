@@ -185,6 +185,7 @@ html[data-theme="light"] .gpt-auth .club-mark img {
 
 .gpt-auth .gpt-alt a,
 .gpt-auth .join-note a,
+.gpt-auth .gpt-fine a,
 .gpt-auth .terms a {
     color: #D85A30;
 }
@@ -694,6 +695,7 @@ html[data-theme="light"] .gpt-auth .terms label {
 
 html[data-theme="light"] .gpt-auth .gpt-alt a,
 html[data-theme="light"] .gpt-auth .join-note a,
+html[data-theme="light"] .gpt-auth .gpt-fine a,
 html[data-theme="light"] .gpt-auth .terms a {
     color: #D85A30 !important;
 }
@@ -761,4 +763,247 @@ html[data-theme="light"] .theme-switch {
     background: #171717;
     color: #fff;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* ---------------------------------------------------------------------------
+   Gate components, shared by the sign-up pages (pages/partials/gate_*.html).
+   Reuses .gpt-lead and .gpt-actions from above.
+   --------------------------------------------------------------------------- */
+
+.gpt-auth .gpt-lead {
+    margin: -8px 0 24px;
+    font-size: 17px;
+    line-height: 1.45;
+}
+
+/* Small print under a form. */
+.gpt-auth .gpt-fine {
+    margin: 18px 0 0;
+    color: #9b9b9b;
+    font-size: 15px;
+    line-height: 1.45;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.gpt-auth .gpt-fine.quiet {
+    margin-top: 6px;
+    font-size: 14px;
+    color: #6b6b6b;
+}
+
+/* Status line driven by club.js Notice: data-tone = info | ok | error. */
+.gpt-auth .gpt-notice {
+    margin: 16px 0 0;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: #2a1d17;
+    color: #f0b79f;
+    font-size: 15px;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.gpt-auth .gpt-notice[data-tone="ok"] {
+    background: #16261b;
+    color: #9fdcae;
+}
+
+.gpt-auth .gpt-notice[data-tone="error"] {
+    background: #2e1717;
+    color: #f2a3a3;
+}
+
+.gpt-auth .gpt-notice[hidden] {
+    display: none;
+}
+
+/* Buttons: .button is the orange primary (defined above); links get the same look. */
+.gpt-auth a.button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.gpt-auth .button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.gpt-auth .button.ghost,
+.gpt-auth .gpt-section .button {
+    background: transparent !important;
+    border: 1px solid #D85A30 !important;
+    color: #D85A30 !important;
+}
+
+.gpt-auth .button.ghost:hover:not(:disabled),
+.gpt-auth .gpt-section .button:hover:not(:disabled) {
+    background: #D85A30 !important;
+    color: #111 !important;
+}
+
+/* A field and its button side by side (stacks on narrow screens). */
+.gpt-auth .gpt-inline {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    margin-top: 22px;
+}
+
+.gpt-auth .gpt-inline > .row {
+    flex: 1;
+    margin: 0;
+}
+
+.gpt-auth .gpt-inline .button {
+    width: auto;
+    min-width: 120px;
+    height: 52px;
+    margin: 0;
+    padding: 0 22px;
+}
+
+@media screen and (max-width: 420px) {
+    .gpt-auth .gpt-inline {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .gpt-auth .gpt-inline .button {
+        width: 100%;
+    }
+}
+
+/* Choice cards (payment fees). */
+.gpt-plans {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.gpt-auth .gpt-plan {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 112px;
+    width: 100%;
+    margin: 0;
+    padding: 18px 12px;
+    border: 1px solid #3a3a3a;
+    border-radius: 18px;
+    background: #1c1c1c;
+    color: #ececec;
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.gpt-auth .gpt-plan:hover:not(:disabled),
+.gpt-auth .gpt-plan:focus-visible {
+    border-color: #D85A30;
+    background: #241a16;
+    outline: none;
+}
+
+.gpt-auth .gpt-plan:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.gpt-auth .gpt-plan:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.gpt-plan-price {
+    font-size: 34px;
+    line-height: 1;
+    color: inherit;
+}
+
+.gpt-plan-note {
+    font-size: 15px;
+    color: #9b9b9b;
+}
+
+/* A secondary block below the main action, e.g. investor spaces. */
+.gpt-section {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid #2a2a2a;
+    text-align: center;
+}
+
+.gpt-section h2 {
+    margin: 0 0 8px;
+    color: #ececec;
+    font-size: 18px;
+    font-weight: 400;
+}
+
+.gpt-section p,
+.gpt-auth .gpt-section .paddle-note {
+    margin: 0 0 8px;
+    color: #9b9b9b !important;
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.gpt-auth .gpt-figure {
+    display: block;
+    width: min(240px, 100%);
+    height: auto;
+    margin: 8px auto 0;
+    border-radius: 18px;
+}
+
+/* Light theme for the components above. */
+html[data-theme="light"] .gpt-auth .gpt-plan {
+    background: #fff;
+    border-color: #e6e6e3;
+    color: #171717;
+}
+
+html[data-theme="light"] .gpt-auth .gpt-plan:hover:not(:disabled),
+html[data-theme="light"] .gpt-auth .gpt-plan:focus-visible {
+    background: #fdf3ee;
+    border-color: #D85A30;
+}
+
+html[data-theme="light"] .gpt-auth .gpt-lead,
+html[data-theme="light"] .gpt-auth .gpt-fine,
+html[data-theme="light"] .gpt-plan-note,
+html[data-theme="light"] .gpt-section p,
+html[data-theme="light"] .gpt-auth .gpt-section .paddle-note {
+    color: #5c5c5c !important;
+}
+
+html[data-theme="light"] .gpt-auth .gpt-fine.quiet {
+    color: #8a8a8a !important;
+}
+
+html[data-theme="light"] .gpt-auth .gpt-notice {
+    background: #fdf0ea;
+    color: #9a3d1d;
+}
+
+html[data-theme="light"] .gpt-auth .gpt-notice[data-tone="ok"] {
+    background: #eaf6ee;
+    color: #1f6b35;
+}
+
+html[data-theme="light"] .gpt-auth .gpt-notice[data-tone="error"] {
+    background: #fbeaea;
+    color: #9b2424;
+}
+
+html[data-theme="light"] .gpt-section {
+    border-top-color: #e6e6e3;
+}
+
+html[data-theme="light"] .gpt-section h2 {
+    color: #171717;
 }

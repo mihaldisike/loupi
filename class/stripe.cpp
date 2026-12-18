@@ -1,5 +1,6 @@
 #include "stripe.h"
 #include "class/datakart.h"
+#include "class/pageview.h"
 #include "class/tuser.h"
 #include "class/useraudittrail.h"
 #include "config.h"
@@ -587,37 +588,27 @@ void enableSubscription(PMFCGI& status, Payload& payload) {
 			buyError = saved;
 		}
 	}
-	auto book = loadInvestorSpaces();
+	auto book       = loadInvestorSpaces();
 	bool subscriber = dk().user->isSubscriptionActive();
-	Stripe s;
-	if (dk().user->getStripeCustomerId().empty()) {
-		if (s.hasActiveSubscription(*dk().user).status == StripeSubscription::Status::active) {
-			userAuditTrail("user tried enabling again subscription!", ErrorCode::invalidState);
-			payload.statusCode = 200;
-			payload.html       = "<p>You already have an active subscription.</p><p>" + htmlEscape(investorNote(book)) + "</p>" + investorBuy(true, book.left, buyError);
-			return;
-		}
+	if (!subscriber && dk().user->getStripeCustomerId().empty()) {
+		Stripe s;
+		subscriber = s.hasActiveSubscription(*dk().user).isActive();
+	}
+	if (subscriber) {
+		userAuditTrail("subscriber opened the payment page", ErrorCode::ok);
 	}
 
-	bj::object json;
-	json["DEFAULT_HEADER"]        = defaultHeader();
-	json["BASE_PATH"]             = conf().http.basePath;
-	json["USER_EMAIL"]            = dk().user->getEmail().toStdString();
-	json["PADDLE_CLIENT_TOKEN"]   = conf().paddle.clientToken;
-	json["PADDLE_ENV"]            = conf().paddle.environment;
-	json["PADDLE_MONTHLY_PRICE"]  = conf().paddle.monthlyPriceId;
-	json["PADDLE_YEARLY_PRICE"]   = conf().paddle.yearlyPriceId;
-	json["USER_ID"]               = std::to_string(dk().user->getId());
-	json["INVESTOR_NOTE"]         = investorNote(book);
-	json["INVESTOR_BUY"]          = investorBuy(subscriber, book.left, buyError);
-
-	(void)status;
-	payload.statusCode = 200;
-	if (conf().devel.useTestSubscription) {
-		payload.html = mustache("pages/enableSubscriptionTEST.html"_p, json);
-	} else {
-		payload.html = mustache("pages/enableSubscription.html"_p, json);
-	}
+	PageView(conf().devel.useTestSubscription ? "enableSubscriptionTEST" : "enableSubscription", PageView::Chrome::gate)
+	    .set("SUBSCRIBED", subscriber)
+	    .set("USER_EMAIL", dk().user->getEmail().toStdString())
+	    .set("USER_ID", std::to_string(dk().user->getId()))
+	    .set("PADDLE_CLIENT_TOKEN", conf().paddle.clientToken)
+	    .set("PADDLE_ENV", conf().paddle.environment)
+	    .set("PADDLE_MONTHLY_PRICE", conf().paddle.monthlyPriceId)
+	    .set("PADDLE_YEARLY_PRICE", conf().paddle.yearlyPriceId)
+	    .set("INVESTOR_NOTE", investorNote(book))
+	    .set("INVESTOR_BUY", investorBuy(subscriber, book.left, buyError))
+	    .render(payload);
 }
 
 string Stripe::stripeCustomerIdFetch(const TUser* user) {
@@ -913,39 +904,26 @@ StripeSubscription::StripeSubscription(Status state_) {
 	status = state_;
 }
 
-string StripeSubscription::toString() {
+bool StripeSubscription::isActive() const {
+	return status == active;
+}
+
+string StripeSubscription::toString() const {
 	switch (status) {
 	case active:
-		return R"EOD(
-Welcome to the Loupi Club!
-)EOD";
-
+		return "Your membership is active. Welcome to the Loupi Club.";
 	case userNotFound:
-		return R"EOD(
-You never finished your payment registration!
-)EOD";
-
-	case notActive:
-		return R"EOD(
-Are you trying to Rob us, we hope you are not!
-)EOD";
-
+		return "We couldn't find a payment for your account yet.";
 	case subscriptionNotFound:
-		return R"EOD(
-Remake Payment!
-)EOD";
-
+		return "We couldn't find your membership payment.";
+	case notActive:
 	case subscriptionNotActive:
-		return "Subscription not active";
-
+		return "Your membership isn't active.";
 	case rebillingNotActive:
-		return "Rebilling not active";
-
+		return "Your membership won't renew.";
 	default:
-		return "something went terribly wrong";
+		return "We couldn't check your membership right now.";
 	}
-
-	return {};
 }
 
 StripeSubscription Stripe::disableSubscription(TUser* user) {

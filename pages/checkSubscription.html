@@ -1,114 +1,21 @@
 {{{DEFAULT_HEADER}}}
-
-<link href="css/register.css" rel="stylesheet" />
-<link href="css/gpt.css" rel="stylesheet" />
-<link rel="stylesheet" href="{{BASE_PATH}}css/themify-icons.css">
-
-    <style>
-        #submit {
-            font-weight: 800;
-            text-transform: uppercase;
-            font-size: 2.5vmin;
-            display: inline-block;
-            position: relative;
-            border: 3px solid white;
-            box-shadow: -0.5vmin 0.5vmin 0 rgba(255, 255, 255, 0.5);
-            background: transparent;
-            margin-top: 5vmin;
-            mix-blend-mode: lighten;
-            color: white;
-            padding: 2vmin 2vmin 1.8vmin 2vmin;
-            letter-spacing: 0.1em;
-            text-shadow: none;
-            line-height: 1;
-            transform: translate3d(0.5vmin, -0.5vmin, 0);
-            transition: all 100ms linear;
-            text-decoration: none;
-            cursor: pointer;
-        }
-        /* Here is where the magic happens*/
-        .spinner {
-            animation: rotator 1.4s linear infinite;
-        }
-        @keyframes rotator {
-            0% {
-                transform: rotate(0deg);
-            }
-            100% {
-                transform: rotate(270deg);
-            }
-        }
-        .path {
-            stroke-dasharray: 187;
-            stroke-dashoffset: 0;
-            transform-origin: center;
-            animation: dash 1.4s ease-in-out infinite, colors 5.6s ease-in-out infinite;
-        }
-        @keyframes colors {
-            0% {
-                stroke: #fff;
-            }
-            25% {
-                stroke: #0047ab;
-            }
-            50% {
-                stroke: #228b22;
-            }
-            75% {
-                stroke: #417d86;
-            }
-            100% {
-                stroke: #000;
-            }
-        }
-        @keyframes dash {
-            0% {
-                stroke-dashoffset: 187;
-            }
-            50% {
-                stroke-dashoffset: 46.75;
-                transform: rotate(135deg);
-            }
-            100% {
-                stroke-dashoffset: 187;
-                transform: rotate(450deg);
-            }
-        }
-
-    </style>
-</head>
-
-<div class="container gpt-auth">
-    <div class="logo">
-        <p class="club-mark" id="tthek_L_white"><img src="{{BASE_PATH}}img/loupi-logo.png" alt="Λου.π.ι"></p>
+{{{GATE_OPEN}}}
+{{#SUBSCRIPTION_ACTIVE}}
+<section>
+    <h1>You're in</h1>
+    <p class="gpt-lead">{{SUBSCRIPTION_STATUS}}</p>
+    <a class="button" href="/index">Go to the club</a>
+</section>
+{{/SUBSCRIPTION_ACTIVE}}
+{{^SUBSCRIPTION_ACTIVE}}
+<section data-club="subscription-retry" data-retries="5">
+    <h1>Checking your payment</h1>
+    <p class="gpt-lead">{{SUBSCRIPTION_STATUS}}</p>
+    <p class="gpt-notice" data-notice role="status" hidden></p>
+    <div class="gpt-actions">
+        <a class="button" href="/checkSubscription">Check again</a>
+        <a class="button ghost" href="/enableSubscription">Back to payment</a>
     </div>
-
-    <div class="main-header anim" style="--delay: 0s">Checking Subscription...</div>
-    <div class="main-header anim" style="--delay: 0.5s">{{SUBSCRIPTION_STATUS}}</div>
-
-
-    <div id="respontContent" class="respontContent">
-        <!-- A Stripe Response will be inserted here. -->
-    </div>
-
-
-    <a href="/" class="" id="submit">Go to dashboard</a>
-
-</div>
-
-<script>
-// loading animation
-$(document).ready(function () {
-
-// Fakes the loading setting a timeout
-    setTimeout(function () {
-        $('body').addClass('loaded');
-    }, 3500);
-
-});
-</script>
-
-<script>
-    //check suscription
-
-</script>
+</section>
+{{/SUBSCRIPTION_ACTIVE}}
+{{{GATE_CLOSE}}}

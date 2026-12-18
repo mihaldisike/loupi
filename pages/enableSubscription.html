@@ -1,201 +1,42 @@
 {{{DEFAULT_HEADER}}}
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+{{{GATE_OPEN}}}
+<section data-club="paddle-checkout"
+         data-paddle-token="{{PADDLE_CLIENT_TOKEN}}"
+         data-paddle-env="{{PADDLE_ENV}}"
+         data-price-monthly="{{PADDLE_MONTHLY_PRICE}}"
+         data-price-yearly="{{PADDLE_YEARLY_PRICE}}"
+         data-email="{{USER_EMAIL}}"
+         data-user-id="{{USER_ID}}">
+{{#SUBSCRIBED}}
+    <h1>You're a member</h1>
+    <p class="gpt-lead">Your membership is active. There's nothing more to pay.</p>
+    <a class="button" href="/index">Go to the club</a>
+{{/SUBSCRIBED}}
+{{^SUBSCRIBED}}
+    <h1>Choose your fee</h1>
+    <p class="gpt-lead">€5 or €10. It's the same membership: pay what you want to put into the project.</p>
 
-<link href="css/verify.css" rel="stylesheet" />
-<link rel="stylesheet" href="{{BASE_PATH}}css/themify-icons.css">
-
-    <style>
-        /* Style for the radio button blocks */
-        .radio-blocks {
-            display: flex;
-            gap: 20px;
-            justify-content: center;
-        }
-
-        /* Style for the radio button blocks */
-        .button-blocks {
-            display: flex;
-            gap: 20px;
-            margin-top: 20px;
-            justify-content: center;
-        }
-
-        .radio-block {
-            width: 9em;
-            height: 100px;
-            background-color: #fff;
-            border: 2px solid transparent;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            transition: 0.3s;
-            padding: 10px;
-            text-align: center;
-        }
-
-        /* Hover effect: change border to white and background to black */
-        .radio-block:hover {
-            border-color: #fff;
-            background-color: var(--body-primary);
-        }
-
-        .radio-block:hover .big-text,
-        .radio-block:hover .small-text {
-            color: #fff;
-        }
-
-        input[type="radio"] {
-            display: none;
-        }
-
-        input[type="radio"]:checked + .radio-block {
-            border-color: #fff;
-            background-color: #95ff86;
-            color: #fff;
-        }
-
-
-        input[type="radio"]:checked + .radio-block:hover {
-            border-color: #fff;
-            background-color: var(--body-primary);
-        }
-
-        /* Style for the big text (title) */
-        .big-text {
-            font-size: 24px;
-            font-weight: bold;
-            margin: 0;
-            color: black;
-        }
-
-        /* Style for the small text (subtitle) */
-        .small-text {
-            font-size: 1.3em;
-            color: #555;
-            margin: 0;
-        }
-
-        /* Button styles */
-        .fade-button {
-            opacity: 0;
-            display: none;
-            color: white;
-            transition: opacity 0.5s ease-in;
-        }
-
-        .fade-in {
-            display: inline-block;
-            opacity: 1;
-        }
-
-        .paddle-note {
-            color: #fff;
-            text-align: center;
-            margin-top: 24px;
-        }
-    </style>
-    <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
-    <link href="css/gpt.css" rel="stylesheet" />
-</head>
-
-<div class="container subs gpt-auth">
-    <div class="logo">
-        <p class="club-mark" id="tthek_L_white"><img src="{{BASE_PATH}}img/loupi-logo.png" alt="Λου.π.ι"></p>
+    <div class="gpt-plans" role="group" aria-label="Membership fee">
+        <button type="button" class="gpt-plan" data-plan="monthly">
+            <span class="gpt-plan-price">€5</span>
+            <span class="gpt-plan-note">Same membership</span>
+        </button>
+        <button type="button" class="gpt-plan" data-plan="yearly">
+            <span class="gpt-plan-price">€10</span>
+            <span class="gpt-plan-note">Same membership</span>
+        </button>
     </div>
 
-    <div class="main-header anim" style="--delay: 0s">Select Payment Module</div>
+    <p class="gpt-notice" data-notice role="status" hidden></p>
+    <p class="gpt-fine">If the amount is more than 1% of your salary, do not sign up.</p>
+    <p class="gpt-fine quiet">Paying as {{USER_EMAIL}}</p>
+{{/SUBSCRIBED}}
 
-    <!-- Radio buttons as blocks -->
-    <div class="radio-blocks">
-        <label>
-            <input type="radio" name="options" id="option1">
-                <div class="radio-block">
-                    <p class="big-text">€5</p>
-                    <p class="small-text">Same membership</p>
-                </div>
-        </label>
-        <label>
-            <input type="radio" name="options" id="option2">
-                <div class="radio-block">
-                    <p class="big-text">€10</p>
-                    <p class="small-text">Same membership</p>
-                </div>
-        </label>
-
-
-    </div>
-
-    <div class="button-blocks">
-        <button type="button" id="monthly" class="fade-button button">Pay €5</button>
-        <button type="button" id="yearly" class="fade-button button">Pay €10</button>
-    </div>
-    <p class="paddle-note">There is no difference. Pay what you are willing to pay to see the project grow. If the amount is more than 1% of your salary, do not sign up.</p>
-    <p class="paddle-note">{{INVESTOR_NOTE}}</p>
-    {{{INVESTOR_BUY}}}
-    <button type="button" id="donate" class="fade-button button">Donate</button>
-    <p id="paddle-note" class="paddle-note">Membership checkout needs a Paddle client token and price ids in the config.</p>
-</div>
-
-<script>
-const paddleToken = "{{PADDLE_CLIENT_TOKEN}}";
-const paddleEnv = "{{PADDLE_ENV}}";
-const prices = {
-    monthly: "{{PADDLE_MONTHLY_PRICE}}",
-    yearly: "{{PADDLE_YEARLY_PRICE}}"
-};
-const memberEmail = "{{USER_EMAIL}}";
-const memberId = "{{USER_ID}}";
-const radioOption1 = document.getElementById('option1');
-const radioOption2 = document.getElementById('option2');
-const button1 = document.getElementById('monthly');
-const button2 = document.getElementById('yearly');
-const paddleNote = document.getElementById('paddle-note');
-
-function paddleReady(plan) {
-    const priceId = prices[plan];
-    return paddleToken && priceId && paddleToken.indexOf("{{") !== 0 && priceId.indexOf("{{") !== 0;
-}
-
-radioOption1.addEventListener('change', () => {
-    button1.classList.add('fade-in');
-    button2.classList.remove('fade-in');
-});
-
-radioOption2.addEventListener('change', () => {
-    button2.classList.add('fade-in');
-    button1.classList.remove('fade-in');
-});
-
-let paddleStarted = false;
-
-function openPaddle(plan) {
-    if (!paddleReady(plan)) {
-        paddleNote.hidden = false;
-        return;
-    }
-    paddleNote.hidden = true;
-    if (!paddleStarted) {
-        if (paddleEnv === "sandbox") {
-            Paddle.Environment.set("sandbox");
-        }
-        Paddle.Initialize({
-            token: paddleToken,
-            eventCallback: function (event) {
-                if (event && event.name === "checkout.completed") {
-                    window.location = "/checkSubscription";
-                }
-            }
-        });
-        paddleStarted = true;
-    }
-    Paddle.Checkout.open({
-        items: [{ priceId: prices[plan], quantity: 1 }],
-        customer: memberEmail ? { email: memberEmail } : undefined,
-        customData: { club: "loupi", userId: memberId }
-    });
-}
-
-button1.addEventListener('click', () => openPaddle('monthly'));
-button2.addEventListener('click', () => openPaddle('yearly'));
-</script>
+    <section class="gpt-section" aria-label="Investor spaces">
+        <h2>Investor spaces</h2>
+        <p>{{INVESTOR_NOTE}}</p>
+        {{{INVESTOR_BUY}}}
+    </section>
+</section>
+{{{GATE_CLOSE}}}

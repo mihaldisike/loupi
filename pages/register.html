@@ -1,19 +1,5 @@
 {{{DEFAULT_HEADER}}}
-
-<link href="css/register.css" rel="stylesheet" />
-<link href="css/gpt.css?v=11" rel="stylesheet" />
-</head>
-
-<div class="gate">
-<aside class="gate-visual">
-    <img src="{{BASE_PATH}}img/exclusive-access.jpg" alt="">
-    <p>Members only</p>
-</aside>
-<div class="gate-pane">
-<div class="container gpt-auth">
-    <div class="logo">
-        <p class="club-mark" id="tthek_L_white"><img src="{{BASE_PATH}}img/loupi-logo.png" alt="Λου.π.ι"></p>
-    </div>
+{{{GATE_OPEN}}}
     <h1>Create an account</h1>
 
     <form method="post" id="tthekjoin">
@@ -59,10 +45,7 @@
         </div>
         <p class="join-note"><a href="/login">Already a member? Log in</a></p>
     </form>
-</div>
-</div>
-</div>
-<script src="js/gate.js?v=4"></script>
+{{{GATE_CLOSE}}}
 <script>
     var allowedCountries = {
         CA: 1, CI: 1, FR: 1, GB: 1, GH: 1, DE: 1, IN: 1, IT: 1, LT: 1, ES: 1, US: 1

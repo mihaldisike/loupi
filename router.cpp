@@ -1,6 +1,7 @@
 #include "router.h"
 #include "class/adminfunction.h"
 #include "class/datakart.h"
+#include "class/pageview.h"
 #include "class/panelfunction.h"
 #include "class/stripe.h"
 #include "class/totp.h"
@@ -73,28 +74,23 @@ void login(PMFCGI& status, Payload& payload) {
 		return;
 	}
 
-	auto       res = fileGetContents2("pages/login.html"s, false, 0);
-	bj::object json;
-	json["DEFAULT_HEADER"] = defaultHeader();
-	json["BASE_PATH"]      = conf().http.basePath;
-
+	PageView page("login");
 	if (auto error = status.get.get("error"); error) {
 		auto errorCode = error.val->toUInt();
 		switch (errorCode) {
 		case 1:
 		case 2:
-			json["errorMessage"] = "That email or password is wrong.";
+			page.set("errorMessage", "That email or password is wrong.");
 			break;
 		case 7:
-			json["errorMessage"] = "Invalid session";
+			page.set("errorMessage", "Invalid session");
 			break;
 		default:
-			json["errorMessage"] = "Login Error";
+			page.set("errorMessage", "Login Error");
 			break;
 		}
 	}
-
-	mustache(res.content, payload.html, json);
+	page.render(payload);
 }
 
 void manageUsers(PMFCGI& status, Payload& payload) {
@@ -107,16 +103,8 @@ void manageUsers(PMFCGI& status, Payload& payload) {
 		return;
 	}
 
-	payload.setStandardHeaders();
-	auto       res = fileGetContents2("pages/users.html"s, false, 0);
-	bj::object json;
-	json["DEFAULT_HEADER"] = defaultHeader();
-	json["PANEL_HEADER"]   = panelHeader();
-	json["BASE_PATH"]      = conf().http.basePath;
-
 	(void)status;
-	payload.statusCode = 200;
-	mustache(res.content, payload.html, json);
+	PageView("users", PageView::Chrome::panel).render(payload);
 }
 
 void index(PMFCGI& status, Payload& payload) {
@@ -125,23 +113,18 @@ void index(PMFCGI& status, Payload& payload) {
 		return;
 	}
 
-	auto       res = fileGetContents2("pages/index.html"s, false, 0);
-	bj::object json;
-	json["DEFAULT_HEADER"] = defaultHeader();
-	json["PANEL_HEADER"]   = panelHeader();
-	//TODO addManageUserPlus ?
-	json["COGS_ICON"]  = cogsIcon();
-	json["PLUS_ICON"]  = plusIcon();
-	json["MAIL_ICON"]  = mailIcon();
-	json["DIGI_LOGO"]  = digiLogo();
-	json["TEPO_LOGO"]  = tepoLogo();
-	json["HEPO_LOGO"]  = hepoLogo();
-	json["WHITE_LOGO"] = whiteLogo();
-	json["USER_"]      = whiteLogo();
-
 	(void)status;
-	payload.statusCode = 200;
-	mustache(res.content, payload.html, json);
+	//TODO addManageUserPlus ?
+	PageView("index", PageView::Chrome::panel)
+	    .set("COGS_ICON", cogsIcon())
+	    .set("PLUS_ICON", plusIcon())
+	    .set("MAIL_ICON", mailIcon())
+	    .set("DIGI_LOGO", digiLogo())
+	    .set("TEPO_LOGO", tepoLogo())
+	    .set("HEPO_LOGO", hepoLogo())
+	    .set("WHITE_LOGO", whiteLogo())
+	    .set("USER_", whiteLogo())
+	    .render(payload);
 }
 
 void showCompany(PMFCGI& status, Payload& payload, const char* name, const char* note) {
@@ -150,17 +133,12 @@ void showCompany(PMFCGI& status, Payload& payload, const char* name, const char*
 		return;
 	}
 
-	auto       res = fileGetContents2("pages/company.html"s, false, 0);
-	bj::object json;
-	json["DEFAULT_HEADER"] = defaultHeader();
-	json["PANEL_HEADER"]   = panelHeader();
-	json["COMPANY_NAME"]   = name;
-	json["COMPANY_NOTE"]   = note;
-	json["ORG_APP_URL"]    = conf().orgAppUrl;
-
 	(void)status;
-	payload.statusCode = 200;
-	mustache(res.content, payload.html, json);
+	PageView("company", PageView::Chrome::panel)
+	    .set("COMPANY_NAME", name)
+	    .set("COMPANY_NOTE", note)
+	    .set("ORG_APP_URL", conf().orgAppUrl)
+	    .render(payload);
 }
 
 void subs(PMFCGI& status, Payload& payload) {
@@ -169,14 +147,8 @@ void subs(PMFCGI& status, Payload& payload) {
 		return;
 	}
 
-	auto       res = fileGetContents2("pages/subs.html"s, false, 0);
-	bj::object json;
-	json["DEFAULT_HEADER"] = defaultHeader();
-	json["PANEL_HEADER"]   = panelHeader();
-
 	(void)status;
-	payload.statusCode = 200;
-	mustache(res.content, payload.html, json);
+	PageView("subs", PageView::Chrome::panel).render(payload);
 }
 
 void digittheK(PMFCGI& status, Payload& payload) {
@@ -363,29 +335,13 @@ void updateUserPassword(PMFCGI& status, Payload& payload) {
 }
 
 void userProfile(PMFCGI& status, Payload& payload) {
-	auto res = fileGetContents2("pages/userProfile.html"s, false, 0);
-
-	bj::object json        = userData();
-	json["DEFAULT_HEADER"] = defaultHeader();
-	json["PANEL_HEADER"]   = panelHeader();
-	json["BASE_PATH"]      = conf().http.basePath;
-
 	(void)status;
-	payload.statusCode = 200;
-	mustache(res.content, payload.html, json);
+	PageView("userProfile", userData(), PageView::Chrome::panel).render(payload);
 }
 
 void userBilling(PMFCGI& status, Payload& payload) {
-	auto res = fileGetContents2("pages/userBilling.html"s, false, 0);
-
-	bj::object json;
-	json["DEFAULT_HEADER"] = defaultHeader();
-	json["PANEL_HEADER"]   = panelHeader();
-	json["BASE_PATH"]      = conf().http.basePath;
-
 	(void)status;
-	payload.statusCode = 200;
-	mustache(res.content, payload.html, json);
+	PageView("userBilling", PageView::Chrome::panel).render(payload);
 }
 
 string investorEscape(const string& in) {
@@ -465,43 +421,21 @@ void investors(PMFCGI& status, Payload& payload) {
 	} else {
 		body += R"(<form method="post" action="/investors"><input type="hidden" name="op" value="buy"><button class="seat-buy" type="submit">Buy a seat for €1,000</button></form>)";
 	}
-	auto       res = fileGetContents2("pages/investors.html"s, false, 0);
-	bj::object json;
-	json["DEFAULT_HEADER"] = defaultHeader();
-	json["PANEL_HEADER"]   = panelHeader();
-	json["BASE_PATH"]      = conf().http.basePath;
-	json["BODY"]           = body;
 	(void)status;
-	payload.statusCode = 200;
-	mustache(res.content, payload.html, json);
+	PageView("investors", PageView::Chrome::panel).set("BODY", body).render(payload);
 }
 
 void help(PMFCGI& status, Payload& payload) {
-	auto res = fileGetContents2("pages/help.html"s, false, 0);
-
-	bj::object json;
-	json["DEFAULT_HEADER"] = defaultHeader();
-	json["PANEL_HEADER"]   = panelHeader();
-	json["BASE_PATH"]      = conf().http.basePath;
+	PageView page("help", PageView::Chrome::panel);
 	if (status.get.contains("requestSmtpHelp")) {
-		json["DOCUMENT_READY"] = "toggleContent(2);\n";
+		page.set("DOCUMENT_READY", "toggleContent(2);\n");
 	}
-
-	(void)status;
-	payload.statusCode = 200;
-	mustache(res.content, payload.html, json);
+	page.render(payload);
 }
 
 void _register(PMFCGI& status, Payload& payload) {
-	payload.setStandardHeaders();
-	auto       res = fileGetContents2("pages/register.html"s, false, 0);
-	bj::object json;
-	json["DEFAULT_HEADER"] = defaultHeader();
-	json["BASE_PATH"]      = conf().http.basePath;
-
 	(void)status;
-	payload.statusCode = 200;
-	mustache(res.content, payload.html, json);
+	PageView("register", PageView::Chrome::gate).render(payload);
 }
 
 /**
@@ -509,27 +443,13 @@ void _register(PMFCGI& status, Payload& payload) {
  * - also ovveride for basic known users to expedite process of registration
  */
 void userDisabled(PMFCGI& status, Payload& payload) {
-	payload.setStandardHeaders();
-	auto       res = fileGetContents2("pages/userDisabled.html"s, false, 0);
-	bj::object json;
-	json["DEFAULT_HEADER"] = defaultHeader();
-	json["BASE_PATH"]      = conf().http.basePath;
-
 	(void)status;
-	payload.statusCode = 200;
-	mustache(res.content, payload.html, json);
+	PageView("userDisabled", PageView::Chrome::gate).render(payload);
 }
 
 void userPending(PMFCGI& status, Payload& payload) {
-	payload.setStandardHeaders();
-	auto       res = fileGetContents2("pages/userPending.html"s, false, 0);
-	bj::object json;
-	json["DEFAULT_HEADER"] = defaultHeader();
-	json["BASE_PATH"]      = conf().http.basePath;
-
 	(void)status;
-	payload.statusCode = 200;
-	mustache(res.content, payload.html, json);
+	PageView("userPending", PageView::Chrome::gate).render(payload);
 }
 
 ////The first stage will generate the secret, save into the db and show to the user a QR code
@@ -538,18 +458,12 @@ void verify2FA(PMFCGI& status, Payload& payload) {
 		payload.redirect("/index");
 		return;
 	}
-	payload.setStandardHeaders();
-	auto       res = fileGetContents2("pages/verify2FA.html"s, false, 0);
-	bj::object json;
-	json["DEFAULT_HEADER"]     = defaultHeader();
-	json["BASE_PATH"]          = conf().http.basePath;
-	json["CACHE_BUSTER"]       = getCacheBuster();
-	json["2FA_Initial_QrCode"] = generate2FAQrCode(dk().user.get());
-	json["2FA_URL"]            = genTOTPUri(dk().user.get());
-
 	(void)status;
-	payload.statusCode = 200;
-	mustache(res.content, payload.html, json);
+	PageView("verify2FA")
+	    .set("CACHE_BUSTER", getCacheBuster())
+	    .set("2FA_Initial_QrCode", generate2FAQrCode(dk().user.get()))
+	    .set("2FA_URL", genTOTPUri(dk().user.get()))
+	    .render(payload);
 }
 
 namespace verifyEmail {
@@ -563,14 +477,8 @@ void verify(PMFCGI& status, Payload& payload) {
 		dk().payload->redirect(target);
 		return;
 	}
-	auto       res = fileGetContents2("pages/verifyEmail.html"s, false, 0);
-	bj::object json;
-	json["DEFAULT_HEADER"] = defaultHeader();
-	json["BASE_PATH"]      = conf().http.basePath;
-
 	(void)status;
-	payload.statusCode = 200;
-	mustache(res.content, payload.html, json);
+	PageView("verifyEmail", PageView::Chrome::gate).set("USER_EMAIL", dk().user->getEmail().toStdString()).render(payload);
 }
 
 /**
@@ -601,12 +509,8 @@ void code(PMFCGI& status, Payload& payload) {
  */
 void link(PMFCGI& status, Payload& payload) {
 
-	payload.statusCode = 200;
-	auto       res     = fileGetContents2("pages/default.html"s, false, 0);
-	bj::object json;
-	json["DEFAULT_HEADER"] = defaultHeader();
-	json["DIGI_LOGO"]      = digiLogo();
-	json["BASE_PATH"]      = conf().http.basePath;
+	PageView page("default", PageView::Chrome::gate);
+	page.set("DIGI_LOGO", digiLogo());
 
 	std::string email;
 	//better to not allow a clear email to go around, so we encrypt it with the system wide PP
@@ -620,9 +524,9 @@ void link(PMFCGI& status, Payload& payload) {
 			decoded.reset();
 		}
 		if (!decoded.has_value()) {
-			json["MESSAGE"]      = "impossible to decode, please ask for a new confirmation email";
-			json["redirectLink"] = "/verifyEmail";
-			mustache(res.content, payload.html, json);
+			page.set("MESSAGE", "This link can't be read. Ask for a new confirmation email.")
+			    .set("redirectLink", "/verifyEmail")
+			    .render(payload);
 			return;
 		}
 		email = decoded.value();
@@ -630,8 +534,7 @@ void link(PMFCGI& status, Payload& payload) {
 
 	TUser* user = dk().user.get();
 	if (user->fromEmail(email) != ErrorCode::ok) {
-		json["MESSAGE"] = "invalid email";
-		mustache(res.content, payload.html, json);
+		page.set("MESSAGE", "This link doesn't match an account.").render(payload);
 		return;
 	}
 
@@ -696,19 +599,14 @@ bool common1(PMFCGI& status, Payload& payload) {
 }
 
 void checkSubscription(PMFCGI& status, Payload& payload) {
-	payload.setStandardHeaders();
+	(void)status;
 	userAuditTrail("user checking subscription status", ErrorCode::ok);
 	Stripe s;
-
-	bj::object json;
-	json["DEFAULT_HEADER"]      = defaultHeader();
-	json["BASE_PATH"]           = conf().http.basePath;
-	json["USER_EMAIL"]          = dk().user->getEmail().toStdString();
-	json["SUBSCRIPTION_STATUS"] = s.hasActiveSubscription(*dk().user.get()).toString();
-
-	(void)status;
-	payload.statusCode = 200;
-	payload.html       = mustache("pages/checkSubscription.html"_p, json);
+	auto   state = s.hasActiveSubscription(*dk().user.get());
+	PageView("checkSubscription", PageView::Chrome::gate)
+	    .set("SUBSCRIPTION_ACTIVE", state.isActive())
+	    .set("SUBSCRIPTION_STATUS", state.toString())
+	    .render(payload);
 }
 
 void listeningLoop() {

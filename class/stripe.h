@@ -23,7 +23,8 @@ class StripeSubscription {
 	} status;
 	StripeSubscription();
 	StripeSubscription(StripeSubscription::Status state_);
-	std::string toString();
+	bool        isActive() const;
+	std::string toString() const;
 };
 
 //TODO wrap in a class, so we can pass better error etc

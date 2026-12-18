@@ -1,93 +1,20 @@
 {{{DEFAULT_HEADER}}}
-<link href="{{BASE_PATH}}css/verify.css" rel="stylesheet" />
-<link href="{{BASE_PATH}}css/gpt.css" rel="stylesheet" />
-</head>
+{{{GATE_OPEN}}}
+<section data-club="email-verification" data-next="/verify2FA">
+    <h1>Confirm your email</h1>
+    <p class="gpt-lead">We'll send a code to <strong>{{USER_EMAIL}}</strong>. You can also click the link in that email.</p>
 
+    <button type="button" class="button" data-send>Send the code</button>
 
-<div class="container gpt-auth">
-    <div class="logo">
-        <p class="club-mark" id="tthek_L_white"><img src="{{BASE_PATH}}img/loupi-logo.png" alt="Λου.π.ι"></p>
-    </div>
-    <div class="send-code-section">
-        <div class="main-header anim" style="--delay: 0s">the Loupi Club - Verify Email</div>
-
-        <button class="send-code-button button" onclick="sendVerificationCode()">Send Verification Code</button>
-    </div>
-
-    <div class="email-code-verification">
-        <div class="main-header anim">Enter the verification code sent to your email address</div>
-        <div class="verfication-section">
-            <input type="text" id="code" class="input-field" placeholder="Verification Code" required>
-                <button class="verify-button button"  onclick="verifyMail()">Verify</button>
+    <form class="gpt-inline" autocomplete="off">
+        <div class="row">
+            <label for="code">Code from the email</label>
+            <input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" required>
         </div>
-    </div>
+        <button type="submit" class="button ghost">Confirm</button>
+    </form>
 
-    <script>
-        function sendVerificationCode() {
-            // Call the backend API to send the verification code
-            fetch("{{BASE_PATH}}verifyEmailSendMail")
-                    .then(response => {
-                        // Handle the response from the backend
-                        if (response.ok) {
-                            // Code sent successfully
-                            alert("Verification code sent!");
-
-                        } else {
-                            // Error sending the code
-                            alert("Failed to send verification code. Please try again later.");
-                        }
-                    })
-                    .catch(error => {
-                        // Error occurred during the API call
-                        console.error("Error sending verification code:", error);
-                        alert("An error occurred. Please try again later.");
-                    });
-        }
-
-        function verifyMail() {
-            // Call the backend API to verify the email
-            var code = document.getElementById("code").value;
-            fetch("{{BASE_PATH}}verifyEmailCode", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({code: code})
-            })
-                    .then(response => response.json()) // Parse the JSON response
-                    .then(data => {
-                        if (data.success) {
-                            // Email verified successfully
-                            alert("Email verified successfully! Redirecting");
-                            // Redirect to a new page after 3 seconds
-                            setTimeout(function () {
-                                window.location.href = '/verify2FA';
-                            }, 3000);
-                        } else {
-                            // Error verifying the email
-                            alert(data.message || "Failed to verify email. Please try again.");
-                        }
-                    })
-                    .catch(error => {
-                        // Error occurred during the API call
-                        console.error("Error verifying email:", error);
-                        alert("An error occurred. Please try again later.");
-                    });
-        }
-    </script>
-
-    <script>
-        // Select the button and the section
-        const button = document.querySelector('.send-code-button');
-        const section = document.querySelector('.email-code-verification');
-
-        // Add event listener to the button
-        button.addEventListener('click', function () {
-            // Add the fade-in class only once to show the section
-            section.classList.add('fade-in');
-
-            // Disable further clicks by removing the event listener after the first click
-            button.removeEventListener('click', arguments.callee);
-        });
-    </script>
-</div>
+    <p class="gpt-notice" data-notice role="status" hidden></p>
+    <p class="gpt-fine">Wrong address? <a href="/login">Sign in with another account</a></p>
+</section>
+{{{GATE_CLOSE}}}

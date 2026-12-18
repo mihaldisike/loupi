@@ -1,11 +1,8 @@
 {{{DEFAULT_HEADER}}}
-<link href="{{BASE_PATH}}css/gpt.css" rel="stylesheet" />
-</head>
-
-<div class="container gpt-auth">
-    <div class="logo">
-        <p class="club-mark" id="tthek_L_white"><img src="{{BASE_PATH}}img/loupi-logo.png" alt="Λου.π.ι"></p>
-    </div>
+{{{GATE_OPEN}}}
+<section>
     <h1>{{{MESSAGE}}}</h1>
-    <p class="join-note"><a href="/login">Log in</a></p>
-</div>
+    {{#redirectLink}}<a class="button" href="{{redirectLink}}">Get a new email</a>{{/redirectLink}}
+    <p class="gpt-fine"><a href="/login">Log in</a></p>
+</section>
+{{{GATE_CLOSE}}}
