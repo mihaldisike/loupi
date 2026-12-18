@@ -1,25 +1,14 @@
 {{{DEFAULT_HEADER}}}
-<link href="{{BASE_PATH}}css/login.css" rel="stylesheet" />
-<link href="{{BASE_PATH}}css/gpt.css?v=11" rel="stylesheet" />
-</head>
-
-<div class="gate">
-<aside class="gate-visual">
-    <img src="{{BASE_PATH}}img/exclusive-access.jpg" alt="">
-    <p>Members only</p>
-</aside>
-<div class="gate-pane">
-<div class="gpt-auth">
-    <p class="club-mark" id="tthek_L_white"><img src="{{BASE_PATH}}img/loupi-logo.png" alt="Λου.π.ι"></p>
+<link href="{{BASE_PATH}}css/login.css?v={{ASSET_VERSION}}" rel="stylesheet" />
+{{{GATE_OPEN}}}
+<section>
     <h1>Log in</h1>
     <form action="/login" method="post">
-        {{{errorMessage}}}
-        <input type="text" id="email" name="email" placeholder="Email" required>
-        <input type="password" id="password" name="password" placeholder="Password" required>
+        {{#errorMessage}}<p class="gpt-notice" data-tone="error" role="alert">{{errorMessage}}</p>{{/errorMessage}}
+        <input type="text" id="email" name="email" placeholder="Email" autocomplete="email" required>
+        <input type="password" id="password" name="password" placeholder="Password" autocomplete="current-password" required>
         <input class="gpt-submit" type="submit" value="Continue">
     </form>
     <p class="gpt-alt">New here? <a href="/register">Create an account</a></p>
-</div>
-</div>
-</div>
-<script src="{{BASE_PATH}}js/gate.js?v=4"></script>
+</section>
+{{{GATE_CLOSE}}}

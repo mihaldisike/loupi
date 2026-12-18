@@ -39,28 +39,12 @@ std::string panelHeader() {
                 </nav>
                 {{{MANAGER_MENU_HEAD}}}
                 <div class="header-profile">
-                    <button type="button" class="theme-switch" id="theme-switch" aria-label="Switch to light">
+                    <button type="button" class="theme-switch" data-theme-toggle aria-label="Switch to light">
                         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>
                         <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/></svg>
                     </button>
                     <a class="logout" href="/login">Log out</a>
                 </div>
-                <script>
-                (function () {
-                    var button = document.getElementById("theme-switch");
-                    if (!button) return;
-                    function paint() {
-                        var light = document.documentElement.classList.contains("light-mode");
-                        button.setAttribute("aria-label", light ? "Switch to dark" : "Switch to light");
-                    }
-                    paint();
-                    button.addEventListener("click", function () {
-                        var light = document.documentElement.classList.toggle("light-mode");
-                        try { localStorage.setItem("loupi-theme", light ? "light" : "dark"); } catch (e) {}
-                        paint();
-                    });
-                })();
-                </script>
                 {{{ROLE_SWITCH}}}
             </div>
             <div class="wrapper">
@@ -102,11 +86,11 @@ std::string panelHeader() {
                         </div>
                     </div>
                     <div class="side-wrapper">
-                        <div class="side-title">Investors</div>
+                        <div class="side-title">Elite Seat</div>
                         <div class="side-menu">
                             <a class="{{INVESTOR_ON}}" href="/investors">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 10h16v3H4z"/><path d="M6 13v5M18 13v5M8 10V7h8v3"/></svg>
-                                Investor seats
+                                Elite Seats
                             </a>
                         </div>
                     </div>

@@ -74,7 +74,7 @@ void login(PMFCGI& status, Payload& payload) {
 		return;
 	}
 
-	PageView page("login");
+	PageView page("login", PageView::Chrome::gate);
 	if (auto error = status.get.get("error"); error) {
 		auto errorCode = error.val->toUInt();
 		switch (errorCode) {
@@ -373,12 +373,12 @@ void investors(PMFCGI& status, Payload& payload) {
 	auto       mine = mainDB->queryCacheLine2(F("SELECT id FROM investor_seat WHERE user_id = {}", dk().user->getId()), 0, false);
 	if (auto op = status.post.get("op"); op && op.val->trimmed() == "buy" && mine.empty()) {
 		if (!dk().user->isSubscriptionActive()) {
-			notice = "A subscription is required before an investor seat can be bought.";
+			notice = "A subscription is required before an Elite Seat can be bought.";
 		} else {
 			auto soldRow = mainDB->queryCacheLine2("SELECT COUNT(*) AS c FROM investor_seat", 0, false);
 			auto sold    = soldRow.empty() ? 0 : soldRow.rq<uint>("c");
 			if (sold >= cap) {
-				notice = "All 100,000 seats have been bought.";
+				notice = "All 100,000 Elite Seats have been bought.";
 			} else {
 				SqlComposer seat(mainDB);
 				seat.setTable("investor_seat");
@@ -387,14 +387,14 @@ void investors(PMFCGI& status, Payload& payload) {
 				seat.push("bought_at", static_cast<u64>(QDateTime::currentSecsSinceEpoch()));
 				mainDB->query(seat.composeInsert());
 				mine   = mainDB->queryCacheLine2(F("SELECT id FROM investor_seat WHERE user_id = {}", dk().user->getId()), 0, false);
-				notice = "Your seat is bought. You can be consulted when an investment opportunity opens.";
+				notice = "Your Elite Seat is bought. You can be consulted when an investment opportunity opens.";
 			}
 		}
 	}
 	auto soldRow = mainDB->queryCacheLine2("SELECT COUNT(*) AS c FROM investor_seat", 0, false);
 	auto sold    = soldRow.empty() ? 0 : soldRow.rq<uint>("c");
 	auto left    = sold >= cap ? 0 : cap - sold;
-	string body  = "<p class=\"seat-note\">There are 100,000 seats. Each seat costs €1,000. You have to be a subscriber to buy one. A seat gives you the chance to be consulted for an investment opportunity.</p>";
+	string body  = "<p class=\"seat-note\">There are 100,000 Elite Seats. The minimum is €1,000 per seat. You have to be a subscriber to buy one. An Elite Seat gives you the chance to be consulted for an investment opportunity.</p>";
 	if (!notice.empty()) {
 		body += "<p class=\"seat-note\">" + investorEscape(notice) + "</p>";
 	}
@@ -411,15 +411,15 @@ void investors(PMFCGI& status, Payload& payload) {
 		}
 		return out;
 	};
-	body += "<div class=\"seat-stats\"><div><b>" + grouped(sold) + "</b><span>Bought</span></div><div><b>" + grouped(left) + "</b><span>Left</span></div><div><b>€" + grouped(price) + "</b><span>Each seat</span></div></div>";
+	body += "<div class=\"seat-stats\"><div><b>" + grouped(sold) + "</b><span>Bought</span></div><div><b>" + grouped(left) + "</b><span>Left</span></div><div><b>€" + grouped(price) + "</b><span>Minimum per seat</span></div></div>";
 	if (!mine.empty()) {
-		body += "<p class=\"seat-note\">You hold seat " + to_string(mine.rq<uint>("id")) + ". You can be consulted when an investment opportunity opens.</p>";
+		body += "<p class=\"seat-note\">You hold Elite Seat " + to_string(mine.rq<uint>("id")) + ". You can be consulted when an investment opportunity opens.</p>";
 	} else if (!dk().user->isSubscriptionActive()) {
-		body += "<p class=\"seat-note\"><a href=\"/subs\">Subscribe first</a>. A seat can be bought after the subscription is active.</p>";
+		body += "<p class=\"seat-note\"><a href=\"/subs\">Subscribe first</a>. An Elite Seat can be bought after the subscription is active.</p>";
 	} else if (left == 0) {
-		body += "<p class=\"seat-note\">All 100,000 seats have been bought.</p>";
+		body += "<p class=\"seat-note\">All 100,000 Elite Seats have been bought.</p>";
 	} else {
-		body += R"(<form method="post" action="/investors"><input type="hidden" name="op" value="buy"><button class="seat-buy" type="submit">Buy a seat for €1,000</button></form>)";
+		body += R"(<form method="post" action="/investors"><input type="hidden" name="op" value="buy"><button class="seat-buy" type="submit">Buy an Elite Seat from €1,000</button></form>)";
 	}
 	(void)status;
 	PageView("investors", PageView::Chrome::panel).set("BODY", body).render(payload);

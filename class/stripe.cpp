@@ -503,7 +503,7 @@ InvestorBook loadInvestorSpaces() {
 }
 
 string investorNote(const InvestorBook& book) {
-	return "There are " + thousands(investorTotal) + " investor spaces. Each space costs €" + thousands(investorPrice) + ". You have to be a subscriber to buy one. " + thousands(book.left) + " spaces left.";
+	return "There are " + thousands(investorTotal) + " Elite Seats. The minimum is €" + thousands(investorPrice) + " per seat. You have to be a subscriber to buy one. " + thousands(book.left) + " seats left.";
 }
 
 bool saveInvestorSpaces(const bj::array& holders) {
@@ -542,7 +542,7 @@ bool saveInvestorSpaces(const bj::array& holders) {
 bool recordInvestorSpace(u64 userId, string& error) {
 	auto book = loadInvestorSpaces();
 	if (book.left <= 0) {
-		error = "No investor spaces left.";
+		error = "No Elite Seats left.";
 		return false;
 	}
 	bj::object holder;
@@ -566,7 +566,7 @@ string investorBuy(bool subscriber, int left, const string& error) {
 	}
 	html += "<form method=\"post\" action=\"/enableSubscription\">";
 	html += "<input type=\"hidden\" name=\"op\" value=\"buy_space\">";
-	html += "<button type=\"submit\" class=\"fade-button button\">Buy a space — €1,000</button>";
+	html += "<button type=\"submit\" class=\"fade-button button\">Buy an Elite Seat — from €1,000</button>";
 	html += "</form>";
 	return html;
 }
@@ -578,7 +578,7 @@ void enableSubscription(PMFCGI& status, Payload& payload) {
 	string buyError;
 	if (auto op = status.post.get("op"); op && op.val->trimmed() == "buy_space") {
 		if (!dk().user->isSubscriptionActive()) {
-			buyError = "You have to be a subscriber to buy an investor space.";
+			buyError = "You have to be a subscriber to buy an Elite Seat.";
 		} else {
 			string saved;
 			if (recordInvestorSpace(dk().user->getId(), saved)) {
@@ -598,7 +598,8 @@ void enableSubscription(PMFCGI& status, Payload& payload) {
 		userAuditTrail("subscriber opened the payment page", ErrorCode::ok);
 	}
 
-	PageView(conf().devel.useTestSubscription ? "enableSubscriptionTEST" : "enableSubscription", PageView::Chrome::gate)
+	// value_or: an optional holding false still tests true, which used to force the TEST page.
+	PageView(conf().devel.useTestSubscription.value_or(false) ? "enableSubscriptionTEST" : "enableSubscription", PageView::Chrome::gate)
 	    .set("SUBSCRIBED", subscriber)
 	    .set("USER_EMAIL", dk().user->getEmail().toStdString())
 	    .set("USER_ID", std::to_string(dk().user->getId()))

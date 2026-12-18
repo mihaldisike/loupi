@@ -17,6 +17,7 @@
 #include "rbk/mustache/extra.h"
 #include <cstdlib>
 #include <curl/curl.h>
+#include <filesystem>
 #include <fstream>
 #include <jemalloc/jemalloc.h>
 #include <pwd.h>
@@ -25,15 +26,30 @@ namespace bj = boost::json;
 using namespace std;
 extern DB* mainDB;
 
+std::string assetVersion() {
+	// Newest change time of the shared CSS and JS. Asset links carry it as ?v=, so a
+	// browser fetches fresh files after every edit instead of serving a stale copy.
+	long long newest = 0;
+	for (const char* dir : {"static/css", "static/js"}) {
+		std::error_code ec;
+		for (const auto& entry : std::filesystem::directory_iterator(dir, ec)) {
+			auto stamp = entry.last_write_time(ec);
+			if (!ec) {
+				auto since = std::chrono::file_clock::to_sys(stamp).time_since_epoch(); // file_clock's own epoch is not 1970
+				newest     = std::max<long long>(newest, std::chrono::duration_cast<std::chrono::seconds>(since).count());
+			}
+		}
+	}
+	return std::to_string(newest);
+}
+
 std::string defaultHeader() {
-	bj::object json;
-
-	json["BASE_PATH"] = conf().http.basePath;
-
 	static const auto res = fileGetContents2("pages/default_header.html"s, false, 0);
 
-	static const auto html = mustache(res.content.toStdString(), json);
-	return html;
+	bj::object json;
+	json["BASE_PATH"]     = conf().http.basePath;
+	json["ASSET_VERSION"] = assetVersion();
+	return mustache(res.content.toStdString(), json);
 }
 
 void checkInitialUserExists() {

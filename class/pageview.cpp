@@ -15,6 +15,7 @@ PageView::PageView(std::string_view page, boost::json::object seed, Chrome chrom
       json(std::move(seed)) {
 	json["DEFAULT_HEADER"] = defaultHeader();
 	json["BASE_PATH"]      = conf().http.basePath;
+	json["ASSET_VERSION"]  = assetVersion();
 	switch (chrome) {
 	case Chrome::gate:
 		json["GATE_OPEN"]  = fragment("gate_open");

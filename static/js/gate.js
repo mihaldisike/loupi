@@ -1,8 +1,5 @@
+// Country picker for the sign-up forms. Theme handling lives in theme.js.
 (function () {
-    var root = document.documentElement;
-    var saved = localStorage.getItem("loupi-theme");
-    root.setAttribute("data-theme", saved === "light" ? "light" : "dark");
-
     function buildCountry(select) {
         if (select.dataset.ready) {
             return;
@@ -125,37 +122,4 @@
     }
 
     document.querySelectorAll(".gpt-auth select").forEach(buildCountry);
-
-    function paintLogo() {
-        var light = root.getAttribute("data-theme") === "light";
-        var file = light ? "loupi-logo-black.png" : "loupi-logo-white.png";
-        document.querySelectorAll(".club-mark img, #tthek_White img").forEach(function (img) {
-            img.src = img.src.replace(/loupi-logo[^/]*\.png(\?.*)?$/, file);
-        });
-    }
-
-    paintLogo();
-
-    var moon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/></svg>';
-    var sun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/>' +
-        '<path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>';
-    var theme = document.createElement("button");
-    theme.type = "button";
-    theme.className = "theme-switch";
-
-    function paintTheme() {
-        var light = root.getAttribute("data-theme") === "light";
-        theme.setAttribute("aria-label", light ? "Switch to dark" : "Switch to light");
-        theme.innerHTML = light ? sun : moon;
-    }
-
-    theme.addEventListener("click", function () {
-        var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
-        root.setAttribute("data-theme", next);
-        localStorage.setItem("loupi-theme", next);
-        paintLogo();
-        paintTheme();
-    });
-    paintTheme();
-    document.body.appendChild(theme);
 })();

@@ -10,7 +10,8 @@ class Payload;
 /**
  * One HTML page: a template in pages/ plus the values every page shares.
  *
- * The constructor fills DEFAULT_HEADER and BASE_PATH, plus the shared chrome:
+ * The constructor fills DEFAULT_HEADER, BASE_PATH and ASSET_VERSION (use it as
+ * ?v={{ASSET_VERSION}} on CSS/JS links), plus the shared chrome:
  * GATE_OPEN / GATE_CLOSE for sign-up pages, PANEL_HEADER for member pages.
  * Handlers only add their own values:
  *

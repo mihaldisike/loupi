@@ -638,40 +638,6 @@ html:has(.gpt-stage) {
     background: #3a3a3a;
 }
 
-.theme-switch {
-    position: fixed;
-    right: 18px;
-    bottom: 18px;
-    z-index: 40;
-    width: 44px;
-    height: 44px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: #2f2f2f;
-    color: #ececec;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-}
-
-.theme-switch svg {
-    width: 20px;
-    height: 20px;
-    display: block;
-    fill: currentColor;
-}
-
-html[data-theme="light"] .theme-switch svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
 html[data-theme="light"] body:has(.gpt-auth),
 html[data-theme="light"] body:has(.gpt-stage) {
     background: #f6f6f4 !important;
@@ -757,12 +723,6 @@ html[data-theme="light"] .gpt-auth #jointthek.greenlight:not(:disabled) {
 html[data-theme="light"] .gpt-auth #jointthek:disabled {
     background: #ececec;
     color: #9a9a9a;
-}
-
-html[data-theme="light"] .theme-switch {
-    background: #171717;
-    color: #fff;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 /* ---------------------------------------------------------------------------

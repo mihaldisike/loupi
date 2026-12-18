@@ -10,6 +10,7 @@
 #include <string>
 
 std::string defaultHeader();
+std::string assetVersion();
 void        checkInitialUserExists();
 void        checkInitialSetup();
 
