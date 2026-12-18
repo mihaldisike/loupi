@@ -1,5 +1,5 @@
-CREATE DATABASE `ttheKClub` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci */;
-USE `ttheKClub`;
+CREATE DATABASE `loupi` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci */;
+USE `loupi`;
 
 CREATE TABLE `duty` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -32,8 +32,8 @@ CREATE TABLE `product` (
 
 INSERT INTO `product` (`id`, `name`, `original_name`, `description`, `webpage`, `project_id`, `status`) VALUES
 (1,	'istos',	'istós',	'istós is an all-in-one web hosting solution designed to streamline and simplify the entire process of hosting websites, from basic shared hosting to advanced dedicated hosting. It caters to individuals, small businesses, and enterprises, providing a seamless and scalable hosting environment.',	'',	1,	'initiated'),
-(2,	'drive',	'Drive',	'tepottheK Drive stands out as a premier destination for both car rental and purchase services, offering a seamless and elevated driving experience. Our commitment to excellence extends beyond transactions, as we invite customers to join the exclusive ttheK Club, enhancing their journey with exclusive perks and benefits.',	'https://tthek.com/products/drive/',	2,	'approved'),
-(3,	'diamoni',	'diamoní - διαμονή',	'diamoní handles all it takes to stay and feel as comfortable as possible wherever ttheK can reach. Our goal is to alleviate one of life’s many worries by ensuring you find a place to stay with ease. Let us take care of the details so you can focus on what matters most!',	'https://tthek.com/products/diamoni/',	3,	'approved');
+(2,	'drive',	'Drive',	'Drive stands out as a premier destination for both car rental and purchase services, offering a seamless and elevated driving experience. Our commitment to excellence extends beyond transactions, as we invite customers to join the Loupi Club, enhancing their journey with exclusive perks and benefits.',	'https://tthek.com/products/drive/',	2,	'approved'),
+(3,	'diamoni',	'diamoní - διαμονή',	'diamoní handles all it takes to stay and feel as comfortable as possible wherever the Loupi Club can reach. Our goal is to alleviate one of life’s many worries by ensuring you find a place to stay with ease. Let us take care of the details so you can focus on what matters most!',	'https://tthek.com/products/diamoni/',	3,	'approved');
 
 CREATE TABLE `project` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -43,9 +43,9 @@ CREATE TABLE `project` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 
 INSERT INTO `project` (`id`, `name`, `description`) VALUES
-(1,	'digi',	'DigittheK Project - All digital solutions possibile'),
-(2,	'tepo',	'TepottheK project - Transport service possibile'),
-(3,	'hepo',	'HepottheK Project - Home solutions possible ');
+(1,	'digi',	'Digi - digital solutions by the Loupi Club'),
+(2,	'tepo',	'Tepo - transport by the Loupi Club'),
+(3,	'hepo',	'Hepo - homes by the Loupi Club');
 
 CREATE TABLE `user` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
@@ -57,6 +57,7 @@ CREATE TABLE `user` (
   `type` enum('Private','Freelance','Business','Manager') CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'Private' COMMENT 'Manager = manager of this platform, check duty for which level',
   `tax_code` varchar(255) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL COMMENT 'P.Iva or Vat code',
   `email` varchar(255) NOT NULL,
+  `country` char(2) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '' COMMENT 'ISO country chosen at signup',
   `phone` varchar(255) NOT NULL,
   `status` enum('enabled','pending','suspended') DEFAULT 'enabled' COMMENT 'we might want to disable some users...',
   `notes` mediumtext NOT NULL,

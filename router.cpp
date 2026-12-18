@@ -24,7 +24,12 @@
 #include "rbk/minCurl/curlpp.h"
 #include "rbk/minMysql/min_mysql.h"
 #include "rbk/minMysql/sqlcomposer.h"
+#include <QDateTime>
 #include "rbk/mustache/extra.h"
+#include "rbk/QStacker/exceptionv2.h"
+#include <algorithm>
+#include <array>
+#include <optional>
 
 extern DB* mainDB;
 namespace bj = boost::json;
@@ -42,15 +47,21 @@ void login(PMFCGI& status, Payload& payload) {
 
 		auto errorCode = dk().user->login(email.val->trimmed(), password);
 		switch (errorCode) {
-		case ErrorCode::ok:
-			payload.setCookie("session", dk().user->registerSession(), conf().userSessionTTL);
-			payload.redirect("/index");
+		case ErrorCode::ok: {
+			bool secureCookie = false;
+			if (auto proto = status.headers.find("x-forwarded-proto"); proto != status.headers.end()) {
+				secureCookie = proto->second.compare("https", Qt::CaseInsensitive) == 0;
+			}
+			payload.setCookie("session", dk().user->registerSession(), conf().userSessionTTL, true, secureCookie);
+			if (!dk().user->isEnabled2Fa()) {
+				payload.redirect("/verify2FA");
+			} else {
+				payload.redirect("/org");
+			}
 			break;
+		}
 
 		case ErrorCode::invalidEmail:
-			payload.redirect("/login?error=1");
-			break;
-
 		case ErrorCode::invalidPassword:
 			payload.redirect("/login?error=2");
 			break;
@@ -71,10 +82,8 @@ void login(PMFCGI& status, Payload& payload) {
 		auto errorCode = error.val->toUInt();
 		switch (errorCode) {
 		case 1:
-			json["errorMessage"] = "Invalid email address";
-			break;
 		case 2:
-			json["errorMessage"] = "Invalid password";
+			json["errorMessage"] = "That email or password is wrong.";
 			break;
 		case 7:
 			json["errorMessage"] = "Invalid session";
@@ -93,6 +102,9 @@ void manageUsers(PMFCGI& status, Payload& payload) {
 	if (!dk().user->can(Action::manageUser)) {
 		dk().user->auditTrail("tried to access user management", ErrorCode::privilegeError);
 		dk().user->logout();
+		payload.setStandardHeaders();
+		payload.redirect("/login");
+		return;
 	}
 
 	payload.setStandardHeaders();
@@ -132,28 +144,51 @@ void index(PMFCGI& status, Payload& payload) {
 	mustache(res.content, payload.html, json);
 }
 
-void digittheK(PMFCGI& status, Payload& payload) {
+void showCompany(PMFCGI& status, Payload& payload, const char* name, const char* note) {
 	payload.setStandardHeaders();
 	if (!dk().user->usageOk(true)) {
 		return;
 	}
 
-	auto       res = fileGetContents2("pages/digi.html"s, false, 0);
+	auto       res = fileGetContents2("pages/company.html"s, false, 0);
 	bj::object json;
 	json["DEFAULT_HEADER"] = defaultHeader();
 	json["PANEL_HEADER"]   = panelHeader();
-	json["COGS_ICON"]      = cogsIcon();
-	json["PLUS_ICON"]      = plusIcon();
-	json["MAIL_ICON"]      = mailIcon();
-	json["DIGI_LOGO"]      = digiLogo();
-	json["TEPO_LOGO"]      = tepoLogo();
-	json["HEPO_LOGO"]      = hepoLogo();
-	json["WHITE_LOGO"]     = whiteLogo();
-	json["DIGI_PRODUCTS"]  = digiProducts();
+	json["COMPANY_NAME"]   = name;
+	json["COMPANY_NOTE"]   = note;
+	json["ORG_APP_URL"]    = conf().orgAppUrl;
 
 	(void)status;
 	payload.statusCode = 200;
 	mustache(res.content, payload.html, json);
+}
+
+void subs(PMFCGI& status, Payload& payload) {
+	payload.setStandardHeaders();
+	if (!dk().user->usageOk(true)) {
+		return;
+	}
+
+	auto       res = fileGetContents2("pages/subs.html"s, false, 0);
+	bj::object json;
+	json["DEFAULT_HEADER"] = defaultHeader();
+	json["PANEL_HEADER"]   = panelHeader();
+
+	(void)status;
+	payload.statusCode = 200;
+	mustache(res.content, payload.html, json);
+}
+
+void digittheK(PMFCGI& status, Payload& payload) {
+	showCompany(status, payload, "Digi", "Digital solutions by the Loupi Club.");
+}
+
+void tepo(PMFCGI& status, Payload& payload) {
+	showCompany(status, payload, "Tepo", "Transport everywhere possible.");
+}
+
+void hepo(PMFCGI& status, Payload& payload) {
+	showCompany(status, payload, "Hepo", "Homes everywhere possible.");
 }
 
 void prePhase1(PMFCGI& status, Payload& payload) {
@@ -177,6 +212,8 @@ bool whitelistedResources(PMFCGI& status, Payload& payload) {
 		    {"ajax/regionList", true},
 		    {"users/userRegistration", true},
 		    {"ajax/cityList", true},
+		    {"verifyEmailLink", true},
+		    {"paddle/webhook", true},
 		};
 		if (allowed.contains(status.url.path)) {
 			return true;
@@ -208,8 +245,8 @@ bool loginManager(PMFCGI& status, Payload& payload) {
 		//reload from db a la wordpress, later we will put under cache
 		dk().user->loadFromId(dk().user->getId());
 
-		if (!dk().user->isLogged()) {
-			//invalid session
+		auto dutyRank = static_cast<int>(dk().user->getDuty());
+		if (!dk().user->isLogged() || dutyRank < 1 || dutyRank > 7) {
 			dk().user->logout();
 			payload.setStandardHeaders();
 			payload.redirect("/login");
@@ -276,10 +313,24 @@ void userRegistration(PMFCGI& status, Payload& payload) {
 
 	TUser newUser;
 	newUser.fromJson(json.as_object());
-	auto password = QS(json.at("password")).trimmed();
-	newUser.userRegistration(password);
+	auto& object  = json.as_object();
+	auto password = QS(object.at("password")).trimmed();
+	QString country;
+	if (auto it = object.find("country"); it != object.end()) {
+		country = QS(it->value()).trimmed();
+	}
+	static const std::array<QString, 11> countries = {
+	    "CA", "CI", "FR", "GB", "GH", "DE", "IN", "IT", "LT", "ES", "US"};
 
 	bj::object res;
+	if (std::find(countries.begin(), countries.end(), country) == countries.end()) {
+		res["error"]   = true;
+		res["message"] = "You can't join the Loupi Club from this country.";
+		payload.html   = boost::json::serialize(res);
+		return;
+	}
+	newUser.userRegistration(password);
+
 	if (newUser.getErrorCode() != ErrorCode::ok) {
 		res["error"] = true;
 	}
@@ -337,6 +388,94 @@ void userBilling(PMFCGI& status, Payload& payload) {
 	mustache(res.content, payload.html, json);
 }
 
+string investorEscape(const string& in) {
+	string out;
+	for (unsigned char ch : in) {
+		if (ch == '&') {
+			out += "&amp;";
+		} else if (ch == '<') {
+			out += "&lt;";
+		} else if (ch == '>') {
+			out += "&gt;";
+		} else if (ch == '"') {
+			out += "&quot;";
+		} else {
+			out += static_cast<char>(ch);
+		}
+	}
+	return out;
+}
+
+void investors(PMFCGI& status, Payload& payload) {
+	payload.setStandardHeaders();
+	if (!dk().user || !dk().user->usageOk(true)) {
+		return;
+	}
+	const uint cap   = 100000;
+	const uint price = 1000;
+	string     notice;
+	auto       mine = mainDB->queryCacheLine2(F("SELECT id FROM investor_seat WHERE user_id = {}", dk().user->getId()), 0, false);
+	if (auto op = status.post.get("op"); op && op.val->trimmed() == "buy" && mine.empty()) {
+		if (!dk().user->isSubscriptionActive()) {
+			notice = "A subscription is required before an investor seat can be bought.";
+		} else {
+			auto soldRow = mainDB->queryCacheLine2("SELECT COUNT(*) AS c FROM investor_seat", 0, false);
+			auto sold    = soldRow.empty() ? 0 : soldRow.rq<uint>("c");
+			if (sold >= cap) {
+				notice = "All 100,000 seats have been bought.";
+			} else {
+				SqlComposer seat(mainDB);
+				seat.setTable("investor_seat");
+				seat.push("user_id", dk().user->getId());
+				seat.push("amount_eur", price);
+				seat.push("bought_at", static_cast<u64>(QDateTime::currentSecsSinceEpoch()));
+				mainDB->query(seat.composeInsert());
+				mine   = mainDB->queryCacheLine2(F("SELECT id FROM investor_seat WHERE user_id = {}", dk().user->getId()), 0, false);
+				notice = "Your seat is bought. You can be consulted when an investment opportunity opens.";
+			}
+		}
+	}
+	auto soldRow = mainDB->queryCacheLine2("SELECT COUNT(*) AS c FROM investor_seat", 0, false);
+	auto sold    = soldRow.empty() ? 0 : soldRow.rq<uint>("c");
+	auto left    = sold >= cap ? 0 : cap - sold;
+	string body  = "<p class=\"seat-note\">There are 100,000 seats. Each seat costs €1,000. You have to be a subscriber to buy one. A seat gives you the chance to be consulted for an investment opportunity.</p>";
+	if (!notice.empty()) {
+		body += "<p class=\"seat-note\">" + investorEscape(notice) + "</p>";
+	}
+	auto grouped = [](uint value) {
+		string raw = to_string(value);
+		string out;
+		int    count = 0;
+		for (int i = static_cast<int>(raw.size()) - 1; i >= 0; --i) {
+			if (count && count % 3 == 0) {
+				out.insert(out.begin(), ',');
+			}
+			out.insert(out.begin(), raw[static_cast<size_t>(i)]);
+			++count;
+		}
+		return out;
+	};
+	body += "<div class=\"seat-stats\"><div><b>" + grouped(sold) + "</b><span>Bought</span></div><div><b>" + grouped(left) + "</b><span>Left</span></div><div><b>€" + grouped(price) + "</b><span>Each seat</span></div></div>";
+	if (!mine.empty()) {
+		body += "<p class=\"seat-note\">You hold seat " + to_string(mine.rq<uint>("id")) + ". You can be consulted when an investment opportunity opens.</p>";
+	} else if (!dk().user->isSubscriptionActive()) {
+		body += "<p class=\"seat-note\"><a href=\"/subs\">Subscribe first</a>. A seat can be bought after the subscription is active.</p>";
+	} else if (left == 0) {
+		body += "<p class=\"seat-note\">All 100,000 seats have been bought.</p>";
+	} else {
+		body += R"(<form method="post" action="/investors"><input type="hidden" name="op" value="buy"><button class="seat-buy" type="submit">Buy a seat for €1,000</button></form>)";
+	}
+	auto       res = fileGetContents2("pages/investors.html"s, false, 0);
+	bj::object json;
+	json["DEFAULT_HEADER"] = defaultHeader();
+	json["PANEL_HEADER"]   = panelHeader();
+	json["BASE_PATH"]      = conf().http.basePath;
+	json["BODY"]           = body;
+	(void)status;
+	payload.statusCode = 200;
+	mustache(res.content, payload.html, json);
+}
+
 void help(PMFCGI& status, Payload& payload) {
 	auto res = fileGetContents2("pages/help.html"s, false, 0);
 
@@ -369,6 +508,18 @@ void _register(PMFCGI& status, Payload& payload) {
  * @brief temporary pending function just till email verification is active
  * - also ovveride for basic known users to expedite process of registration
  */
+void userDisabled(PMFCGI& status, Payload& payload) {
+	payload.setStandardHeaders();
+	auto       res = fileGetContents2("pages/userDisabled.html"s, false, 0);
+	bj::object json;
+	json["DEFAULT_HEADER"] = defaultHeader();
+	json["BASE_PATH"]      = conf().http.basePath;
+
+	(void)status;
+	payload.statusCode = 200;
+	mustache(res.content, payload.html, json);
+}
+
 void userPending(PMFCGI& status, Payload& payload) {
 	payload.setStandardHeaders();
 	auto       res = fileGetContents2("pages/userPending.html"s, false, 0);
@@ -462,7 +613,12 @@ void link(PMFCGI& status, Payload& payload) {
 	{
 		auto raw     = status.get.rq<QByteArray>("email");
 		auto e64     = QByteArray::fromBase64(raw, QByteArray::Base64Option::Base64UrlEncoding);
-		auto decoded = decode(e64.toStdString(), conf().cryptKey);
+		std::optional<std::string> decoded;
+		try {
+			decoded = decode(e64.toStdString(), conf().cryptKey);
+		} catch (const ExceptionV2&) {
+			decoded.reset();
+		}
 		if (!decoded.has_value()) {
 			json["MESSAGE"]      = "impossible to decode, please ask for a new confirmation email";
 			json["redirectLink"] = "/verifyEmail";
@@ -499,7 +655,7 @@ void send(PMFCGI& status, Payload& payload) {
 	auto& smtp = conf().smtp;
 
 	CURLpp marx = CURLpp::Builder()
-	                  .set_email_details(pay, "Club ttheK Verification Email", dk().user->getEmail().toStdString())
+	                  .set_email_details(pay, "the Loupi Club verification email", dk().user->getEmail().toStdString())
 	                  .set_smtp_details(smtp.user, smtp.password, "noreply@tthek.club", smtp.server)
 	                  .build();
 	curl_easy_setopt(marx.getMarx(), CURLOPT_USE_SSL, (long)CURLUSESSL_ALL);
@@ -564,16 +720,23 @@ void listeningLoop() {
 	auto& rs = b1.conf.routingSimple;
 
 	b1.conf.routingSimple.insert({"index", index});
+	b1.conf.routingSimple.insert({"org", index});
+	b1.conf.routingSimple.insert({"subs", subs});
+	b1.conf.routingSimple.insert({"investors", investors});
 	b1.conf.routingSimple.insert({"digittheK", digittheK});
+	b1.conf.routingSimple.insert({"tepo", tepo});
+	b1.conf.routingSimple.insert({"hepo", hepo});
 	b1.conf.routingSimple.insert({"login", login});
 	b1.conf.routingSimple.insert({"register", _register});
 	b1.conf.routingSimple.insert({"userPending", userPending});
+	b1.conf.routingSimple.insert({"userDisabled", userDisabled});
 
 	b1.conf.routingSimple.insert({"ajax/regionList", ajax::regionList});
 	b1.conf.routingSimple.insert({"ajax/cityList", ajax::cityList});
 	b1.conf.routingSimple.insert({"ajax/userList", ajax::userList});
 	b1.conf.routingSimple.insert({"ajax/getNextInvoiceTs", ajax::getNextInvoiceTs});
 	b1.conf.routingSimple.insert({"ajax/cancelSubscrition", ajax::cancelSubscrition});
+	b1.conf.routingSimple.insert({"ajax/cancelSubscription", ajax::cancelSubscrition});
 
 	b1.conf.routingSimple.insert({"help", help});
 	b1.conf.routingSimple.insert({"userProfile", userProfile});
@@ -593,6 +756,7 @@ void listeningLoop() {
 
 	b1.conf.routingSimple.insert({"enableSubscription", enableSubscription});
 	b1.conf.routingSimple.insert({"checkSubscription", checkSubscription});
+	b1.conf.routingSimple.insert({"paddle/webhook", paddleWebhook});
 
 	b1.conf.routingSimple.insert({"users/manage", manageUsers});
 	b1.conf.routingSimple.insert({"users/createUser", createUser});

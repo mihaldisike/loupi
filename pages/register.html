@@ -1,365 +1,186 @@
 {{{DEFAULT_HEADER}}}
 
 <link href="css/register.css" rel="stylesheet" />
-<link rel="stylesheet" href="{{BASE_PATH}}css/themify-icons.css">
+<link href="css/gpt.css?v=11" rel="stylesheet" />
+</head>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-GLhlTQ8iRABdZLl6O3oVMWSktQOp6b7In1Zl3/Jr59b6EGGoI1aFkw7cmDA6j6gD" crossorigin="anonymous">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-GLhlTQ8iRABdZLl6O3oVMWSktQOp6b7In1Zl3/Jr59b6EGGoI1aFkw7cmDA6j6gD" crossorigin="anonymous">
-            <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.1/jquery.min.js"></script>
-            <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-            <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>    
+<div class="gate">
+<aside class="gate-visual">
+    <img src="{{BASE_PATH}}img/exclusive-access.jpg" alt="">
+    <p>Members only</p>
+</aside>
+<div class="gate-pane">
+<div class="container gpt-auth">
+    <div class="logo">
+        <p class="club-mark" id="tthek_L_white"><img src="{{BASE_PATH}}img/loupi-logo.png" alt="Λου.π.ι"></p>
+    </div>
+    <h1>Create an account</h1>
 
-            </head>
+    <form method="post" id="tthekjoin">
+        <div class="row">
+            <label for="country">Country</label>
+            <p class="country-hint">Where you live for most of the year.</p>
+            <select id="country" name="country" required>
+                <option value="">Country</option>
+                <option value="CA">Canada</option>
+                <option value="CI">Cote D'Ivoire</option>
+                <option value="FR">France</option>
+                <option value="GB">England</option>
+                <option value="GH">Ghana</option>
+                <option value="DE">Germany</option>
+                <option value="IN">India</option>
+                <option value="IT">Italia</option>
+                <option value="LT">Lithuania</option>
+                <option value="ES">Spain</option>
+                <option value="US">United States of America</option>
+                <option value="NG">Nigeria</option>
+                <option value="NL">Netherlands</option>
+                <option value="PL">Poland</option>
+                <option value="PT">Portugal</option>
+                <option value="ZA">South Africa</option>
+                <option value="OTHER">My country is not listed</option>
+            </select>
+            <p id="countryConfirm" class="country-confirm" hidden></p>
+            <p id="countryLock" class="country-lock" hidden>You can't join the Loupi Club from this country.</p>
+        </div>
+        <div class="row">
+            <label for="email">Email</label>
+            <input type="email" name="email" id="email" autocomplete="email" required>
+        </div>
+        <div class="row">
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+        </div>
+        <div class="row terms">
+            <label for="checkbox"><input id="checkbox" type="checkbox" required> I agree to the <a href="#" onclick="tmodaldisplay('termsModal'); return false;">terms</a>.</label>
+        </div>
+        <div class="row">
+            <button type="submit" id="jointthek" disabled>Join the Club</button>
+        </div>
+        <p class="join-note"><a href="/login">Already a member? Log in</a></p>
+    </form>
+</div>
+</div>
+</div>
+<script src="js/gate.js?v=4"></script>
+<script>
+    var allowedCountries = {
+        CA: 1, CI: 1, FR: 1, GB: 1, GH: 1, DE: 1, IN: 1, IT: 1, LT: 1, ES: 1, US: 1
+    };
 
+    function registrationAllowed() {
+        var code = $("#country").val();
+        return !!allowedCountries[code];
+    }
 
-            <div class="container">
-                <div class="logo">
-                    <svg id="tthek_L_white" data-name="tthek L white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205.77 205.77">
-                        <defs>
-                            <style>
-                                .cls-1 {
-                                    fill: #fff;
-                                }
-                            </style>
-                        </defs>
-                        <g id="logo_shape" data-name="logo shape">
-                            <g>
-                                <path class="cls-1" d="M51.61,54h81.09l-.03,.03s0,0,0,0l9.3-9.3H52.81c-6.33,5.45-11.75,11.92-16.03,19.15h26.41v123.62h9.59V55.85h-21.26l.09-1.85Z"/>
-                                <path class="cls-1" d="M39.51,156.85c-12.39-14.53-19.87-33.38-19.87-53.97,0-11.4,2.29-22.27,6.44-32.17,.98-2.34,2.06-4.62,3.24-6.84,3.76-7.05,8.73-13.5,14.28-19.15,15.07-15.35,36.06-24.88,59.27-24.88,20.54,0,39.33,7.46,53.83,19.81l-5.07,5.07-19.15,19.15-6.84,6.84-11.62,11.62-5.7,5.7v-17.32h-19.15v107.34c4.44,.8,9.02,1.22,13.7,1.22,1.83,0,3.65-.06,5.45-.19v-63.97l5.7-5.7,4.84,4.84,40.29,40.29c4.38-4.77,8.16-10.09,11.22-15.86l-37.98-37.98-4.84-4.84,25.16-25.16,6.84-6.84,10.34-10.34,8.81-8.81,4.86-4.86c-.52-.67-1.05-1.33-1.59-1.98-3.53-4.29-7.4-8.28-11.56-11.95C153.68,11.22,132.08,1.89,108.33,.64c-1.8-.09-3.62-.14-5.45-.14-4.65,0-9.22,.31-13.7,.91-2.3,.31-4.58,.69-6.84,1.15-6.64,1.35-13.04,3.35-19.15,5.92-15.43,6.49-28.43,16.16-38.92,28.91l-1.75,2.02c-1.82,2.2-2.28,2.97-3.91,5.32-4.12,5.96-7.62,12.37-10.42,19.15-.92,2.24-1.77,4.52-2.54,6.84C2.31,80.83,.5,91.65,.5,102.88c0,25.88,9.6,49.52,25.44,67.54,4.22,4.8,8.88,9.21,13.93,13.15,5.13,4.01,10.65,7.54,16.49,10.53v-22.2c-.96-.65-1.9-1.31-2.82-1.99-5.16-3.81-9.86-8.19-14.02-13.06Z"/>
-                                <path class="cls-1" d="M187.66,45.46l-13.85,13.85c7.8,12.67,12.3,27.6,12.3,43.58,0,14.84-3.89,28.78-10.7,40.85-3.2,5.66-7.04,10.92-11.42,15.66-14.05,15.19-33.7,25.13-55.67,26.55-1.8,.12-3.62,.18-5.45,.18-4.67,0-9.24-.38-13.7-1.12-2.31-.38-4.59-.86-6.84-1.43V63.87h40.48l8.03-8.03h-56.21V189.34h-11.44v7.95c6.1,2.57,12.51,4.56,19.15,5.92,2.25,.46,4.53,.84,6.84,1.15,4.48,.6,9.05,.91,13.7,.91,1.83,0,3.64-.05,5.45-.14,27.26-1.43,51.7-13.52,69.21-32.19,4.4-4.69,8.37-9.79,11.83-15.25,10.06-15.85,15.89-34.65,15.89-54.8,0-21.28-6.49-41.05-17.61-57.42Z"/>
-                            </g>
-                        </g>
-                    </svg>
-                </div>
-                <div class="main-header anim" style="--delay: 0s">ttheK - Registration <span id="accountTypeModal" onclick="tmodaldisplay('typeModal')" class="ti-info-alt" ></span></div>
+    function refreshJoin() {
+        var blocked = $("#country").val() && !registrationAllowed();
+        $("#countryLock").prop("hidden", !blocked);
+        $("#email, #password, #checkbox").prop("disabled", blocked);
+        if (blocked) {
+            $("#jointthek").prop("disabled", true).removeClass("greenlight");
+            return;
+        }
+        var on = $("#checkbox").is(":checked");
+        $("#jointthek").prop("disabled", !on);
+        $("#jointthek").toggleClass("greenlight", on);
+    }
 
-                <form method="post" id="tthekjoin">
-                    <div class="row">
-                        <div class="col-12 col-sm-12 col-lg-4">
-                            <label for="fname">Name</label>
-                            <input type="text" name="name" id="name"  oninvalid="this.setCustomValidity('$cj_ms $fnamel')"  onchange="this.setCustomValidity('')" required>
-                        </div>
-                        <div class="col-sm-12 col-lg-4">
-                            <label for="lname">Surname</label>
-                            <input type="text" name="lname" id="lname"  oninvalid="this.setCustomValidity('$cj_ms $lnamel')" onchange="this.setCustomValidity('')" required>
-                        </div>
+    var fromAuto = false;
 
-                        <div class="col-sm-12 col-lg-4">
-                            <label for="email">Email</label>
-                            <input type="email" name="email" id="email" pattern=".+@.+.\.[a-zA-Z]{2,4}" required>
-                        </div>
-                    </div>
+    function showCountryConfirm(foundName) {
+        var note = document.getElementById("countryConfirm");
+        if (!document.getElementById("country").value) {
+            note.hidden = true;
+            return;
+        }
+        note.hidden = false;
+        note.textContent = foundName
+            ? "We found " + foundName + ". Confirm this is your country."
+            : "Confirm this is your country.";
+    }
 
-                    <div class="row">
-                        <div class="col-sm-12 col-lg-4">
-                            <label for="country">Select Country</label>
-                            <select class="select-two" value="GH" name="country" id="country">
-                                <option value="">Select a country</option>
-                                <option value="CA">Canada</option>
-                                <option value="CI">Cote D'Ivoire</option>
-                                <option value="FR">France</option>
-                                <option value="GB">England</option>
-                                <option value="GH">Ghana</option>
-                                <option value="DE">Germany</option>
-                                <option value="IN">India</option>
-                                <option value="IT">Italia</option>
-                                <option value="LT">Lithuania</option>
-                                <!--                                <option value="NG">Nigeria</option>
-                                                                <option value="NL">Netherlands</option>
-                                                                <option value="PL">Poland</option>
-                                                                <option value="PT">Portugal</option>-->
-                                <option value="ES">Spain</option>
-                                <!--<option value="ZA">South Africa</option>-->
-                                <option value="US">United States of America</option>
-                            </select>
-                        </div>
+    $("#country").on("change", function () {
+        refreshJoin();
+        if (!fromAuto) {
+            showCountryConfirm(null);
+        }
+    });
+    $("#checkbox").on("click", refreshJoin);
 
+    fetch("https://ipwho.is/").then(function (response) {
+        return response.json();
+    }).then(function (data) {
+        if (!data || !data.success || !data.country_code) {
+            return;
+        }
+        var select = document.getElementById("country");
+        if (select.value) {
+            return;
+        }
+        var code = String(data.country_code).toUpperCase();
+        var known = false;
+        for (var i = 0; i < select.options.length; i++) {
+            if (select.options[i].value === code) {
+                known = true;
+                break;
+            }
+        }
+        fromAuto = true;
+        select.value = known ? code : "OTHER";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+        fromAuto = false;
+        showCountryConfirm(data.country || code);
+    }).catch(function () {});
 
-                        <div class="col-sm-12 col-lg-4">
-                            <label for="regione" id="regione" placeholder="Region">Region</label>
-                            <select name="admin1" id="admin1">
-                            </select>
-                        </div>
-                        <div class="col-sm-12 col-lg-4">
-                            <label for="city" id="citylshow" placeholder="$cityl">City</label>
-                            <select name="city" id="city">
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="row type">
-                        <div class="col-sm-12 col-lg-3 pass">
-                            <input type="password" name="password" id="password" oninvalid="this.setCustomValidity('$cj_ms_pass')"  onchange="this.setCustomValidity('')" placeholder="Password" required>
-                        </div>
-                        <div class="col-sm-12 col-lg-4 ct r3">
-                            <label class="radio-label"><input type="radio" name="type" id="type" value="Private">Private Person</label>
-                            <label class="radio-label"><input type="radio" name="type" d="type" value="Business">Business</label>
-                        </div>
-
-                        <div class="col-sm-12 col-lg-5 ct r3" id="company-details" style="display: none;">
-                            <label class="checkbox-label"><input type="radio" name="company-type" id="company-type" value="Freelance">Freelance</label>
-                            <label class="checkbox-label"><input type="radio" name="company-type" id="company-type" value="Company">Company</label>
-                            <label class="checkbox-label"><input type="radio" name="company-type" id="company-type" value="Agency">Agency</label>
-                        </div>
-
-
-                    </div>
-
-                    <div class="row terms">
-                        <div class="col-12 col-lg-12">
-                            <label for="checkbox"><input id="checkbox" type="checkbox" required /> I have read and agree to these <a href="#" onclick="tmodaldisplay('termsModal')">Terms and conditions</a>.</label>
-                        </div>
-
-                        <div class="col-12 col-lg-12">
-                            <!-- input type="submit" id="jointthek" value="Join the Club" required -->
-                            <button type="submit" id="jointthek" value="Join the Club" required> Join the Club</button>
-                        </div>
-                    </div>
-                    <input type="hidden" id="duty" value="consumer" />
-                </form>
-            </div>
-            <script>
-                // disable country city change from the start
-                var cityChange = false;
-                var admin1Change = false;
-                var countryChange = false;
-                // compay options show
-                var typeRadio = document.getElementsByName('type');
-                var companyDetails = document.getElementById('company-details');
-                var companyTax = document.getElementById('company-tax');
-                for (var i = 0; i < typeRadio.length; i++) {
-                    typeRadio[i].addEventListener('click', function () {
-                        if (this.value === 'Business') {
-                            companyDetails.style.display = '';
-                        } else {
-                            companyDetails.style.display = 'none';
-                        }
-                    });
+    $("#tthekjoin").on("submit", function (e) {
+        e.preventDefault();
+        if (!registrationAllowed()) {
+            refreshJoin();
+            return;
+        }
+        var data = {
+            country: document.getElementById("country").value,
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value
+        };
+        $.ajax({
+            type: "POST",
+            url: "users/userRegistration",
+            data: JSON.stringify(data),
+            dataType: "json",
+            contentType: "application/json",
+            success: function (data) {
+                if (data.error) {
+                    alert(data.message);
+                    return;
                 }
+                window.location.href = "/login";
+            },
+            error: function () {
+                alert("Could not create the account. Try again.");
+            }
+        });
+    });
 
+    function tmodaldisplay(modalId) {
+        var modal = document.getElementById(modalId);
+        var closers = modal.getElementsByClassName("close");
+        modal.style.display = "block";
+        for (var i = 0; i < closers.length; i++) {
+            closers[i].onclick = function () {
+                modal.style.display = "none";
+            };
+        }
+        window.onclick = function (event) {
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+        };
+    }
+</script>
 
-                // Start select 2 functions - country - region - comune and city
-                $(document).ready(function () {
-
-                    var city = $("#city").select2({
-
-                        placeholder: 'City',
-                        ajax: {
-                            //url: backendBasePath + 'ajax?f=language',
-                            url: '/ajax/cityList',
-                            dataType: 'json',
-                            data: function (params) {
-                                if ($("#admin1").val() === null || $("#admin1").val() === "") {
-                                    alert("Select Region First");
-                                    // Disable the city select box to prevent further interaction
-                                    $("#city").prop("disabled", true);
-
-                                    // Optionally, you could clear the select2 input
-                                    $("#city").val(null).trigger('change');
-
-                                    return; // Prevent the ajax call from being made
-                                }
-                                var query = {
-                                    search: params.term, //cosa utente sta cercando al
-                                    country: $('#country').val(),
-                                    admin1: $('#admin1').val(),
-                                    page: params.page || 1
-                                };
-                                // Query parameters will be ?search=[term]&page=[page]
-                                return query;
-                            },
-                            processResults: processResults,
-                            error: errorHandler1
-                                    //error: errorHandler1
-                        }
-                    }).on("change", function (e) {
-                        if (!cityChange) {
-                            $("#jointthek").prop("disabled", false);
-                            $("#city").parent().children()[2].classList.remove("redlight");
-                        }
-                    });
-                    var admin1 = $("#admin1").select2({
-                        placeholder: 'Region',
-                        ajax: {
-                            //url: backendBasePath + 'ajax?f=language',
-                            url: '/ajax/regionList?admin1',
-                            dataType: 'json',
-                            data: function (params) {
-
-                                var query = {
-                                    search: params.term, //cosa utente sta cercando al
-                                    country: $('#country').val(),
-                                    page: params.page || 1
-                                };
-                                // Query parameters will be ?search=[term]&page=[page]
-                                return query;
-                            },
-                            processResults: processResults,
-                            error: errorHandler1
-                                    //error: errorHandler1
-                        }
-                    }).on("change", function (e) {
-                        if (!countryChange) {
-                            $("#city").prop("disabled", false);
-                            $('#city').select2("open");
-                            $("#admin1").parent().children()[2].classList.remove("redlight");
-                        }
-
-                    });
-
-                    // mash up submision
-                    $("#tthekjoin").on('submit', function (e) {
-                        e.preventDefault();
-                        const data = {
-                            name: document.getElementById("name").value,
-                            surname: document.getElementById("lname").value,
-                            email: document.getElementById("email").value,
-                            country: document.getElementById("country").value,
-                            geoname_cid: document.getElementById("city").value,
-                            type: document.getElementById("type").value,
-                            password: document.getElementById("password").value,
-                            consumer: "1"
-                        };
-                        $.ajax({
-                            type: 'POST',
-                            url: "users/userRegistration",
-                            data: JSON.stringify(data),
-                            dataType: 'json',
-                            contentType: false,
-                            processData: false,
-                            success: function (data) {
-                                if (data.error) {
-                                    errorHandler2(data);
-                                } else {
-                                    alert(data.message);
-                                    window.location.href = "/login";
-                                }
-                            },
-                            error: errorHandler1
-                        });
-                    });
-
-                    //accept terms and conditions
-
-                    $('#checkbox').click(function (e) {
-                        if ($(this).is(":checked")) {
-                            $("#jointthek").addClass("greenlight");
-                            $("#jointthek").prop("disabled", false);
-                        } else {
-                            $("#jointthek").removeClass("greenlight");
-                            $("#jointthek").prop("disabled", true);
-                        }
-                    });
-                });
-                var country = $('#country').select2()
-                        .on("change", function (e) {
-                            countryChange = true;
-                            $('#city').val(null).trigger("change");
-                            $('#admin1').val(null).trigger("change");
-                            $('#admin1').select2("open");
-                            countryChange = false;
-                            $("#country").parent().children()[2].classList.remove("redlight");
-                        });
-                $(document).on('select2:open', () => {
-                    document.querySelector('.select2-search__field').focus();
-                });
-                //Email check error
-                //event listener
-                document.getElementById("email").addEventListener("change", checkEmail);
-                //input.addEventListener("change", checkEmail);
-
-
-                var invalidmail = false;
-                function checkEmail() {
-                    var email_value = $("#email").val();
-                    $.ajax({
-                        url: "curry.php?f=email",
-                        dataType: 'json',
-                        data: {
-                            email: email_value
-                        },
-                        success: function (data) {
-                            if (data.duplicate) {
-                                alert(data.message);
-                                $("#email").addClass("redlight");
-                                $("#jointthek").removeClass("greenlight");
-                            } else {
-                                $("#email").removeClass("redlight");
-                            }
-                            invalidmail = data.duplicate;
-                            $("#jointthek").prop("disabled", data.duplicate);
-                        }
-                    });
-                }
-
-                function errorHandler2(data) {
-                    if (data.error) {
-                        alert(data.message);
-                        $("#" + data.markRed).parent().children()[2].classList.add("redlight");
-                        $("#" + data.markRed).addClass("redlight");
-                        $("#jointthek").prop("disabled", data.error);
-                        $("#jointthek").removeClass("greenlight");
-                        $("#jointthek").prop("disabled", true);
-                        return {results: []};
-                    }
-
-                }
-
-
-                function processResults(data, page) {
-                    errorHandler2(data);
-                    return {results: data.results, pagination: data.pagination};
-                }
-
-                function  errorHandler1(jqXHR, status, error) {
-                    if (status === "abort") {
-                        return {results: []};
-                    }
-                    console.log(error + ": " + jqXHR.responseText);
-                    //alert("Bingo");
-                    return {results: []}; // Return dataset to load after error
-                }
-
-
-                /* additional info handler */
-                // When the user clicks on element, open the popup
-                function learnMore(more) {
-                    var popup = document.getElementById(more);
-                    popup.classList.toggle("show");
-                }
-
-
-            </script>
-
-            <div id="typeModal" class="tmodal">
-                <!-- Modal content -->
-                <div class="tmodal-content">
-                    <div class="tmodal-header">
-                        <span class="close">&times;</span>
-                        <h2>Type of Account</h2>
-                    </div>
-                    <div class="tmodal-body">
-                        <p>
-                            <span class="heading">
-                                <span class="ti-user"> </span>Private Person Account</span>
-                            <br>This account will give you access to all services aimed at private and consumer tailored solutions. 
-                                Mostly such services will be of no good to business who tend to use the solutions for work.
-                        </p>
-
-                        <p>
-                            <span class="heading">
-                                <span class="ti-briefcase"> </span>Business Account</span>
-                            <br>This account will give you access to all services aimed at businesses, you must select the company type. Due to the type of company you run,
-                                we will assess the necessity and needed adjustments for our solution to run according to your needs. 
-                                We will do our best to give 99% custom tailored needs, but we can't promise a 100%. 
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-
-
-            <div id="termsModal" class="tmodal">
+<div id="termsModal" class="tmodal">
                 <!-- Modal content -->
                 <div class="tmodal-content">
                     <div class="tmodal-header">
@@ -367,13 +188,13 @@
                         <h2>Terms & Conditions</h2>
                     </div>
                     <div class="tmodal-body">
-                        <p><span class="heading">Terms and Conditions of ttheK Club Subscription Service</span></p>
+                        <p><span class="heading">Terms and Conditions of the Loupi Club Subscription Service</span></p>
 
-                        Welcome to <strong>ttheK Club</strong>. These Terms and Conditions outline the rules and regulations for the use of our services. By subscribing to our services, you agree to these terms. Please read them carefully.</p>
+                        <p>Welcome to <strong>the Loupi Club</strong>. These Terms and Conditions outline the rules and regulations for the use of our services. By subscribing to our services, you agree to these terms. Please read them carefully.</p>
 
                         <p><span class="heading">1. Subscription Overview</span>
                             <ul>
-                                <li>By subscribing to <strong>ttheK Club</strong>, you gain full access to all services provided by the company.</li>
+                                <li>By subscribing to <strong>the Loupi Club</strong>, you gain full access to all services provided by the company.</li>
                                 <li>Other non-subscribed users may be required to pay individual service fees; however, as a subscriber, you will not be subject to these fees during your subscription period.</li>
                             </ul>
                         </p>
@@ -423,7 +244,7 @@
                         </p>
                         <p><span class="heading">7. Modifications to Services and Terms</span>
                             <ul>
-                                <li><strong>ttheK Club</strong> reserves the right to:
+                                <li><strong>the Loupi Club</strong> reserves the right to:
                                     <ul>
                                         <li>Modify or discontinue any services provided without prior notice.</li>
                                         <li>Update these Terms and Conditions. Continued use of the subscription service after such changes constitutes acceptance of the updated terms.</li>
@@ -440,26 +261,4 @@
                     </div>
                 </div>
             </div>
-            <script>
-                // Get the modal
-                function tmodaldisplay(modal) {
-                    var modal = document.getElementById(modal);
-                    // Get the <span> element that closes the modal
-                    var span = document.getElementsByClassName("close");
-                    // When the user clicks the button, open the modal
-                    modal.style.display = "block";
-                    // When the user clicks on <span> (x), close the modal
-                    var i;
-                    for (i = 0; i < span.length; i++) {
-                        span[i].onclick = function () {
-                            modal.style.display = "none";
-                        };
-                    }
-                    // When the user clicks anywhere outside of the modal, close it
-                    window.onclick = function (event) {
-                        if (event.target === modal) {
-                            modal.style.display = "none";
-                        }
-                    };
-                }
-            </script>
+            

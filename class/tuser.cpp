@@ -15,9 +15,11 @@
 #include "rbk/misc/b64.h"
 #include <QCryptographicHash>
 #include <crypt.h>
+#include <mutex>
+#include <type_traits>
+#include <unordered_map>
 
 extern DB* mainDB;
-extern DB* dbGeonames;
 using namespace std;
 
 // vectorV2<DiterUser> DiterUser::getAdminAndManager() {
@@ -65,10 +67,15 @@ string TUser::getFullName() const {
 
 void TUser::fromRow(const SqlRowV2& row) {
 	row.rq("type", type);
-	row.rqe("duty", duty);
+	{
+		u32 dutyRaw = 0;
+		row.rq("duty", dutyRaw);
+		duty = static_cast<Duty>(dutyRaw);
+	}
 	row.rq("id", id);
 	row.rq("status", status);
 	row.rq("email", email);
+	row.rq("country", country);
 	row.rq("name", name);
 	row.rq("surname", surname);
 	row.rq("geoname_cid", geoname_cid);
@@ -88,15 +95,19 @@ SqlComposer TUser::toRow(const QString* password) const {
 	c.push("name", name);
 	c.push("surname", surname);
 	c.push("email", email);
+	c.push("country", country);
 	if (password) {
 		c.push({{"hashed"}, SScol::Value{base64this(crypt2(email, *password)).toStdString(), true}});
 	}
 	c.push("status", status);
 	c.push("type", type);
+	c.push("duty", static_cast<u32>(duty));
 	c.push("geoname_cid", geoname_cid);
 	c.push("geoname_cid_temporary", geoname_cid_temporary);
 	c.push("phone", phone);
-	//c.push("stripeNextInvoice", stripeNextInvoice);
+	c.push("notes", "");
+	c.push("stripeCustomerId", stripeCustomerId);
+	c.push("stripeSubscriptionId", stripeSubscriptionId);
 	return c;
 }
 
@@ -231,27 +242,88 @@ DiterUserPtr TUser::fromSession(const std::string& sessionId) {
 	return user;
 }
 
+namespace {
+struct LoginWindow {
+	int    count = 0;
+	qint64 start = 0;
+};
+std::mutex                                  loginMutex;
+std::unordered_map<std::string, LoginWindow> loginWindows;
+constexpr int                                loginCap      = 8;
+constexpr qint64                             loginWindowMs = 15 * 60 * 1000;
+
+QByteArray loginDummyHash() {
+	return QByteArray(81, 'x');
+}
+
+std::string loginKey(const QString& email) {
+	return email.trimmed().toLower().toStdString();
+}
+
+bool loginLimited(const QString& email) {
+	std::lock_guard<std::mutex> lock(loginMutex);
+	auto                        now = QDateTime::currentMSecsSinceEpoch();
+	auto                        it  = loginWindows.find(loginKey(email));
+	if (it == loginWindows.end()) return false;
+	if (now - it->second.start > loginWindowMs) return false;
+	return it->second.count >= loginCap;
+}
+
+void noteLoginFailure(const QString& email) {
+	std::lock_guard<std::mutex> lock(loginMutex);
+	if (loginWindows.size() > 10000) loginWindows.clear();
+	auto  now    = QDateTime::currentMSecsSinceEpoch();
+	auto& window = loginWindows[loginKey(email)];
+	if (window.start == 0 || now - window.start > loginWindowMs) {
+		window.start = now;
+		window.count = 1;
+		return;
+	}
+	window.count += 1;
+}
+
+void clearLoginFailures(const QString& email) {
+	std::lock_guard<std::mutex> lock(loginMutex);
+	loginWindows.erase(loginKey(email));
+}
+} // namespace
+
 ErrorCode TUser::login(const QString& _email, const QString& password) {
+	const bool limited = loginLimited(_email);
 	SqlComposer c(mainDB);
 	c.setTable("user");
 	c.where->push("email", _email);
 	auto row = mainDB->queryCacheLine2(c.composeSelectAll(), conf().devel.sqlCache, false);
 	if (row.empty()) {
-		errorCode = ErrorCode::invalidEmail;
-		userAuditTrail(getId(), F("user {} FAILED login", _email), errorCode);
-		return errorCode;
-	}
-
-	auto hashed = row["hashed"];
-	if (!verifyPassword(_email, password, hashed)) {
+		verifyPassword(_email, password, loginDummyHash());
+		if (!limited) noteLoginFailure(_email);
 		errorCode = ErrorCode::invalidPassword;
 		userAuditTrail(getId(), F("user {} FAILED login", _email), errorCode);
 		return errorCode;
 	}
 
+	auto hashed = row["hashed"];
+	if (!verifyPassword(_email, password, hashed) || limited) {
+		if (!limited) noteLoginFailure(_email);
+		errorCode = ErrorCode::invalidPassword;
+		userAuditTrail(getId(), F("user {} FAILED login", _email), errorCode);
+		return errorCode;
+	}
+
+	fromRow(row);
+	// The same account is used on the club and, for team members, on the organisation.
+	auto dutyRank = static_cast<int>(getDuty());
+	if (dutyRank < 1 || dutyRank > 7) {
+		noteLoginFailure(_email);
+		logged    = false;
+		errorCode = ErrorCode::invalidPassword;
+		userAuditTrail(getId(), F("user {} FAILED login", _email), errorCode);
+		return errorCode;
+	}
+
+	clearLoginFailures(_email);
 	errorCode = ErrorCode::ok;
 	logged    = true;
-	fromRow(row);
 	if (!conf().devel.noAuditTrailOnLogin) {
 		userAuditTrail(getId(), F("user {} SUCCESSFULL login", _email), errorCode);
 	}
@@ -284,25 +356,39 @@ void TUser::logout() {
 }
 
 ErrorCode TUser::fromJson(const boost::json::object& json) {
-	name        = asString(json.at("name"));
-	surname     = asString(json.at("surname"));
-	bool okay   = false;
-	geoname_cid = QS(json.at("geoname_cid")).toUInt(&okay);
-	if (!okay) {
-		throw HttpException("Seems you live on the moon");
+	if (auto it = json.find("name"); it != json.end() && it->value().is_string()) {
+		name = asString(it->value());
+	}
+	if (auto it = json.find("surname"); it != json.end() && it->value().is_string()) {
+		surname = asString(it->value());
+	}
+	if (auto it = json.find("geoname_cid"); it != json.end()) {
+		auto raw = QS(it->value());
+		if (!raw.isEmpty()) {
+			bool okay   = false;
+			geoname_cid = raw.toUInt(&okay);
+			if (!okay) {
+				throw HttpException("Seems you live on the moon");
+			}
+		}
 	}
 	email = QS(json.at("email")).trimmed();
-	//duty  = magic_enum::fromString<TUser::Duty>(QS(json, "duty"));
-	type = magic_enum::fromString<TUser::Type>(QS(json, "type"));
+	if (auto it = json.find("country"); it != json.end()) {
+		country = QS(it->value()).trimmed().toStdString();
+	}
+	if (auto it = json.find("type"); it != json.end() && it->value().is_string()) {
+		type = magic_enum::fromString<TUser::Type>(QS(it->value()));
+	}
+	if (type == Type::NA || type == Type::invalid) {
+		type = Type::Private;
+	}
 	return ErrorCode::ok;
 }
 
 void TUser::deleteUser() {
-	auto sql = F("DELETE FROM user_has_container WHERE userId = {}", id);
-	mainDB->query(sql);
-
-	sql = F("DELETE FROM user WHERE id = {}", id);
-	mainDB->query(sql);
+	mainDB->query(F("DELETE FROM payments WHERE userId = {}", id));
+	mainDB->query(F("DELETE FROM user_has_product WHERE user_id = {}", id));
+	mainDB->query(F("DELETE FROM user WHERE id = {}", id));
 
 	userAuditTrail(getId(), F("user {} deleted", email), ErrorCode::ok);
 }
@@ -345,13 +431,20 @@ TUser& TUser::createUser(TUser& user, const QString& password) const {
 
 //without using a user manager to create
 void TUser::userRegistration(const QString& password) {
-	{
-		//check if the user already exists
-		if (exists(email)) {
-			errorCode = ErrorCode::emailAlreadyExists;
-			userAuditTrail(getId(), F("blocked user {} creation", email), errorCode);
-			//return null;
-		}
+	duty = Duty::consumer;
+	type = Type::Private;
+	if (email.trimmed().isEmpty() || !email.contains("@")) {
+		errorCode = ErrorCode::invalidEmail;
+		return;
+	}
+	if (password.trimmed().size() < 8) {
+		errorCode = ErrorCode::invalidPassword;
+		return;
+	}
+	if (exists(email)) {
+		errorCode = ErrorCode::emailAlreadyExists;
+		userAuditTrail(getId(), F("blocked user {} creation", email), errorCode);
+		return;
 	}
 
 	status = Status::enabled;
@@ -407,8 +500,6 @@ void DiterAdmin::initialAdminSetup(const QStringAdt& _email, const QString& pass
 		duty   = Duty::sudosu;
 		type   = Type::Manager;
 		email  = _email;
-		duty   = Duty::sudosu;
-		type   = Type::Manager;
 		status = Status::enabled;
 		createUser(*this, password);
 	} else {
@@ -492,7 +583,7 @@ void TUser::set2FAEnabled() {
 	SqlComposer c(mainDB);
 	c.setTable("user");
 	c.where->push("id", id);
-	c.push("is_verified_OTP", is_verified_email);
+	c.push("is_verified_OTP", is_verified_OTP);
 	mainDB->query(c.composeUpdate());
 }
 
@@ -550,19 +641,17 @@ bool TUser::usageOk(bool redirect) const {
 	}
 
 	if (!isEnabled2Fa()) {
-		//we allow the access to enable2FA_P2 and enable2FA_P3
-		if (path == "enable2FA_P2" || path == "enable2FA_P3") {
+		if (path == "enable2FA_P2" || path == "enable2FA_P3" || path == "verify2FA") {
 			return true;
 		}
-		QString target = "verify2FA";
-		return !redirectIfMismatch(path, target, redirect);
+		// The panel keeps asking until two-factor sign-in is on.
 	}
 
-	if (!isSubscriptionActive()) {
-		if (path == "enableSubscription" || path == "checkSubscription") {
+	if (static_cast<int>(getDuty()) >= 7 && !isSubscriptionActive()) {
+		if (path == "subs" || path == "enableSubscription" || path == "checkSubscription" || path == "investors") {
 			return true;
 		}
-		dk().payload->redirect("/enableSubscription");
+		dk().payload->redirect("/subs");
 		return false;
 	}
 
@@ -590,6 +679,14 @@ std::string TUser::getStripeCustomerId() {
 	return stripeCustomerId;
 }
 
+std::string TUser::storedCustomerId() const {
+	return stripeCustomerId;
+}
+
+std::string TUser::storedSubscriptionId() const {
+	return stripeSubscriptionId;
+}
+
 void TUser::setSubscriptionValidUntil(const i64& newSubscriptionValidUntil) {
 	subscriptionValidUntil = newSubscriptionValidUntil;
 
@@ -610,34 +707,13 @@ void TUser::setStripeSubscriptionId(std::string_view stripeSubscriptionId_) {
 }
 
 TUser::GeoInfo TUser::getGeoInfo(bool temporary) const {
-	GeoInfo           geo;
-	static const auto base = R"(
-SELECT g.name as cityName, a.name as region , g.country
-FROM geonames.geoname as g
-JOIN geonames.admin1CodesAscii as a ON a.country = g.country AND a.admin1 = g.admin1
-WHERE g.geonameid = )";
-	string            sql;
-	if (temporary) {
-		if (!geoname_cid_temporary) {
-			return {};
-		}
-		sql = base + to_string(geoname_cid_temporary);
-	} else {
-		sql = base + to_string(geoname_cid);
+	(void)temporary;
+	GeoInfo geo;
+	if (country.empty()) {
+		return geo;
 	}
-	auto row = dbGeonames->queryCacheLineV2(sql, 3600, false);
-	geo.set  = true;
-
-	if (row.empty()) {
-		geo.city    = "invalid city";
-		geo.region  = "invalid region";
-		geo.country = "invalid country";
-	} else {
-		row.rq("cityName", geo.city);
-		row.rq("region", geo.region);
-		row.rq("country", geo.country);
-	}
-
+	geo.set     = true;
+	geo.country = country;
 	return geo;
 }
 

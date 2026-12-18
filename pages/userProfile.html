@@ -233,18 +233,9 @@
             dataType: 'json'
         }).done(function (res) {
             if (res.success) {
-                const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-                console.log(timeZone);
-
-                const timestamp = 1695210400000; //(in milliseconds !)
-                const localDate = new Date(timestamp);
-
-                const formattedDate = localDate.toLocaleString();
-
-                console.log(formattedDate);
-
+                alert(new Date(res.ts * 1000).toLocaleString());
             } else {
-                alert("Something went wrong, sorry we are already fixing it!");
+                alert(res.message || "No upcoming payment.");
             }
         }).fail(function (jqXHR, msg) {
             alert("Impossible to comunicate with our server!");

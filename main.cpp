@@ -11,6 +11,7 @@
 #include <rbk/misc/QCommandLineParserV2.h>
 #include "rbk/caching/apcu2.h"
 #include "class/stripe.h"
+#include <QLockFile>
 
 const QCoreApplication* applicationP = nullptr;
 
@@ -29,11 +30,11 @@ int main(int argc, char* argv[]) {
 	QCoreApplication application(argc, argv);
 	applicationP = &application;
 
-	QCoreApplication::setApplicationName("ttheKClub");
+	QCoreApplication::setApplicationName("Loupi Club");
 	QCoreApplication::setApplicationVersion("0.1");
 
 	QCommandLineParserV2 parser;
-	parser.setApplicationDescription("ttheKClub");
+	parser.setApplicationDescription("the Loupi Club");
 	parser.addHelpOption();
 	parser.addVersionOption();
 	parser.addOption({"ListenOn", "set to enable HTTP handler"});
@@ -64,7 +65,8 @@ int main(int argc, char* argv[]) {
 		Test();
 	}
 
-	checkFileLock("ttheKClub.lock");
+	auto processLock = checkFileLock("loupiClub.lock");
+	(void)processLock;
 	checkInitialSetup();
 	if (parser.isSet("ListenOn")) {
 		tv.emplace_back(std::thread(listeningLoop));

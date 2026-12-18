@@ -1,2 +1,2 @@
-# clubttheK
-ttheK Club Portal
+# the Loupi Club
+Membership club portal

@@ -2,7 +2,7 @@
     Created on : Aug 1, 2024, 4:14:05 PM
 */
 
-/* ttheK Join Club css 
+/* the Loupi Club join css 
  form fields centering */
 
 @import url("https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@300;400;500;600&display=swap");
@@ -101,9 +101,11 @@ body::before {
 }
 
 html, body {
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
+    width: 100%;
+    min-height: 100%;
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
 
@@ -158,13 +160,29 @@ html, body {
     text-align: center;
 }
 
-#tthek_L_white {
-    max-width: 100px;
+.club-mark {
+    margin: 0;
+    color: #fff;
+    font-weight: 700;
+    font-size: 32px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1;
+    width: auto;
+    max-width: none;
 }
 
 .logo {
     text-align: center;
-    width: 80px;
+    width: auto;
+}
+
+.join-note {
+    text-align: center;
+}
+
+.join-note a {
+    color: #fff;
 }
 
 
@@ -369,6 +387,14 @@ p {
     padding: 0px;
 }
 
+.country-lock {
+    color: #fff;
+    background: #8b1e1e;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin: 8px 0 0;
+}
+
 #jointthek {
     width: fit-content;
     padding: 10px 15px;
@@ -558,12 +584,13 @@ img.init-logo {
 
 @media (max-width: 767px) {
     .row input, .row select {
-        padding: 5px;
+        padding: 0 16px;
+        max-width: 100%;
     }
 
     body {
         padding: 0;
-        background: linear-gradient(180deg, var(--body-primary), #fff);
+        background: #000;
     }
 
     /*
@@ -572,8 +599,8 @@ img.init-logo {
         width: 100%;
     }*/
     .row label {
-        font-size: 20px;
-        margin: 20px 5px 10px 0;
+        font-size: 14px;
+        margin: 0 0 6px;
     }
     .form-container {
         flex-direction: column;
@@ -608,13 +635,13 @@ img.init-logo {
     }
 
     .container {
-        overflow-y: scroll;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        margin: 0px;
-        border-radius: 0px;
-        height: 100vh;
+        overflow: visible;
+        display: block;
+        margin: 24px auto 40px;
+        border-radius: 0;
+        height: auto;
+        min-height: 0;
+        max-width: calc(100% - 32px);
     }
 }
 
@@ -652,7 +679,7 @@ img.init-logo {
         width: 100%;
     }
     .container {
-        height: 100vh;
+        height: auto;
     }
 }
 

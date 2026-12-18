@@ -37,15 +37,7 @@ std::string defaultHeader() {
 }
 
 void checkInitialUserExists() {
-	auto sql = "SELECT COUNT(*) as c FROM user"s;
-	auto c   = mainDB->queryCacheLine2(sql, conf().devel.sqlCache, true).rq<uint>("c");
-	if (c == 0) {
-		dk().reset();
-		DiterAdmin admin;
-		auto       pass = genPasswordQS(22);
-		admin.initialAdminSetup(conf().mainAdmin, pass);
-		filePutContents(F8("{} : {}\n", conf().mainAdmin, pass), "login.plain", true);
-	}
+	// The super admin is inserted before the app starts. An empty user table must not mint one.
 }
 
 void cacheWrite(const QStringAdt& key, const QByteAdt& value, u64 expireAfter) {

@@ -3,9 +3,15 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" style="">
-        <title>ttheK Club</title>
-
-        <link href="{{BASE_PATH}}css/interface.css" rel="stylesheet">
+        <title>the Loupi Club</title>
+        <script>
+            try {
+                if (localStorage.getItem("loupi-theme") === "light") {
+                    document.documentElement.classList.add("light-mode");
+                }
+            } catch (e) {}
+        </script>
+        <link href="{{BASE_PATH}}css/interface.css?v=club2" rel="stylesheet">
         <script src="{{BASE_PATH}}js/jquery.min.js"></script>
         <script src="{{BASE_PATH}}js/interface.js"></script>
         <script src="{{BASE_PATH}}js/dynamicInterface.js"></script>

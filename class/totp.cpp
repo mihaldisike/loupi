@@ -43,7 +43,7 @@ std::string genTOTPUri(TUser* user) {
 	bj::object json;
 	json["EMAIL"]  = user->getEmail().replace("@", "%40").toStdString();
 	json["SECRET"] = genBase32Secret(user);
-	json["ISSUER"] = "tthek.com";
+	json["ISSUER"] = "LoupiClub";
 	string skel    = R"(otpauth://totp/{{ISSUER}}:{{EMAIL}}?secret={{{SECRET}}})";
 	string uri     = mustache(skel, json);
 	return uri;

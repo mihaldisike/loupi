@@ -23,7 +23,7 @@
 }
 
 
-input {
+input, select.country {
     height: 40px;
     display: flex;
     max-width: 80%;
@@ -40,13 +40,30 @@ input {
 
 }
 
+label[for="country"] {
+    color: #fff;
+    font-size: 14px;
+}
+
+select.country {
+    max-width: 80%;
+}
+
 input.login-button {
     padding: 0 20px 0 20px;
 
 }
 
-.container #tthek_L_white {
-    width: 8em;
+.club-mark {
+    margin: 0 0 18px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 28px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1;
+    width: auto;
+    max-width: none;
 }
 
 body {
@@ -79,8 +96,10 @@ body {
 
 
 html, body {
-    /*width: 100vw;*/
-    overflow: hidden;
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
 .sidebar {
@@ -177,8 +196,8 @@ html, body {
 }
 
 @media screen and (max-width: 700px) {
-    .container #tthek_L_white {
-        width: 5em;
+    .club-mark {
+        font-size: 24px;
     }
     .button {
         font-size: 4.5vmin;

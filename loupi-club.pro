@@ -5,6 +5,10 @@ CONFIG += c++2b cmdline
 WITH_BOOST_BEAST = true
 WITH_SODIUM = true
 WITH_SSL = true
+WITH_Jemalloc = true
+withMinCurl = true
+withQrCode = true
+withAPCU = true
 
 include(rbk/rbk.pri)
 exists(local.pri){
@@ -29,6 +33,7 @@ SOURCES += \
         class/adminfunction.cpp \
         class/datakart.cpp \
         class/geoname.cpp \
+        class/pageview.cpp \
         class/panelfunction.cpp \
         class/stripe.cpp \
         class/totp.cpp \
@@ -48,6 +53,7 @@ HEADERS += \
     class/adminfunction.h \
     class/datakart.h \
     class/geoname.h \
+    class/pageview.h \
     class/panelfunction.h \
     class/stripe.h \
     class/totp.h \
@@ -70,3 +76,7 @@ RESOURCES += \
     db.qrc
 
 INCLUDEPATH += $$PWD/cotp/src/
+
+exists(local.pri){
+    include(local.pri)
+}

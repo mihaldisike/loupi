@@ -14,13 +14,15 @@
 
 BOOST_DESCRIBE_STRUCT(SMTP, (), (server, user, password))
 
+BOOST_DESCRIBE_STRUCT(PaddleConf, (), (clientToken, environment, monthlyPriceId, yearlyPriceId, apiKey, webhookSecret))
+
 BOOST_DESCRIBE_STRUCT(Http, (BeastConf), (basePath))
 
 BOOST_DESCRIBE_STRUCT(Devel, (), (sqlCache, cacheBusterOn,useTestSubscription, logStackTrace, testMODE, deleteByEmail, develUser, noAuditTrailOnLogin))
 
 BOOST_DESCRIBE_STRUCT(DBMaintainance, (), (checkCongruency, refreshDBSchema))
 
-BOOST_DESCRIBE_STRUCT(Config, (), (dbConf, dbGeonamesConf, smtp, devel, pp, cryptKey, mainAdmin, userSessionTTL, spamConf, dbMaintainance, http, stripeKey))
+BOOST_DESCRIBE_STRUCT(Config, (), (dbConf, smtp, devel, pp, cryptKey, mainAdmin, userSessionTTL, spamConf, dbMaintainance, http, stripeKey, paddle, orgAppUrl))
 
 namespace boost {
 namespace json {

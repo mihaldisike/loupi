@@ -59,17 +59,20 @@ body {
     flex-direction: column;
     padding: 1em 1em;
     width: 100%;
-    height: 100vh;
-    overflow: hidden;
+    min-height: 100vh;
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
 
 .container {
     background-color: var(--body-primary);
     max-width: 1240px;
-    height: 95vh;
-    display: inline;
-    overflow: hidden;
+    height: auto;
+    min-height: 0;
+    display: block;
+    overflow: visible;
     width: 100%;
     border-radius: 20px;
     font-size: 15px;
@@ -138,8 +141,16 @@ html, body {
     text-align: center;
 }
 
-#tthek_L_white {
-    max-width: 100px;
+.club-mark {
+    margin: 0 auto 12px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 32px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1;
+    width: auto;
+    max-width: none;
 }
 
 .logo {
@@ -147,9 +158,13 @@ html, body {
 }
 
 
-#FA_QrSVG {
-    width: 300px;
+#FA_QrSVG,
+.half svg,
+textarea {
+    width: min(300px, 100%);
+    max-width: 100%;
     border-radius: 14px;
+    box-sizing: border-box;
 }
 
 .half {
@@ -207,8 +222,8 @@ html, body {
 }
 
 @media screen and (max-width: 700px) {
-    .container #tthek_L_white {
-        width: 5em;
+    .club-mark {
+        font-size: 26px;
     }
     .verfication-section {
         display: block;

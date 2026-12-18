@@ -48,5 +48,6 @@ void activateSubscription(PMFCGI& status, Payload& payload);
 //void createCheckoutSession ();
 
 void stripeSubscriptionCheck();
+void paddleWebhook(PMFCGI& status, Payload& payload);
 
 #endif // STRIPE_H

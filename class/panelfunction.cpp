@@ -1,5 +1,7 @@
 #include "panelfunction.h"
 #include "boost/json.hpp"
+#include "rbk/HTTP/PMFCGI.h"
+#include <initializer_list>
 #include "class/datakart.h"
 #include "class/stripe.h"
 #include "class/tuser.h"
@@ -31,24 +33,42 @@ std::string panelHeader() {
                 <div class="">
                     {{{WHITE_LOGO}}}
                 </div>
+                <nav class="org-switch" aria-label="Apps">
+                    <a class="{{ORG_ON}}" href="/org">Org</a>
+                    <a class="{{SUBS_ON}}" href="/subs">Subs</a>
+                </nav>
                 {{{MANAGER_MENU_HEAD}}}
                 <div class="header-profile">
-                    <a href="/login">
-                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="12" cy="12" r="11" fill="red" stroke="white" stroke-width="2"/>
-                            <line x1="8" y1="8" x2="16" y2="16" stroke="white" stroke-width="2" stroke-linecap="round"/>
-                            <line x1="8" y1="16" x2="16" y2="8" stroke="white" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
-                    </a>
-
+                    <button type="button" class="theme-switch" id="theme-switch" aria-label="Switch to light">
+                        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>
+                        <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/></svg>
+                    </button>
+                    <a class="logout" href="/login">Log out</a>
                 </div>
+                <script>
+                (function () {
+                    var button = document.getElementById("theme-switch");
+                    if (!button) return;
+                    function paint() {
+                        var light = document.documentElement.classList.contains("light-mode");
+                        button.setAttribute("aria-label", light ? "Switch to dark" : "Switch to light");
+                    }
+                    paint();
+                    button.addEventListener("click", function () {
+                        var light = document.documentElement.classList.toggle("light-mode");
+                        try { localStorage.setItem("loupi-theme", light ? "light" : "dark"); } catch (e) {}
+                        paint();
+                    });
+                })();
+                </script>
+                {{{ROLE_SWITCH}}}
             </div>
             <div class="wrapper">
                 <div class="left-side">
                     <div class="side-wrapper">
                         <div class="side-title">Panorama</div>
                         <div class="side-menu">
-                            <a class="home" href="/index">
+                            <a class="home" href="/org">
                                 <svg viewBox="0 0 512 512">
                                     <g xmlns="http://www.w3.org/2000/svg" fill="currentColor">
                                         <path d="M0 0h128v128H0zm0 0M192 0h128v128H192zm0 0M384 0h128v128H384zm0 0M0 192h128v128H0zm0 0" data-original="#bfc9d1" />
@@ -56,28 +76,38 @@ std::string panelHeader() {
                                     <path xmlns="http://www.w3.org/2000/svg" d="M192 192h128v128H192zm0 0" fill="currentColor" data-original="#82b1ff" />
                                     <path xmlns="http://www.w3.org/2000/svg" d="M384 192h128v128H384zm0 0M0 384h128v128H0zm0 0M192 384h128v128H192zm0 0M384 384h128v128H384zm0 0" fill="currentColor" data-original="#bfc9d1" />
                                 </svg>
-                                Welcome
+                                Organization
                             </a>
+                            <a href="/subs">Subscriptions</a>
                             <!--                            <a class="equi" href="/equittheK">
                                                             {{{WHITE_LOGO}}}
-                                                            EquittheK
+                                                            Equi
                                                             <span class="notification-number updates">3</span>
                                                         </a>
                                                         <a class="digi" href="/digittheK">
                                                             {{{DIGI_LOGO}}}
-                                                            Digi ttheK
+                                                            Digi
                                                             <span class="notification-number updates">3</span>
                                                         </a>
                                                         <a class="tepo" href="/tepottheK">
                                                             {{{TEPO_LOGO}}}
-                                                            Tepo ttheK
+                                                            Tepo
                                                             <span class="notification-number updates">3</span>
                                                         </a>
                                                         <a class="hepo" href="/hepottheK">
                                                             {{{HEPO_LOGO}}}
-                                                            Hepo ttheK
+                                                            Hepo
                                                             <span class="notification-number updates">3</span>
                                                         </a>-->
+                        </div>
+                    </div>
+                    <div class="side-wrapper">
+                        <div class="side-title">Investors</div>
+                        <div class="side-menu">
+                            <a class="{{INVESTOR_ON}}" href="/investors">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 10h16v3H4z"/><path d="M6 13v5M18 13v5M8 10V7h8v3"/></svg>
+                                Investor seats
+                            </a>
                         </div>
                     </div>
                     <div class="side-wrapper">
@@ -95,6 +125,7 @@ std::string panelHeader() {
                     </div>
                 </div>
                 <div class="main-container">
+                {{{TWO_FACTOR_NOTE}}}
 
 	)"s;
 
@@ -116,23 +147,42 @@ std::string panelHeader() {
         </a>
 */
 
+	QString path;
+	if (dk().status) {
+		path = dk().status->url.path;
+	}
+	auto mark = [&](std::initializer_list<const char*> names) -> const char* {
+		for (auto name : names) {
+			if (path == name) {
+				return "is-active";
+			}
+		}
+		return "";
+	};
+
 	bj::object json;
 	json["DIGI_LOGO"]     = digiLogo();
 	json["TEPO_LOGO"]     = tepoLogo();
 	json["WHITE_LOGO"]    = whiteLogo();
+	json["ORG_APP_URL"]   = conf().orgAppUrl;
+	json["ORG_ON"]        = mark({"index", "", "org", "digittheK", "tepo", "hepo"});
+	json["SUBS_ON"]       = mark({"subs", "enableSubscription", "checkSubscription", "userBilling"});
+	json["INVESTOR_ON"]   = mark({"investors"});
 	json["PLUS_ICON"]     = plusIcon();
 	json["WEBWINDOW"]     = webwindow();
 	json["MAIL_ICON"]     = mailIcon();
 	json["ADD_USER_PLUS"] = addManageUserPlus();
 	json["USER_NAME"]     = dk().user->getName();
-    if (dk().user->isManager()){
-        json["MANAGER_MENU_HEAD"] = R"(
-            <div class="header-menu">
-            <a class="menu-link is-active" href="#">Manage Users</a>
-            <a class="menu-link notify" href="#">Manage Subscriptions</a>
-            </div>
-)";
-    }
+	json["ROLE_SWITCH"] = "";
+	auto dutyRank = static_cast<int>(dk().user->getDuty());
+	if (dk().user->isLogged() && dutyRank >= 1 && dutyRank < 7) {
+		json["ROLE_SWITCH"] = R"(<a class="role-switch" href="http://app.loupiorg.local/" aria-label="Switch to team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="9" r="2"/><circle cx="16" cy="9" r="2"/><path d="M3 18c.8-2 2.2-3 5-3s4.2 1 5 3M13 18c.6-1.6 1.8-2.5 3.5-2.5 1.4 0 2.6.6 3.5 2"/></svg></a>)";
+	}
+	json["TWO_FACTOR_NOTE"] = "";
+	if (dk().user->isLogged() && !dk().user->isEnabled2Fa()) {
+		json["TWO_FACTOR_NOTE"] = R"(<div class="twofa-nag">Two-factor sign-in is still off. Add it with a free authenticator app such as Aegis, Google Authenticator, or FreeOTP. There is no text-message charge. <a href="/verify2FA">Set it up now</a></div>)";
+	}
+	json["MANAGER_MENU_HEAD"] = "";
 
 	return mustache(html, json);
 }
@@ -159,57 +209,19 @@ std::string mailIcon() {
 }
 
 std::string digiLogo() {
-	return R"EOD(
-<svg id="tthek_Digi" data-name="tthek Digi" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205.77 205.77">
-<g id="logo_shape" data-name="logo shape">
-<g>
-<path class="digi" d="M51.61,54h81.09l-.03,.03s0,0,0,0l9.3-9.3H52.81c-6.33,5.45-11.75,11.92-16.03,19.15h26.41v123.62h9.59V55.85h-21.26l.09-1.85Z"/>
-<path class="digi" d="M39.51,156.85c-12.39-14.53-19.87-33.38-19.87-53.97,0-11.4,2.29-22.27,6.44-32.17,.98-2.34,2.06-4.62,3.24-6.84,3.76-7.05,8.73-13.5,14.28-19.15,15.07-15.35,36.06-24.88,59.27-24.88,20.54,0,39.33,7.46,53.83,19.81l-5.07,5.07-19.15,19.15-6.84,6.84-11.62,11.62-5.7,5.7v-17.32h-19.15v107.34c4.44,.8,9.02,1.22,13.7,1.22,1.83,0,3.65-.06,5.45-.19v-63.97l5.7-5.7,4.84,4.84,40.29,40.29c4.38-4.77,8.16-10.09,11.22-15.86l-37.98-37.98-4.84-4.84,25.16-25.16,6.84-6.84,10.34-10.34,8.81-8.81,4.86-4.86c-.52-.67-1.05-1.33-1.59-1.98-3.53-4.29-7.4-8.28-11.56-11.95C153.68,11.22,132.08,1.89,108.33,.64c-1.8-.09-3.62-.14-5.45-.14-4.65,0-9.22,.31-13.7,.91-2.3,.31-4.58,.69-6.84,1.15-6.64,1.35-13.04,3.35-19.15,5.92-15.43,6.49-28.43,16.16-38.92,28.91l-1.75,2.02c-1.82,2.2-2.28,2.97-3.91,5.32-4.12,5.96-7.62,12.37-10.42,19.15-.92,2.24-1.77,4.52-2.54,6.84C2.31,80.83,.5,91.65,.5,102.88c0,25.88,9.6,49.52,25.44,67.54,4.22,4.8,8.88,9.21,13.93,13.15,5.13,4.01,10.65,7.54,16.49,10.53v-22.2c-.96-.65-1.9-1.31-2.82-1.99-5.16-3.81-9.86-8.19-14.02-13.06Z"/>
-<path class="digi" d="M187.66,45.46l-13.85,13.85c7.8,12.67,12.3,27.6,12.3,43.58,0,14.84-3.89,28.78-10.7,40.85-3.2,5.66-7.04,10.92-11.42,15.66-14.05,15.19-33.7,25.13-55.67,26.55-1.8,.12-3.62,.18-5.45,.18-4.67,0-9.24-.38-13.7-1.12-2.31-.38-4.59-.86-6.84-1.43V63.87h40.48l8.03-8.03h-56.21V189.34h-11.44v7.95c6.1,2.57,12.51,4.56,19.15,5.92,2.25,.46,4.53,.84,6.84,1.15,4.48,.6,9.05,.91,13.7,.91,1.83,0,3.64-.05,5.45-.14,27.26-1.43,51.7-13.52,69.21-32.19,4.4-4.69,8.37-9.79,11.83-15.25,10.06-15.85,15.89-34.65,15.89-54.8,0-21.28-6.49-41.05-17.61-57.42Z"/>
-</g>
-</g>
-</svg>)EOD";
-	bj::object json;
-	json["DIGI_LOGO"] = digiLogo();
+	return {};
 }
 
 std::string tepoLogo() {
-	return R"EOD(
-<svg id="tthek_Tepo" data-name="tthek Tepo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205.77 205.77">
-<g id="logo_shape" data-name="logo shape">
-<g>
-<path class="tepo" d="M51.61,54h81.09l-.03,.03s0,0,0,0l9.3-9.3H52.81c-6.33,5.45-11.75,11.92-16.03,19.15h26.41v123.62h9.59V55.85h-21.26l.09-1.85Z"/>
-<path class="tepo" d="M39.51,156.85c-12.39-14.53-19.87-33.38-19.87-53.97,0-11.4,2.29-22.27,6.44-32.17,.98-2.34,2.06-4.62,3.24-6.84,3.76-7.05,8.73-13.5,14.28-19.15,15.07-15.35,36.06-24.88,59.27-24.88,20.54,0,39.33,7.46,53.83,19.81l-5.07,5.07-19.15,19.15-6.84,6.84-11.62,11.62-5.7,5.7v-17.32h-19.15v107.34c4.44,.8,9.02,1.22,13.7,1.22,1.83,0,3.65-.06,5.45-.19v-63.97l5.7-5.7,4.84,4.84,40.29,40.29c4.38-4.77,8.16-10.09,11.22-15.86l-37.98-37.98-4.84-4.84,25.16-25.16,6.84-6.84,10.34-10.34,8.81-8.81,4.86-4.86c-.52-.67-1.05-1.33-1.59-1.98-3.53-4.29-7.4-8.28-11.56-11.95C153.68,11.22,132.08,1.89,108.33,.64c-1.8-.09-3.62-.14-5.45-.14-4.65,0-9.22,.31-13.7,.91-2.3,.31-4.58,.69-6.84,1.15-6.64,1.35-13.04,3.35-19.15,5.92-15.43,6.49-28.43,16.16-38.92,28.91l-1.75,2.02c-1.82,2.2-2.28,2.97-3.91,5.32-4.12,5.96-7.62,12.37-10.42,19.15-.92,2.24-1.77,4.52-2.54,6.84C2.31,80.83,.5,91.65,.5,102.88c0,25.88,9.6,49.52,25.44,67.54,4.22,4.8,8.88,9.21,13.93,13.15,5.13,4.01,10.65,7.54,16.49,10.53v-22.2c-.96-.65-1.9-1.31-2.82-1.99-5.16-3.81-9.86-8.19-14.02-13.06Z"/>
-<path class="tepo" d="M187.66,45.46l-13.85,13.85c7.8,12.67,12.3,27.6,12.3,43.58,0,14.84-3.89,28.78-10.7,40.85-3.2,5.66-7.04,10.92-11.42,15.66-14.05,15.19-33.7,25.13-55.67,26.55-1.8,.12-3.62,.18-5.45,.18-4.67,0-9.24-.38-13.7-1.12-2.31-.38-4.59-.86-6.84-1.43V63.87h40.48l8.03-8.03h-56.21V189.34h-11.44v7.95c6.1,2.57,12.51,4.56,19.15,5.92,2.25,.46,4.53,.84,6.84,1.15,4.48,.6,9.05,.91,13.7,.91,1.83,0,3.64-.05,5.45-.14,27.26-1.43,51.7-13.52,69.21-32.19,4.4-4.69,8.37-9.79,11.83-15.25,10.06-15.85,15.89-34.65,15.89-54.8,0-21.28-6.49-41.05-17.61-57.42Z"/>
-</g>
-</g>
-</svg>)EOD";
+	return {};
 }
 
 std::string hepoLogo() {
-	return R"EOD(
-<svg id="tthek_Hepo" data-name="tthek Hepo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205.77 205.77">
-<g id="logo_shape" data-name="logo shape">
-<g>
-<path class="hepo" d="M51.61,54h81.09l-.03,.03s0,0,0,0l9.3-9.3H52.81c-6.33,5.45-11.75,11.92-16.03,19.15h26.41v123.62h9.59V55.85h-21.26l.09-1.85Z"/>
-<path class="hepo" d="M39.51,156.85c-12.39-14.53-19.87-33.38-19.87-53.97,0-11.4,2.29-22.27,6.44-32.17,.98-2.34,2.06-4.62,3.24-6.84,3.76-7.05,8.73-13.5,14.28-19.15,15.07-15.35,36.06-24.88,59.27-24.88,20.54,0,39.33,7.46,53.83,19.81l-5.07,5.07-19.15,19.15-6.84,6.84-11.62,11.62-5.7,5.7v-17.32h-19.15v107.34c4.44,.8,9.02,1.22,13.7,1.22,1.83,0,3.65-.06,5.45-.19v-63.97l5.7-5.7,4.84,4.84,40.29,40.29c4.38-4.77,8.16-10.09,11.22-15.86l-37.98-37.98-4.84-4.84,25.16-25.16,6.84-6.84,10.34-10.34,8.81-8.81,4.86-4.86c-.52-.67-1.05-1.33-1.59-1.98-3.53-4.29-7.4-8.28-11.56-11.95C153.68,11.22,132.08,1.89,108.33,.64c-1.8-.09-3.62-.14-5.45-.14-4.65,0-9.22,.31-13.7,.91-2.3,.31-4.58,.69-6.84,1.15-6.64,1.35-13.04,3.35-19.15,5.92-15.43,6.49-28.43,16.16-38.92,28.91l-1.75,2.02c-1.82,2.2-2.28,2.97-3.91,5.32-4.12,5.96-7.62,12.37-10.42,19.15-.92,2.24-1.77,4.52-2.54,6.84C2.31,80.83,.5,91.65,.5,102.88c0,25.88,9.6,49.52,25.44,67.54,4.22,4.8,8.88,9.21,13.93,13.15,5.13,4.01,10.65,7.54,16.49,10.53v-22.2c-.96-.65-1.9-1.31-2.82-1.99-5.16-3.81-9.86-8.19-14.02-13.06Z"/>
-<path class="hepo" d="M187.66,45.46l-13.85,13.85c7.8,12.67,12.3,27.6,12.3,43.58,0,14.84-3.89,28.78-10.7,40.85-3.2,5.66-7.04,10.92-11.42,15.66-14.05,15.19-33.7,25.13-55.67,26.55-1.8,.12-3.62,.18-5.45,.18-4.67,0-9.24-.38-13.7-1.12-2.31-.38-4.59-.86-6.84-1.43V63.87h40.48l8.03-8.03h-56.21V189.34h-11.44v7.95c6.1,2.57,12.51,4.56,19.15,5.92,2.25,.46,4.53,.84,6.84,1.15,4.48,.6,9.05,.91,13.7,.91,1.83,0,3.64-.05,5.45-.14,27.26-1.43,51.7-13.52,69.21-32.19,4.4-4.69,8.37-9.79,11.83-15.25,10.06-15.85,15.89-34.65,15.89-54.8,0-21.28-6.49-41.05-17.61-57.42Z"/>
-</g>
-</g>
-</svg>)EOD";
+	return {};
 }
 
 std::string whiteLogo() {
-	return R"EOD(
-<svg id="tthek_White" data-name="tthek White" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205.77 205.77">
-<g id="logo_shape" data-name="logo shape">
-<g>
-<path class="white" d="M51.61,54h81.09l-.03,.03s0,0,0,0l9.3-9.3H52.81c-6.33,5.45-11.75,11.92-16.03,19.15h26.41v123.62h9.59V55.85h-21.26l.09-1.85Z"/>
-<path class="white" d="M39.51,156.85c-12.39-14.53-19.87-33.38-19.87-53.97,0-11.4,2.29-22.27,6.44-32.17,.98-2.34,2.06-4.62,3.24-6.84,3.76-7.05,8.73-13.5,14.28-19.15,15.07-15.35,36.06-24.88,59.27-24.88,20.54,0,39.33,7.46,53.83,19.81l-5.07,5.07-19.15,19.15-6.84,6.84-11.62,11.62-5.7,5.7v-17.32h-19.15v107.34c4.44,.8,9.02,1.22,13.7,1.22,1.83,0,3.65-.06,5.45-.19v-63.97l5.7-5.7,4.84,4.84,40.29,40.29c4.38-4.77,8.16-10.09,11.22-15.86l-37.98-37.98-4.84-4.84,25.16-25.16,6.84-6.84,10.34-10.34,8.81-8.81,4.86-4.86c-.52-.67-1.05-1.33-1.59-1.98-3.53-4.29-7.4-8.28-11.56-11.95C153.68,11.22,132.08,1.89,108.33,.64c-1.8-.09-3.62-.14-5.45-.14-4.65,0-9.22,.31-13.7,.91-2.3,.31-4.58,.69-6.84,1.15-6.64,1.35-13.04,3.35-19.15,5.92-15.43,6.49-28.43,16.16-38.92,28.91l-1.75,2.02c-1.82,2.2-2.28,2.97-3.91,5.32-4.12,5.96-7.62,12.37-10.42,19.15-.92,2.24-1.77,4.52-2.54,6.84C2.31,80.83,.5,91.65,.5,102.88c0,25.88,9.6,49.52,25.44,67.54,4.22,4.8,8.88,9.21,13.93,13.15,5.13,4.01,10.65,7.54,16.49,10.53v-22.2c-.96-.65-1.9-1.31-2.82-1.99-5.16-3.81-9.86-8.19-14.02-13.06Z"/>
-<path class="white" d="M187.66,45.46l-13.85,13.85c7.8,12.67,12.3,27.6,12.3,43.58,0,14.84-3.89,28.78-10.7,40.85-3.2,5.66-7.04,10.92-11.42,15.66-14.05,15.19-33.7,25.13-55.67,26.55-1.8,.12-3.62,.18-5.45,.18-4.67,0-9.24-.38-13.7-1.12-2.31-.38-4.59-.86-6.84-1.43V63.87h40.48l8.03-8.03h-56.21V189.34h-11.44v7.95c6.1,2.57,12.51,4.56,19.15,5.92,2.25,.46,4.53,.84,6.84,1.15,4.48,.6,9.05,.91,13.7,.91,1.83,0,3.64-.05,5.45-.14,27.26-1.43,51.7-13.52,69.21-32.19,4.4-4.69,8.37-9.79,11.83-15.25,10.06-15.85,15.89-34.65,15.89-54.8,0-21.28-6.49-41.05-17.61-57.42Z"/>
-</g>
-</g>
-</svg>)EOD";
+	return R"EOD(<p class="club-mark" id="tthek_White"><img src="/img/loupi-logo.png" alt="Λου.π.ι"></p>)EOD";
 }
 
 std::string plusIcon() {

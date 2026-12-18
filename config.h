@@ -53,12 +53,24 @@ struct SMTP {
 	std::string password;
 };
 
+struct PaddleConf {
+	// Client-side token from Paddle > Developer tools > Authentication.
+	std::string clientToken;
+	// "sandbox" or "production"
+	std::string environment = "sandbox";
+	std::string monthlyPriceId;
+	std::string yearlyPriceId;
+	// Server key from Paddle > Developer tools > Authentication. Never sent to the browser.
+	std::string apiKey;
+	// Verifies the Paddle-Signature header on the webhook.
+	std::string webhookSecret;
+};
+
 class Config {
       public:
 	static Config newConfig();
 	static void   dumpExample();
 	DBConf        dbConf;
-	DBConf        dbGeonamesConf;
 
 	SMTP        smtp;
 	Path        path;
@@ -79,6 +91,9 @@ class Config {
 	std::string cryptKey;
 
 	std::string stripeKey;
+	PaddleConf  paddle;
+	// Member app that shares the club's company switcher.
+	std::string orgAppUrl;
 
 	u32 userSessionTTL = 3600 * 24 * 31; //31 days
 

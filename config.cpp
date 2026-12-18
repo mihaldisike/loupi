@@ -20,8 +20,6 @@ extern Runnable runnable;
 static Config config = Config::newConfig();
 DB            mainDBVal;
 DB*           mainDB = &mainDBVal;
-DB            dbGeonamesVal;
-DB*           dbGeonames = &dbGeonamesVal;
 
 namespace bj = boost::json;
 
@@ -52,7 +50,7 @@ void initConfig(const QString& configFile) {
 
 	APCU::diskSaveTime = 5;
 
-	auto json = parseJson(fileGetContents2(configFile, false).content, true);
+	auto json = parseJson(fileGetContents2(configFile, false).content.toStdString(), true);
 
 	auto t2 = bj::try_value_to<Config>(json.json);
 	if (t2.has_error()) {
@@ -74,7 +72,6 @@ Or you are copy pasting blindly some old stuff and hoping for it to work ?
 
 	mainDB->setConf(config.dbConf);
 	runnable.setConf(mainDB);
-	dbGeonames->setConf(config.dbGeonamesConf);
 
 	initializationCheck();
 }
@@ -92,7 +89,7 @@ Config::Config() {
 	// auto key = "sk_test_your_secret_key";
 
 	config.smtp.server      = "smtp://server.com:587";
-	config.dbConf.defaultDB = "ttheKClub";
+	config.dbConf.defaultDB = "loupi";
 
 	config.path.createFolder();
 }
@@ -114,6 +111,7 @@ Path::Path() {
 void Path::createFolder() {
 	RBK::mkdir(log);
 	RBK::mkdir(log / "stripe");
+	RBK::mkdir(log / "paddle");
 	RBK::mkdir(script);
 	RBK::mkdir(templates);
 	RBK::mkdir(temp);

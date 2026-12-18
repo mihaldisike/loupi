@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>ttheK Link Payment</title>
+    <title>the Loupi Club payment</title>
     <script src="https://js.stripe.com/v3/"></script>
     <style>
         .StripeElement {

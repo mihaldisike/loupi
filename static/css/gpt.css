@@ -1,0 +1,764 @@
+/* ChatGPT-type surfaces for sign-in, join, and the home column. */
+@import url("https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400&display=swap");
+
+body:has(.gpt-auth),
+body:has(.gpt-stage) {
+    display: block !important;
+    background: #000 !important;
+    color: #ececec !important;
+    font-family: "Alegreya Sans", "Alegreya", sans-serif !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 100dvh;
+    height: auto !important;
+    width: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+
+.gpt-auth {
+    width: min(400px, calc(100% - 32px));
+    margin: 12vh auto 48px;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    height: auto !important;
+    max-width: 400px !important;
+    padding: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+}
+
+.gpt-auth form,
+.gpt-auth #tthekjoin {
+    width: 100% !important;
+    margin: 0 !important;
+}
+
+.gpt-auth .club-mark,
+.gpt-auth .logo {
+    color: #ececec;
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    font-weight: 400;
+    font-size: 22px;
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: center;
+    margin: 0 auto 28px;
+    width: fit-content;
+    background: none;
+}
+
+.club-mark img,
+.gpt-auth .club-mark img,
+.header #tthek_White img {
+    display: block;
+    height: 60px;
+    width: auto;
+    max-width: 100%;
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
+    content: url("../img/loupi-logo-white.png");
+}
+
+.header #tthek_White img {
+    height: 32px;
+}
+
+html[data-theme="light"] .club-mark img,
+html[data-theme="light"] .gpt-auth .club-mark img {
+    content: url("../img/loupi-logo-black.png");
+}
+
+.gpt-auth h1,
+.gpt-auth .main-header {
+    display: block;
+    width: 100%;
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: #ececec;
+    text-align: center;
+    margin: 0 0 22px;
+    padding: 0;
+    position: static;
+}
+
+.gpt-auth form,
+.gpt-auth .loginform {
+    width: 100%;
+}
+
+.gpt-auth label {
+    display: block;
+    color: #9b9b9b;
+    font-size: 15px;
+    font-weight: 400;
+    margin: 0 0 6px;
+}
+
+.gpt-auth .row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    margin: 0 0 14px;
+    width: 100%;
+}
+
+.gpt-auth input,
+.gpt-auth select,
+.gpt-auth select.country {
+    width: 100% !important;
+    max-width: none !important;
+    height: 52px;
+    margin: 0 0 12px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #2f2f2f;
+    color: #ececec;
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    box-shadow: none;
+}
+
+.gpt-auth .row input,
+.gpt-auth .row select {
+    margin: 0;
+}
+
+.gpt-auth input::placeholder {
+    color: #8e8e8e;
+}
+
+.gpt-auth input:focus,
+.gpt-auth select:focus {
+    outline: none;
+    border-color: #D85A30;
+}
+
+.gpt-auth .gpt-submit,
+.gpt-auth #jointthek,
+.gpt-auth input.login-button {
+    width: 100%;
+    height: 52px;
+    margin-top: 8px;
+    border: 0;
+    border-radius: 999px;
+    background: #D85A30;
+    color: #111;
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    box-shadow: none;
+    transform: none;
+    mix-blend-mode: normal;
+    cursor: pointer;
+}
+
+.gpt-auth #jointthek:disabled,
+.gpt-auth #jointthek.greenlight {
+    background: #2f2f2f;
+    color: #6b6b6b;
+    box-shadow: none;
+    transform: none;
+}
+
+.gpt-auth #jointthek.greenlight:not(:disabled) {
+    background: #D85A30;
+    color: #111;
+}
+
+.gpt-auth .gpt-alt,
+.gpt-auth .join-note {
+    text-align: center;
+    color: #9b9b9b;
+    font-size: 16px;
+    margin-top: 18px;
+}
+
+.gpt-auth .gpt-alt a,
+.gpt-auth .join-note a,
+.gpt-auth .terms a {
+    color: #D85A30;
+}
+
+.gpt-auth .country-hint,
+.gpt-auth .country-confirm {
+    margin: 0 0 8px;
+    color: #8e8e8e;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.gpt-auth .country-confirm {
+    margin: 8px 2px 0;
+}
+
+.gpt-auth .country-lock {
+    color: #fca5a5;
+    background: transparent;
+    padding: 8px 4px 0;
+    margin: 0;
+    font-size: 14px;
+}
+
+.gpt-auth .terms label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ececec;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.gpt-auth .terms input {
+    appearance: none;
+    width: 18px !important;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #2f2f2f;
+    flex: 0 0 auto;
+}
+
+.gpt-auth .terms input:checked {
+    background: #fff;
+    box-shadow: inset 0 0 0 5px #000;
+}
+
+html[data-theme="light"] .gpt-auth .terms input {
+    background: #fff;
+    border-color: #d5d5d2;
+}
+
+html[data-theme="light"] .gpt-auth .terms input:checked {
+    background: #171717;
+    box-shadow: inset 0 0 0 5px #f6f6f4;
+}
+
+.gpt-stage {
+    width: min(680px, 100%);
+    margin: 8vh auto 40px;
+}
+
+.gpt-stage .org-switch {
+    justify-content: center;
+    margin: 0 0 28px;
+}
+
+.gpt-stage h1 {
+    margin: 0 0 10px;
+    text-align: center;
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    color: #ececec;
+}
+
+.gpt-lead {
+    margin: 0 0 28px;
+    text-align: center;
+    color: #9b9b9b;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.gpt-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.gpt-row {
+    display: block;
+    text-decoration: none;
+    color: #ececec;
+    background: #212121;
+    border-radius: 16px;
+    padding: 16px 18px;
+}
+
+.gpt-row:hover {
+    background: #2a2a2a;
+}
+
+.gpt-row span {
+    display: block;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.gpt-row small {
+    display: block;
+    margin-top: 4px;
+    color: #9b9b9b;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.gpt-auth select,
+.gpt-stage select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23ececec' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 40px !important;
+}
+
+.gpt-auth select option,
+.gpt-stage select option {
+    color: #111;
+    background: #fff;
+}
+
+.gpt-auth img,
+.gpt-stage img,
+.half svg,
+textarea {
+    max-width: 100%;
+    height: auto;
+}
+
+.gpt-auth .radio-blocks,
+.gpt-auth .button-blocks {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+}
+
+.gpt-auth .radio-block {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 72px;
+    background: #2f2f2f !important;
+    border-radius: 16px !important;
+    border: 1px solid transparent !important;
+}
+
+.gpt-auth .big-text,
+.gpt-auth .small-text,
+.gpt-auth .paddle-note,
+.gpt-auth .main-header {
+    color: #ececec !important;
+}
+
+.gpt-auth .button,
+.gpt-auth #submit {
+    width: 100%;
+    max-width: 100%;
+    height: 48px;
+    margin-top: 12px;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: #D85A30 !important;
+    color: #111 !important;
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    font-size: 15px !important;
+    font-weight: 400 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    mix-blend-mode: normal !important;
+}
+
+.tmodal {
+    padding: 16px;
+}
+
+.tmodal-content {
+    width: min(560px, 100%);
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    border-radius: 16px;
+    border: 0;
+}
+
+html:has(.gpt-auth),
+html:has(.gpt-stage) {
+    width: 100% !important;
+    height: auto !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+
+@media screen and (max-width: 767px) {
+    body:has(.gpt-auth),
+    body:has(.gpt-stage) {
+        background: #000 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+    }
+    .gpt-auth.container,
+    .container.gpt-auth {
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+        margin: 32px auto 48px !important;
+        max-width: calc(100% - 32px) !important;
+        background: transparent !important;
+    }
+    .gpt-auth .row label,
+    .gpt-auth label {
+        font-size: 15px !important;
+        margin: 0 0 6px !important;
+    }
+    .gpt-auth .row input,
+    .gpt-auth .row select,
+    .gpt-auth input,
+    .gpt-auth select {
+        padding: 0 16px !important;
+        height: 52px !important;
+        font-size: 18px !important;
+    }
+    .gpt-auth select {
+        padding-right: 40px !important;
+    }
+    .gpt-auth .terms input {
+        width: 16px !important;
+        height: 16px !important;
+        padding: 0 !important;
+    }
+    .gpt-stage {
+        margin-top: 28px;
+        padding: 0 4px;
+    }
+    .half,
+    .enclose {
+        width: 100%;
+        max-width: 100%;
+    }
+    .enclose {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+}
+
+@media screen and (max-width: 700px) {
+    .gpt-auth {
+        margin-top: 32px;
+    }
+    .gpt-stage h1 {
+        font-size: 26px;
+    }
+}
+
+@media screen and (max-height: 740px) {
+    .gpt-auth {
+        margin-top: 24px;
+        margin-bottom: 32px;
+    }
+}
+
+.gate-visual {
+    display: none;
+}
+
+@media screen and (min-width: 980px) {
+    .gate {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(440px, 0.75fr);
+        min-height: 100dvh;
+        height: 100dvh;
+        background: #000;
+    }
+
+    .gate-visual {
+        display: block;
+        position: relative;
+        min-height: 100dvh;
+        overflow: hidden;
+        background: #000;
+    }
+
+    .gate-visual img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+    }
+
+    .gate-visual::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0) 30%, #000 100%);
+        pointer-events: none;
+    }
+
+    .gate-visual p {
+        position: absolute;
+        left: 40px;
+        bottom: 36px;
+        z-index: 1;
+        margin: 0;
+        color: #f4efe8;
+        font-size: 13px;
+        font-weight: 400;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+    }
+
+    .gate-pane {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100dvh;
+        overflow: auto;
+        background: #000;
+    }
+
+    .gate .gpt-auth {
+        margin: 32px auto !important;
+    }
+}
+
+.country-pick {
+    position: relative;
+    width: 100%;
+}
+
+.country-native {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    overflow: hidden;
+}
+
+.country-face {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 52px;
+    padding: 0 44px 0 18px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #2f2f2f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23ececec' d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 18px center;
+    color: #ececec;
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    text-align: left;
+    cursor: pointer;
+}
+
+.country-face.is-empty {
+    color: #8e8e8e;
+}
+
+.country-face:focus {
+    outline: none;
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.country-menu {
+    position: absolute;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+    padding: 8px;
+    background: #2a2a2a;
+    color: #ececec;
+    border-radius: 18px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.country-menu .country-search {
+    width: 100%;
+    height: 40px;
+    margin: 0 0 6px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: #171717;
+    color: #ececec;
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    font-size: 16px;
+    box-shadow: none;
+}
+
+.country-menu .country-search:focus {
+    outline: none;
+}
+
+.country-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: 220px;
+    overflow: auto;
+    background: transparent;
+}
+
+.country-list li {
+    margin: 0;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    font-size: 18px;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.country-list li.is-hidden,
+.country-empty[hidden] {
+    display: none;
+}
+
+.country-empty {
+    margin: 8px 12px 10px;
+    color: #8e8e8e;
+    font-size: 15px;
+}
+
+.country-list li:hover,
+.country-list li.is-on {
+    background: #3a3a3a;
+}
+
+.theme-switch {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 40;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #2f2f2f;
+    color: #ececec;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.theme-switch svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    fill: currentColor;
+}
+
+html[data-theme="light"] .theme-switch svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+html[data-theme="light"] body:has(.gpt-auth),
+html[data-theme="light"] body:has(.gpt-stage) {
+    background: #f6f6f4 !important;
+    color: #171717 !important;
+}
+
+html[data-theme="light"] .gate,
+html[data-theme="light"] .gate-pane {
+    background: #f6f6f4;
+}
+
+html[data-theme="light"] .gate-visual::after {
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0) 36%, #f6f6f4 100%);
+}
+
+html[data-theme="light"] .gpt-auth h1,
+html[data-theme="light"] .gpt-auth .main-header,
+html[data-theme="light"] .gpt-auth .terms label {
+    color: #171717 !important;
+}
+
+html[data-theme="light"] .gpt-auth .gpt-alt a,
+html[data-theme="light"] .gpt-auth .join-note a,
+html[data-theme="light"] .gpt-auth .terms a {
+    color: #D85A30 !important;
+}
+
+html[data-theme="light"] .gpt-auth label,
+html[data-theme="light"] .gpt-auth .gpt-alt,
+html[data-theme="light"] .gpt-auth .join-note {
+    color: #5c5c5c;
+}
+
+html[data-theme="light"] .gpt-auth .country-hint,
+html[data-theme="light"] .gpt-auth .country-confirm {
+    color: #8a8a8a;
+}
+
+html[data-theme="light"] .gpt-auth input,
+html[data-theme="light"] .country-face {
+    background-color: #fff;
+    color: #171717;
+    border-color: #e6e6e3;
+}
+
+html[data-theme="light"] .country-face {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23171717' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+}
+
+html[data-theme="light"] .country-face.is-empty,
+html[data-theme="light"] .gpt-auth input::placeholder {
+    color: #8a8a8a;
+}
+
+html[data-theme="light"] .country-menu {
+    background: #fff;
+    color: #171717;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+}
+
+html[data-theme="light"] .country-menu .country-search {
+    background: #f3f3f1;
+    color: #171717;
+}
+
+html[data-theme="light"] .country-list li {
+    background: transparent;
+    border: 0;
+}
+
+html[data-theme="light"] .country-list li:hover,
+html[data-theme="light"] .country-list li.is-on {
+    background: #f1f1ee;
+}
+
+html[data-theme="light"] .gpt-auth .gpt-submit,
+html[data-theme="light"] .gpt-auth #jointthek.greenlight:not(:disabled) {
+    background: #D85A30;
+    color: #111;
+}
+
+html[data-theme="light"] .gpt-auth #jointthek:disabled {
+    background: #ececec;
+    color: #9a9a9a;
+}
+
+html[data-theme="light"] .theme-switch {
+    background: #171717;
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}

@@ -1,62 +1,38 @@
 {{{DEFAULT_HEADER}}}
-<meta name="viewport" content="width=device-width, initial-scale=1.0" style="">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link href="../css/interface.css" rel="stylesheet">
+<link href="../css/gpt.css" rel="stylesheet">
 </head>
 
 {{{PANEL_HEADER}}}
 <div class="content-wrapper">
-
-    <div class="content-section">
-        <div class="content-section-title">Projects Available (We are still cooking)</div>
-        <div class="projects-card">
-            <div class="proj-card">
-                <span>
-                    {{{DIGI_LOGO}}}
-                    Digi ttheK
-                </span>
-                <div class="proj-card__subtext">Digital Solutions by ttheK Club</div>
-                <div class="proj-card-buttons">
-                </div>
-            </div>
-            <div class="proj-card">
-                <span>
-                    {{{TEPO_LOGO}}}
-                    Tepo ttheK
-                </span>
-                <div class="proj-card__subtext">Transport everywhere possible.</div>
-
-            </div>
-            <div class="proj-card">
-                <span>
-                    {{{HEPO_LOGO}}}
-                    Hepo ttheK
-                </span>
-                <div class="proj-card__subtext">Homes everywhere possible.</div>
-            </div>
+    <div class="gpt-stage">
+        <nav class="org-switch" aria-label="Apps">
+            <a class="is-active" href="/org">Org</a>
+            <a href="/subs">Subs</a>
+        </nav>
+        <h1>Where do you want to go?</h1>
+        <p class="gpt-lead">Org runs the organization. The Loupi Club is the membership project under it.</p>
+        <div class="gpt-actions">
+            <a class="gpt-row" href="/subs">
+                <span>Loupi Club</span>
+                <small>This project. Membership is managed in Subs.</small>
+            </a>
+            <a class="gpt-row" href="/digittheK">
+                <span>Digi</span>
+                <small>Digital solutions opened by the club.</small>
+            </a>
+            <a class="gpt-row" href="/tepo">
+                <span>Tepo</span>
+                <small>Transport opened by the club.</small>
+            </a>
+            <a class="gpt-row" href="/hepo">
+                <span>Hepo</span>
+                <small>Homes opened by the club.</small>
+            </a>
         </div>
     </div>
 </div>
 </div>
 </div>
 </div>
-
-
-<script>
-    $(function () {
-        $(".menu-link").click(function () {
-            $(".menu-link").removeClass("is-active");
-            $(this).addClass("is-active");
-        });
-    });
-
-
-    $(".status-button:not(.open)").click(function () {
-        $(".pop-up").addClass("visible");
-    });
-
-    const toggleButton = document.querySelector('.dark-light');
-
-    toggleButton.addEventListener('click', () => {
-        document.body.classList.toggle('light-mode');
-    });
-</script>

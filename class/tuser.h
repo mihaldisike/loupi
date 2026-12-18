@@ -130,6 +130,8 @@ class TUser : public Cachable {
 	void setLogged(bool newLogged = true);
 
 	std::string getStripeCustomerId();
+	std::string storedCustomerId() const;
+	std::string storedSubscriptionId() const;
 
     void setSubscriptionValidUntil(const i64 &newSubscriptionValidUntil);
 	void setStripeSubscriptionId(std::string_view stripeSubscriptionId_);
@@ -176,6 +178,7 @@ class TUser : public Cachable {
 	//u32                        stripeNextInvoice        = 0;
 	StripeSubscription::Status stripeSubscriptionStatus = StripeSubscription::Status::NA;
 	std::string                phone;
+	std::string                country;
 	std::string                name;
 	std::string                surname;
 	std::string                stripeCustomerId;
