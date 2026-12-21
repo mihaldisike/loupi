@@ -86,16 +86,20 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
 6. **Profile:** shows the member's points balance.
 7. **Migration:** `schema/migrations/2026-12-elite-seat-and-cleanup.sql`.
 
-## Phase 5: Member panel redesign
-1. **Pages:** bring `index`, `userProfile`, `userBilling`, `help` and `subs` onto the shared `gpt.css` dark/light components used by the sign-up pages.
-   - Remove the per-page duplicate `<link>`s. `index.html:3-4` uses relative paths, and help and subs load interface.css a second time.
-   - Merge `userpanel.css` and `billing.css` into `gpt.css` components where they overlap.
-2. **Shared chrome:** `Chrome::panel` in `PageView` provides the header. Page behaviour goes into `club.js` controllers (`data-club="..."`).
-3. **New panel content:**
-   - points balance and history (from `Points`);
-   - current membership amount;
-   - Elite Seats owned.
-4. **Remove old styles:** once nothing depends on them, drop `interface.css` and `default-main.css` from `default_header.html` and delete them.
+## Phase 5: Member panel redesign (done)
+1. **One panel shell** (`pages/partials/panel_open.html` / `panel_close.html`, the "Member panel" section of `gpt.css`). It provides the header, the side menu (a scrolling row on phones) and the main column. Colours are CSS variables, so light mode only swaps them.
+2. **Menu as data:** `panelContext()` (`class/panelfunction.cpp`) holds one list of entries, the current page is marked, and Users shows for managers only.
+3. **`MemberAccount` class** gives panel pages the member's status, points, seats, payments and points history. `memberPage()` in `router.cpp` fills them in.
+4. **Pages:**
+   - Home: status, points and seats.
+   - Membership: next payment and cancel, which asks for a second click.
+   - Payments: real history from `payments` and `points_ledger`.
+   - Account, Help.
+   - Users (admin): create a user, reset a password with email search. The container assignment is gone.
+5. **No more page scripts:** the `club.js` controllers `membership`, `user-admin`, `registration` and `two-factor` replace them. jQuery, select2 and `interface.js` are deleted.
+6. **Stylesheets deleted:** `interface.css`, `default-main.css` (56k lines), `userpanel.css`, `billing.css`, `help-support.css` and `verify.css`.
+7. **Register page:** the terms pop-up is now a `<dialog>`, which fixes the empty-box bug. The allowed-country list comes from the server.
+8. **Donation section removed** from the payment page, at your request.
 
 ---
 

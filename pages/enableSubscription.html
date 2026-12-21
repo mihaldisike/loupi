@@ -25,17 +25,6 @@
     <p class="gpt-fine quiet">Paying as {{USER_EMAIL}}</p>
 {{/SUBSCRIBED}}
 
-    <section class="gpt-section" aria-label="Donation">
-        <h2>Make a donation</h2>
-        <p>One time, any amount from €{{DONATION_MIN}}. You get 1 point for every €1. A donation doesn't change your membership.</p>
-        <form class="gpt-pay" data-pay="donation" data-thanks="Thank you for your donation. Your points will appear in your account shortly." novalidate>
-            <div data-amount-picker data-min="{{DONATION_MIN}}" data-presets="{{AMOUNT_PRESETS}}"
-                 data-note="once" data-label="Donation amount" data-custom-label="Or your own amount"></div>
-            <p class="gpt-notice" data-notice role="status" hidden></p>
-            <button type="submit" class="button">Donate</button>
-        </form>
-    </section>
-
     <section class="gpt-section" id="elite-seat" aria-label="Elite Seat">
         <h2>Elite Seat</h2>
         <p>€{{SEAT_PRICE}} per seat, with {{SEAT_BONUS}} bonus points for each one. {{SEAT_LEFT}} of {{SEAT_TOTAL}} seats left.</p>

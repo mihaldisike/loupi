@@ -207,13 +207,6 @@ void checkDbSchema() {
 void veryifyDBState() {
 }
 
-string getCacheBuster() {
-	if (!conf().devel.cacheBusterOn) {
-		return {};
-	}
-	return F("?ts={}", QDateTime::currentSecsSinceEpoch());
-}
-
 boost::json::object userData() {
 	bj::object json;
 
@@ -229,7 +222,6 @@ boost::json::object userData() {
 		//json["tax_code"]   = user->get();
 		//json["other_data"]   = user->others();
 	}
-	json["TSM"] = getCacheBuster();
 	return json;
 }
 

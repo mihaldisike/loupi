@@ -1,13 +1,11 @@
-#ifndef HOME_ROY_PUBLIC_DITER_CLASS_PANELFUNCTION_H
-#define HOME_ROY_PUBLIC_DITER_CLASS_PANELFUNCTION_H
+#pragma once
 
-#include <string>
-std::string panelHeader();
-std::string webwindow();
-std::string mailIcon();
-std::string plusIcon();
-std::string diterlogoW();
-std::string cogsIcon();
-std::string addManageUserPlus();
-std::string whiteLogo();
-#endif // HOME_ROY_PUBLIC_DITER_CLASS_PANELFUNCTION_H
+#include <boost/json/object.hpp>
+
+/**
+ * Values for the member panel shell (pages/partials/panel_open.html):
+ * PANEL_NAV (menu entries, the current one marked), ROLE_SWITCH for team
+ * members and TWO_FACTOR_NOTE until two-factor sign-in is on.
+ * PageView adds them for every Chrome::panel page.
+ */
+boost::json::object panelContext();

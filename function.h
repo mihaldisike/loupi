@@ -33,7 +33,6 @@ void checkDbSchema();
 
 void veryifyDBState();
 
-std::string getCacheBuster();
 // Scalar JSON value as text: strings as-is, integers formatted, anything else empty.
 std::string jsonText(const boost::json::value* value);
 // 100000 -> "100,000"; negatives clamp to 0.

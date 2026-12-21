@@ -22,7 +22,11 @@ PageView::PageView(std::string_view page, boost::json::object seed, Chrome chrom
 		json["GATE_CLOSE"] = fragment("gate_close");
 		break;
 	case Chrome::panel:
-		json["PANEL_HEADER"] = panelHeader();
+		for (auto& [key, value] : panelContext()) {
+			json[key] = value;
+		}
+		json["PANEL_OPEN"]  = fragment("panel_open");
+		json["PANEL_CLOSE"] = fragment("panel_close");
 		break;
 	case Chrome::plain:
 		break;

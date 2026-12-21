@@ -1,8 +1,7 @@
-/* ChatGPT-type surfaces for sign-in, join, and the home column. */
+/* Shared look: sign-in pages (.gpt-auth) and the member panel (.panel). */
 @import url("https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400&display=swap");
 
-body:has(.gpt-auth),
-body:has(.gpt-stage) {
+body:has(.gpt-auth) {
     display: block !important;
     background: #000 !important;
     color: #ececec !important;
@@ -247,25 +246,6 @@ html[data-theme="light"] .gpt-auth .terms input:checked {
     box-shadow: inset 0 0 0 5px #f6f6f4;
 }
 
-.gpt-stage {
-    width: min(680px, 100%);
-    margin: 8vh auto 40px;
-}
-
-.gpt-stage .org-switch {
-    justify-content: center;
-    margin: 0 0 28px;
-}
-
-.gpt-stage h1 {
-    margin: 0 0 10px;
-    text-align: center;
-    font-size: 32px;
-    font-weight: 400;
-    letter-spacing: -0.03em;
-    color: #ececec;
-}
-
 .gpt-lead {
     margin: 0 0 28px;
     text-align: center;
@@ -274,41 +254,7 @@ html[data-theme="light"] .gpt-auth .terms input:checked {
     line-height: 1.5;
 }
 
-.gpt-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.gpt-row {
-    display: block;
-    text-decoration: none;
-    color: #ececec;
-    background: #212121;
-    border-radius: 16px;
-    padding: 16px 18px;
-}
-
-.gpt-row:hover {
-    background: #2a2a2a;
-}
-
-.gpt-row span {
-    display: block;
-    font-size: 16px;
-    font-weight: 400;
-}
-
-.gpt-row small {
-    display: block;
-    margin-top: 4px;
-    color: #9b9b9b;
-    font-size: 14px;
-    line-height: 1.45;
-}
-
-.gpt-auth select,
-.gpt-stage select {
+.gpt-auth select {
     appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23ececec' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
@@ -316,14 +262,12 @@ html[data-theme="light"] .gpt-auth .terms input:checked {
     padding-right: 40px !important;
 }
 
-.gpt-auth select option,
-.gpt-stage select option {
+.gpt-auth select option {
     color: #111;
     background: #fff;
 }
 
 .gpt-auth img,
-.gpt-stage img,
 .half svg,
 textarea {
     max-width: 100%;
@@ -385,8 +329,7 @@ textarea {
     border: 0;
 }
 
-html:has(.gpt-auth),
-html:has(.gpt-stage) {
+html:has(.gpt-auth) {
     width: 100% !important;
     height: auto !important;
     overflow-x: hidden !important;
@@ -394,8 +337,7 @@ html:has(.gpt-stage) {
 }
 
 @media screen and (max-width: 767px) {
-    body:has(.gpt-auth),
-    body:has(.gpt-stage) {
+    body:has(.gpt-auth) {
         background: #000 !important;
         padding: 0 !important;
         height: auto !important;
@@ -432,10 +374,6 @@ html:has(.gpt-stage) {
         height: 16px !important;
         padding: 0 !important;
     }
-    .gpt-stage {
-        margin-top: 28px;
-        padding: 0 4px;
-    }
     .half,
     .enclose {
         width: 100%;
@@ -451,9 +389,6 @@ html:has(.gpt-stage) {
 @media screen and (max-width: 700px) {
     .gpt-auth {
         margin-top: 32px;
-    }
-    .gpt-stage h1 {
-        font-size: 26px;
     }
 }
 
@@ -638,8 +573,7 @@ html:has(.gpt-stage) {
     background: #3a3a3a;
 }
 
-html[data-theme="light"] body:has(.gpt-auth),
-html[data-theme="light"] body:has(.gpt-stage) {
+html[data-theme="light"] body:has(.gpt-auth) {
     background: #f6f6f4 !important;
     color: #171717 !important;
 }
@@ -727,7 +661,7 @@ html[data-theme="light"] .gpt-auth #jointthek:disabled {
 
 /* ---------------------------------------------------------------------------
    Gate components, shared by the sign-up pages (pages/partials/gate_*.html).
-   Reuses .gpt-lead and .gpt-actions from above.
+   Reuses .gpt-lead from above.
    --------------------------------------------------------------------------- */
 
 .gpt-auth .gpt-lead {
@@ -1004,4 +938,645 @@ html[data-theme="light"] .gpt-section {
 
 html[data-theme="light"] .gpt-section h2 {
     color: #171717;
+}
+
+/* ---------------------------------------------------------------------------
+ * Member panel (pages/partials/panel_open.html / panel_close.html).
+ * Colours are tokens, so the light theme only redefines them.
+ * ------------------------------------------------------------------------- */
+:root {
+    --panel-bg: #000;
+    --panel-surface: #171717;
+    --panel-raised: #212121;
+    --panel-line: #2a2a2a;
+    --panel-text: #ececec;
+    --panel-muted: #9b9b9b;
+    --panel-accent: #D85A30;
+    --panel-accent-ink: #111;
+    --panel-ok: #7fc99a;
+    --panel-bad: #f2a3a3;
+    --panel-alert-bg: #2a1d17;
+}
+
+html[data-theme="light"] {
+    --panel-bg: #f6f6f4;
+    --panel-surface: #fff;
+    --panel-raised: #f0efec;
+    --panel-line: #e6e6e3;
+    --panel-text: #171717;
+    --panel-muted: #66645f;
+    --panel-ok: #237a45;
+    --panel-bad: #b3261e;
+    --panel-alert-bg: #fdf3ee;
+}
+
+.panel-body {
+    margin: 0;
+    background: var(--panel-bg);
+    color: var(--panel-text);
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.panel {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    min-height: 100dvh;
+}
+
+.panel a {
+    color: inherit;
+}
+
+.panel-top {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--panel-line);
+}
+
+.panel-brand .club-mark {
+    margin: 0;
+}
+
+.panel-brand .club-mark img {
+    height: 32px;
+}
+
+.panel-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.panel-icon,
+.panel-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--panel-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--panel-text);
+    font: inherit;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.panel-icon {
+    width: 36px;
+    padding: 0;
+}
+
+.panel-icon:hover,
+.panel-logout:hover {
+    border-color: var(--panel-accent);
+}
+
+.panel-icon svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+}
+
+.panel-icon .icon-moon {
+    fill: currentColor;
+    stroke: none;
+}
+
+.panel-icon .icon-moon,
+html[data-theme="light"] .panel-icon .icon-sun {
+    display: none;
+}
+
+html[data-theme="light"] .panel-icon .icon-moon {
+    display: block;
+}
+
+.panel-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 20px 12px;
+    border-right: 1px solid var(--panel-line);
+}
+
+.panel-nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    color: var(--panel-muted);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.panel-nav a:hover {
+    background: var(--panel-raised);
+    color: var(--panel-text);
+}
+
+.panel-nav a.is-current {
+    background: var(--panel-raised);
+    color: var(--panel-text);
+    box-shadow: inset 3px 0 0 var(--panel-accent);
+}
+
+.panel-nav svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.panel-main {
+    width: 100%;
+    max-width: 880px;
+    box-sizing: border-box;
+    padding: 36px clamp(16px, 4vw, 48px) 96px;
+}
+
+.panel-main h1 {
+    margin: 0 0 6px;
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+}
+
+.panel-main h2 {
+    margin: 0 0 12px;
+    font-size: 19px;
+    font-weight: 400;
+}
+
+.panel-lead {
+    margin: 0 0 28px;
+    color: var(--panel-muted);
+}
+
+.panel-alert {
+    margin: 0 0 24px;
+    padding: 12px 16px;
+    border: 1px solid var(--panel-accent);
+    border-radius: 14px;
+    background: var(--panel-alert-bg);
+}
+
+.panel-alert a {
+    color: var(--panel-accent);
+}
+
+/* Cards, figures and lists inside the main column. */
+.panel-card {
+    margin: 0 0 16px;
+    padding: 20px 22px;
+    border: 1px solid var(--panel-line);
+    border-radius: 18px;
+    background: var(--panel-surface);
+}
+
+.panel-card > :last-child {
+    margin-bottom: 0;
+}
+
+.panel-card p {
+    margin: 0 0 12px;
+    color: var(--panel-muted);
+}
+
+.panel-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 0 0 16px;
+}
+
+.panel-stat {
+    padding: 18px 20px;
+    border: 1px solid var(--panel-line);
+    border-radius: 18px;
+    background: var(--panel-surface);
+}
+
+.panel-stat b {
+    display: block;
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.15;
+}
+
+.panel-stat span {
+    color: var(--panel-muted);
+    font-size: 15px;
+}
+
+.panel-stat .is-on {
+    color: var(--panel-ok);
+}
+
+.panel-links {
+    display: grid;
+    gap: 10px;
+}
+
+.panel-links a {
+    display: block;
+    padding: 16px 18px;
+    border: 1px solid var(--panel-line);
+    border-radius: 16px;
+    background: var(--panel-surface);
+    text-decoration: none;
+}
+
+.panel-links a:hover {
+    border-color: var(--panel-accent);
+}
+
+.panel-links span {
+    display: block;
+}
+
+.panel-links small {
+    display: block;
+    margin-top: 2px;
+    color: var(--panel-muted);
+    font-size: 14px;
+}
+
+.panel-facts {
+    display: grid;
+    grid-template-columns: minmax(120px, auto) 1fr;
+    gap: 10px 20px;
+    margin: 0;
+}
+
+.panel-facts dt {
+    color: var(--panel-muted);
+}
+
+.panel-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.panel-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+.panel-table th,
+.panel-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--panel-line);
+    text-align: left;
+}
+
+.panel-table th {
+    color: var(--panel-muted);
+    font-weight: 400;
+}
+
+.panel-table td.num,
+.panel-table th.num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.panel-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.panel-table .is-bad {
+    color: var(--panel-bad);
+}
+
+.panel-empty {
+    margin: 0;
+    color: var(--panel-muted);
+}
+
+/* Buttons and forms in the panel. */
+.panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.panel .button,
+.panel button.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--panel-accent);
+    border-radius: 999px;
+    background: var(--panel-accent);
+    color: var(--panel-accent-ink);
+    font: inherit;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.panel .button.ghost {
+    background: transparent;
+    color: var(--panel-accent);
+}
+
+.panel .button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.panel-field {
+    display: block;
+    margin: 0 0 14px;
+    color: var(--panel-muted);
+    font-size: 15px;
+}
+
+.panel-field input,
+.panel-field select {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    height: 46px;
+    margin-top: 6px;
+    padding: 0 16px;
+    border: 1px solid var(--panel-line);
+    border-radius: 12px;
+    background: var(--panel-raised);
+    color: var(--panel-text);
+    font: inherit;
+}
+
+.panel-field input:focus,
+.panel-field select:focus {
+    outline: none;
+    border-color: var(--panel-accent);
+}
+
+.panel .gpt-notice {
+    margin: 14px 0 0;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--panel-alert-bg);
+    color: var(--panel-text);
+    font-size: 15px;
+}
+
+.panel .gpt-notice[data-tone="ok"] {
+    color: var(--panel-ok);
+}
+
+.panel .gpt-notice[data-tone="error"] {
+    color: var(--panel-bad);
+}
+
+.panel .gpt-notice[hidden] {
+    display: none;
+}
+
+@media screen and (max-width: 767px) {
+    .panel {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr;
+    }
+
+    .panel-top {
+        padding: 10px 16px;
+    }
+
+    .panel-nav {
+        flex-direction: row;
+        gap: 4px;
+        overflow-x: auto;
+        padding: 8px 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--panel-line);
+        scrollbar-width: none;
+    }
+
+    .panel-nav a {
+        flex: none;
+        padding: 8px 12px;
+    }
+
+    .panel-nav a.is-current {
+        box-shadow: inset 0 -2px 0 var(--panel-accent);
+    }
+
+    .panel-main {
+        padding: 24px 16px 96px;
+    }
+
+    .panel-main h1 {
+        font-size: 28px;
+    }
+
+    .panel-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .panel-stat {
+        padding: 14px 12px;
+    }
+
+    .panel-stat b {
+        font-size: 20px;
+    }
+
+    .panel-stat span {
+        font-size: 13px;
+    }
+}
+
+/* Floating buttons. theme.js stacks them in one .corner-dock (bottom right). */
+.corner-dock {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.corner-dock .dock-button,
+a.role-switch {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: #2f2f2f;
+    color: #ececec;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.corner-dock .dock-button svg,
+a.role-switch svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    fill: currentColor;
+}
+
+a.role-switch svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+}
+
+html[data-theme="light"] .corner-dock .dock-button svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+html[data-theme="light"] .corner-dock .dock-button,
+html[data-theme="light"] a.role-switch {
+    background: #171717;
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Sign-in pages: terms dialog (register), QR code and recovery codes (two-factor). */
+.gpt-auth .link-button {
+    display: inline;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #D85A30;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.gpt-dialog {
+    width: min(620px, calc(100% - 32px));
+    max-height: calc(100dvh - 48px);
+    padding: 0;
+    border: 1px solid var(--panel-line);
+    border-radius: 18px;
+    background: var(--panel-surface);
+    color: var(--panel-text);
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+}
+
+.gpt-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.gpt-dialog-head {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--panel-line);
+    background: var(--panel-surface);
+}
+
+.gpt-dialog-head h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 400;
+}
+
+.gpt-dialog-close {
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1px solid var(--panel-line) !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: var(--panel-text) !important;
+    font-size: 22px !important;
+    line-height: 1 !important;
+    cursor: pointer;
+}
+
+.gpt-dialog-body {
+    padding: 8px 20px 20px;
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+.gpt-dialog-body .heading {
+    display: block;
+    margin-top: 12px;
+    color: var(--panel-text);
+}
+
+.gpt-dialog-body p,
+.gpt-dialog-body li {
+    color: var(--panel-muted);
+}
+
+.gpt-dialog-body a {
+    color: var(--panel-accent);
+}
+
+.gpt-auth .gpt-qr {
+    width: min(240px, 100%);
+    margin: 0 auto 16px;
+    padding: 12px;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.gpt-auth .gpt-qr svg,
+.gpt-auth .gpt-qr img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.gpt-auth .gpt-recovery {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--panel-line);
+    border-radius: 14px;
+    background: var(--panel-raised);
+    color: var(--panel-text);
+    font-family: ui-monospace, monospace;
+    font-size: 15px;
+    resize: none;
 }

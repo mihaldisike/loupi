@@ -1,5 +1,5 @@
 /*
- * Shared behaviour for the sign-up pages.
+ * Shared behaviour for every page (sign-up and member panel).
  *
  * A page opts in by marking an element with data-club="<name>"; the matching
  * class below is created with that element. Page-specific values travel in
@@ -48,6 +48,16 @@
                 body: JSON.stringify(data)
             });
             return JSON.parse(body);
+        }
+
+        // POST as a classic form (for handlers that read status.post).
+        static async form(url, data) {
+            return JSON.parse(await Api.text(url, { method: "POST", body: new URLSearchParams(data) }));
+        }
+
+        static async get(url, params) {
+            const query = params ? "?" + new URLSearchParams(params) : "";
+            return JSON.parse(await Api.text(url + query));
         }
     }
 
@@ -338,10 +348,301 @@
         }
     }
 
+    // A button that needs a second click to act; the first click asks.
+    class ConfirmStep {
+        constructor(button, question) {
+            this.button = button;
+            this.idle = button.textContent;
+            this.question = question;
+            this.armed = false;
+        }
+
+        // True when this click is the confirming one.
+        ask() {
+            if (this.armed) {
+                this.reset();
+                return true;
+            }
+            this.armed = true;
+            this.button.textContent = this.question;
+            this.timer = setTimeout(() => this.reset(), 6000);
+            return false;
+        }
+
+        reset() {
+            clearTimeout(this.timer);
+            this.armed = false;
+            this.button.textContent = this.idle;
+        }
+    }
+
+    // Membership page: next payment date and cancellation.
+    class Membership extends Controller {
+        constructor(root) {
+            super(root);
+            const next = this.find("[data-next-payment]");
+            const cancel = this.find("[data-cancel]");
+            if (next) {
+                next.addEventListener("click", () => this.nextPayment(next));
+            }
+            if (cancel) {
+                const step = new ConfirmStep(cancel, "Click again to cancel");
+                cancel.addEventListener("click", () => step.ask() && this.cancel(cancel));
+            }
+        }
+
+        async nextPayment(button) {
+            try {
+                const reply = await this.busy(button, "Checking…", () => Api.form("/ajax/getNextInvoiceTs", {}));
+                if (!reply.success) {
+                    throw new Error(reply.message || "No payment is scheduled.");
+                }
+                const when = new Date(reply.ts * 1000).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+                this.notice.show("Your next payment is on " + when + ".", "info");
+            } catch (error) {
+                this.notice.show(error.message, "error");
+            }
+        }
+
+        async cancel(button) {
+            try {
+                const reply = await this.busy(button, "Cancelling…", () => Api.form("/ajax/cancelSubscription", {}));
+                this.notice.show(reply.message, reply.success ? "ok" : "error");
+                if (reply.success) {
+                    button.disabled = true;
+                }
+            } catch (error) {
+                this.notice.show("We couldn't reach the server. Try again.", "error");
+            }
+        }
+    }
+
+    // Users page (managers): create accounts and reset passwords.
+    class UserAdmin extends Controller {
+        constructor(root) {
+            super(root);
+            this.ids = new Map(); // email -> user id, from the search suggestions
+            this.matches = this.find("datalist");
+
+            const create = this.find("[data-create]");
+            create.addEventListener("submit", (event) => {
+                event.preventDefault();
+                this.create(create);
+            });
+
+            const reset = this.find("[data-reset]");
+            const email = reset.elements.email;
+            let pending;
+            email.addEventListener("input", () => {
+                clearTimeout(pending);
+                pending = setTimeout(() => this.suggest(email.value.trim()), 250);
+            });
+            reset.addEventListener("submit", (event) => {
+                event.preventDefault();
+                this.reset(reset);
+            });
+        }
+
+        static notice(form) {
+            return new Notice(form.querySelector("[data-notice]"));
+        }
+
+        async create(form) {
+            const notice = UserAdmin.notice(form);
+            const data = { email: form.elements.email.value.trim(), password: form.elements.password.value, level: form.elements.level.value };
+            if (!data.email || !data.password) {
+                notice.show("Enter an email and a password.", "error");
+                return;
+            }
+            try {
+                const reply = await this.busy(form.querySelector("[type=submit]"), "Creating…", () => Api.json("/users/createUser", data));
+                notice.show(reply.error ? "Not created: " + reply.message : "User created.", reply.error ? "error" : "ok");
+                if (!reply.error) {
+                    form.reset();
+                }
+            } catch (error) {
+                notice.show(error.message, "error");
+            }
+        }
+
+        async suggest(term) {
+            if (term.length < 2) {
+                return;
+            }
+            try {
+                const reply = await Api.get("/ajax/userList", { search: term });
+                this.matches.replaceChildren(...(reply.results || []).map((row) => {
+                    this.ids.set(row.text, row.id);
+                    const option = document.createElement("option");
+                    option.value = row.text;
+                    return option;
+                }));
+            } catch (error) {
+                console.error("user search:", error);
+            }
+        }
+
+        async reset(form) {
+            const notice = UserAdmin.notice(form);
+            const id = this.ids.get(form.elements.email.value.trim());
+            if (!id) {
+                notice.show("Pick the user from the suggestions.", "error");
+                return;
+            }
+            if (!form.elements.password.value) {
+                notice.show("Enter the new password.", "error");
+                return;
+            }
+            try {
+                const reply = await this.busy(form.querySelector("[type=submit]"), "Changing…", () => Api.form("/users/updateUserPassword", { userId: id, newPassword: form.elements.password.value }));
+                notice.show(reply.message, reply.error ? "error" : "ok");
+                if (!reply.error) {
+                    form.reset();
+                }
+            } catch (error) {
+                notice.show(error.message, "error");
+            }
+        }
+    }
+
+    // Join page: country gate, terms dialog and account creation.
+    class Registration extends Controller {
+        constructor(root) {
+            super(root);
+            this.allowed = new Set((this.data.allowedCountries || "").split(",").filter(Boolean));
+            this.form = this.find("form");
+            this.country = this.form.elements.country;
+            this.agree = this.form.elements.agree;
+            this.join = this.form.querySelector("[type=submit]");
+            this.lock = this.find("[data-country-lock]");
+            this.confirmNote = this.find("[data-country-confirm]");
+            this.fromLookup = false;
+
+            const terms = this.find("dialog");
+            this.findAll("[data-open-terms]").forEach((link) => link.addEventListener("click", () => terms.showModal()));
+            terms.addEventListener("click", (event) => event.target === terms && terms.close());
+
+            this.country.addEventListener("change", () => {
+                this.refresh();
+                if (!this.fromLookup) {
+                    this.confirmCountry(null);
+                }
+            });
+            this.agree.addEventListener("change", () => this.refresh());
+            this.form.addEventListener("submit", (event) => {
+                event.preventDefault();
+                this.submit();
+            });
+            this.guessCountry();
+            this.refresh();
+        }
+
+        blocked() {
+            return !!this.country.value && !this.allowed.has(this.country.value);
+        }
+
+        refresh() {
+            const blocked = this.blocked();
+            this.lock.hidden = !blocked;
+            ["email", "password", "agree"].forEach((name) => (this.form.elements[name].disabled = blocked));
+            const ready = !blocked && this.agree.checked;
+            this.join.disabled = !ready;
+            this.join.classList.toggle("greenlight", ready);
+        }
+
+        confirmCountry(foundName) {
+            this.confirmNote.hidden = !this.country.value;
+            this.confirmNote.textContent = foundName ? "We found " + foundName + ". Confirm this is your country." : "Confirm this is your country.";
+        }
+
+        async guessCountry() {
+            try {
+                const data = await (await fetch("https://ipwho.is/")).json();
+                if (!data || !data.success || !data.country_code || this.country.value) {
+                    return;
+                }
+                const code = String(data.country_code).toUpperCase();
+                const known = Array.prototype.some.call(this.country.options, (option) => option.value === code);
+                this.fromLookup = true;
+                this.country.value = known ? code : "OTHER";
+                this.country.dispatchEvent(new Event("change"));
+                this.fromLookup = false;
+                this.confirmCountry(data.country || code);
+            } catch (error) {
+                // The lookup is only a convenience; the member picks the country.
+            }
+        }
+
+        async submit() {
+            if (!this.allowed.has(this.country.value)) {
+                this.refresh();
+                return;
+            }
+            const data = { country: this.country.value, email: this.form.elements.email.value, password: this.form.elements.password.value };
+            try {
+                const reply = await this.busy(this.join, "Creating…", () => Api.json("/users/userRegistration", data));
+                if (reply.error) {
+                    throw new Error(reply.message);
+                }
+                global.location.href = "/login";
+            } catch (error) {
+                this.notice.show(error.message || "Could not create the account. Try again.", "error");
+            } finally {
+                this.refresh();
+            }
+        }
+    }
+
+    // Two-factor setup: check the first code, show recovery codes, then switch it on.
+    class TwoFactor extends Controller {
+        constructor(root) {
+            super(root);
+            this.steps = { scan: this.find("[data-step=scan]"), save: this.find("[data-step=save]") };
+            this.find("[data-verify]").addEventListener("submit", (event) => {
+                event.preventDefault();
+                this.verify(event.target);
+            });
+            const confirm = this.find("[data-confirm]");
+            const step = new ConfirmStep(confirm, "Click again: I saved them");
+            confirm.addEventListener("click", () => step.ask() && this.enable(confirm));
+        }
+
+        async verify(form) {
+            try {
+                const reply = await this.busy(form.querySelector("[type=submit]"), "Checking…", () => Api.get("/enable2FA_P2", { "2FA_code": form.elements.code.value.trim() }));
+                if (!reply.success) {
+                    throw new Error(reply.message || "That code didn't work. Try the newest one.");
+                }
+                this.find("[data-recovery]").value = reply.recovery_codes;
+                this.steps.scan.hidden = true;
+                this.steps.save.hidden = false;
+                this.notice.hide();
+            } catch (error) {
+                this.notice.show(error.message, "error");
+            }
+        }
+
+        async enable(button) {
+            try {
+                const reply = await this.busy(button, "Turning on…", () => Api.get("/enable2FA_P3", { confirm: "true" }));
+                if (!reply.success) {
+                    throw new Error(reply.message || "Two-factor sign-in couldn't be turned on.");
+                }
+                global.location.href = "/index";
+            } catch (error) {
+                this.notice.show(error.message, "error");
+            }
+        }
+    }
+
     const controllers = {
         "paddle-checkout": PaddleCheckout,
         "email-verification": EmailVerification,
-        "subscription-retry": SubscriptionRetry
+        "subscription-retry": SubscriptionRetry,
+        membership: Membership,
+        "user-admin": UserAdmin,
+        registration: Registration,
+        "two-factor": TwoFactor
     };
 
     function boot() {

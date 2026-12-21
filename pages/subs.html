@@ -1,24 +1,29 @@
 {{{DEFAULT_HEADER}}}
-<link href="{{BASE_PATH}}css/interface.css?v={{ASSET_VERSION}}" rel="stylesheet">
-</head>
+{{{PANEL_OPEN}}}
+<h1>Membership</h1>
+<p class="panel-lead">Pay what you are willing to pay to see the project grow, from €5 a month. You get 1 point for every €1. If the amount is more than 1% of your salary, do not sign up.</p>
 
-{{{PANEL_HEADER}}}
-<div class="content-wrapper">
-    <div class="content-section">
-        <div class="content-section-title">Membership</div>
-        <p class="seat-note">A subscription opens the club services. Pay what you are willing to pay to see the project grow. If the amount is more than 1% of your salary, do not sign up.</p>
-        <div class="member-actions">
-            <a href="/enableSubscription">
-                <span>Choose a plan</span>
-                <small>€5 or €10, the same membership.</small>
-            </a>
-            <a href="/checkSubscription">
-                <span>Membership status</span>
-                <small>See whether the subscription is active.</small>
-            </a>
-        </div>
+<section class="panel-card" data-club="membership">
+{{#MEMBER_ACTIVE}}
+    <h2>Your membership is active</h2>
+    <p>{{#MEMBER_UNTIL}}Paid until {{MEMBER_UNTIL}}.{{/MEMBER_UNTIL}} Cancelling stops the next payment; you keep access until the end of the period you paid for.</p>
+    <div class="panel-actions">
+        <button type="button" class="button ghost" data-next-payment>Next payment</button>
+        <button type="button" class="button ghost" data-cancel>Cancel membership</button>
     </div>
+{{/MEMBER_ACTIVE}}
+{{^MEMBER_ACTIVE}}
+    <h2>You're not a member yet</h2>
+    <p>Choose your monthly fee: €5, €10, €100 or your own amount.</p>
+    <div class="panel-actions">
+        <a class="button" href="/enableSubscription">Choose your fee</a>
+        <a class="button ghost" href="/checkSubscription">I've just paid</a>
+    </div>
+{{/MEMBER_ACTIVE}}
+    <p class="gpt-notice" data-notice role="status" hidden></p>
+</section>
+
+<div class="panel-links">
+    <a href="/enableSubscription#elite-seat"><span>Elite Seats</span><small>€1,000 per seat, with 300 bonus points each. Members only.</small></a>
 </div>
-</div>
-</div>
-</div>
+{{{PANEL_CLOSE}}}

@@ -1,107 +1,23 @@
 {{{DEFAULT_HEADER}}}
-<link href="{{BASE_PATH}}css/verify.css{{CACHE_BUSTER}}" rel="stylesheet" />
-<link href="{{BASE_PATH}}css/gpt.css?v={{ASSET_VERSION}}" rel="stylesheet" />
-<script>
-    function verify2FA() {
-        var code = document.getElementById("2FA_code").value;
-        var data = {
-            "2FA_code": code
-        };
-        var url = "{{BASE_PATH}}enable2FA_P2";
-
-        $.ajax({
-            type: "GET",
-            url: url,
-            data: data,
-            success: function (data) {
-                const json = JSON.parse(data);
-                //if the response is success, show the recovery codes and hide the verify button and show a box to ask for confirmation the code are secure and to enable the 2FA
-                if (json.success) {
-
-                    document.getElementById("2FA_recovery_codes").value = json.recovery_codes;
-                    document.getElementById("disclaimer1").style.display = "none";
-                    document.getElementById("2FA_code").style.display = "none";
-                    document.getElementById("verify_2FA").style.display = "none";
-
-                    document.getElementById("disclaimer2").style.display = "block";
-                    document.getElementById("2FA_recovery_codes").style.display = "block";
-                    document.getElementById("confirm_recovery_codes").style.display = "block";
-                }
-                //if the response is not success, show the error message
-                else {
-                    alert(json.message);
-                }
-            }
-        });
-
-
-
-    }
-
-    function confirm2FA() {
-        if (!confirm("Are you sure you have saved the recovery codes?")) {
-            return;
-        }
-        var data = {
-            "confirm": "true"
-        };
-        var url = "{{BASE_PATH}}enable2FA_P3";
-
-        $.ajax({
-            type: "GET",
-            url: url,
-            data: data,
-            success: function (data) {
-                const json = JSON.parse(data);
-                //if the response is success, redirect to the dashboard
-                if (json.success) {
-                    window.location.href = "{{BASE_PATH}}index";
-                }
-                //if the response is not success, show the error message
-                else {
-                    alert(json.message);
-                }
-            }
-        });
-
-    }
-</script>
-</head>
-
-
-<div class="container twofa gpt-auth" style="text-align: center;">
-    <div class="logo">
-        <p class="club-mark" id="tthek_L_white"><img src="{{BASE_PATH}}img/loupi-logo.png" alt="Λου.π.ι"></p>
+{{{GATE_OPEN}}}
+<section data-club="two-factor">
+    <h1>Two-factor sign-in</h1>
+    <div data-step="scan">
+        <p class="gpt-lead">Scan the code with a free authenticator app such as Aegis, Google Authenticator or FreeOTP. It uses a code on your phone: no text message, no paid service.</p>
+        <div class="gpt-qr">{{{2FA_Initial_QrCode}}}</div>
+        <p class="gpt-fine">Can't scan it? <a href="{{2FA_URL}}" target="_blank" rel="noopener">Open the setup link</a>.</p>
+        <form data-verify novalidate>
+            <label for="twofa-code">6-digit code</label>
+            <input id="twofa-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" required>
+            <button type="submit" class="button">Verify</button>
+        </form>
+        <p class="gpt-fine"><a href="/index">Not now. I'll add it later.</a></p>
     </div>
-    <div class="main-header anim" style="--delay: 0s">the Loupi Club - Verify 2FA</div>
-    <div class="enclose"> 
-
-        <div class="half">
-            <div class="input-box">
-                <input type="text" id="2FA_code" placeholder="Enter 2FA code" />
-                <button id="verify_2FA" class="button" onclick="verify2FA()">Verify</button>
-            </div>
-
-
-            <textarea id="2FA_recovery_codes"   style="display: none" cols="35" rows="4"></textarea>
-            <button id="confirm_recovery_codes" class="button" style="display: none" onclick="confirm2FA()">I have saved the recovery codes</button>
-
-            <p id="disclaimer1">
-                Scan the code with a free authenticator app: Aegis, Google Authenticator, or FreeOTP. This uses a code on your phone. There is no text message and no paid service.
-                If you cannot scan, <a href="{{{2FA_URL}}}" target="_blank">open the setup link</a>.
-                Then enter the 6-digit code and verify.
-            </p>
-            <p><a href="/index">Not now. I will add it later.</a></p>
-            <p id="disclaimer2" style="display: none">
-                Please now save those recovery token in a safe space, you will need to use them in case the 2FA is lost to access your account
-            </p>
-        </div>
-
-
-        <div class="half">
-            {{{2FA_Initial_QrCode}}}
-
-        </div>
-
+    <div data-step="save" hidden>
+        <p class="gpt-lead">Save these recovery codes somewhere safe. You need them to sign in if you lose your phone.</p>
+        <textarea class="gpt-recovery" data-recovery rows="5" readonly></textarea>
+        <button type="button" class="button" data-confirm>I saved the recovery codes</button>
     </div>
-</div>
+    <p class="gpt-notice" data-notice role="status" hidden></p>
+</section>
+{{{GATE_CLOSE}}}

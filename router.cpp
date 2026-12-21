@@ -2,7 +2,7 @@
 #include "class/adminfunction.h"
 #include "class/datakart.h"
 #include "class/pageview.h"
-#include "class/panelfunction.h"
+#include "class/memberaccount.h"
 #include "class/stripe.h"
 #include "class/totp.h"
 #include "class/tuser.h"
@@ -10,7 +10,6 @@
 #include "class/useraudittrail.h"
 #include "config.h"
 #include "class/paddle.h"
-#include "class/points.h"
 #include "function.h"
 #include "handler/ajax.h"
 #include "mail/httphandler.h"
@@ -109,31 +108,29 @@ void manageUsers(PMFCGI& status, Payload& payload) {
 	PageView("users", PageView::Chrome::panel).render(payload);
 }
 
+// A member panel page with the member's status, points and seats filled in.
+PageView memberPage(std::string_view name, bj::object seed = {}) {
+	PageView page(name, std::move(seed), PageView::Chrome::panel);
+	MemberAccount::describe(page, *dk().user);
+	return page;
+}
+
 void index(PMFCGI& status, Payload& payload) {
+	(void)status;
 	payload.setStandardHeaders();
 	if (!dk().user->usageOk(true)) {
 		return;
 	}
-
-	(void)status;
-	//TODO addManageUserPlus ?
-	PageView("index", PageView::Chrome::panel)
-	    .set("COGS_ICON", cogsIcon())
-	    .set("PLUS_ICON", plusIcon())
-	    .set("MAIL_ICON", mailIcon())
-	    .set("WHITE_LOGO", whiteLogo())
-	    .set("USER_", whiteLogo())
-	    .render(payload);
+	memberPage("index").render(payload);
 }
 
 void subs(PMFCGI& status, Payload& payload) {
+	(void)status;
 	payload.setStandardHeaders();
 	if (!dk().user->usageOk(true)) {
 		return;
 	}
-
-	(void)status;
-	PageView("subs", PageView::Chrome::panel).render(payload);
+	memberPage("subs").render(payload);
 }
 
 void prePhase1(PMFCGI& status, Payload& payload) {
@@ -248,6 +245,12 @@ void createUser(PMFCGI& status, Payload& payload) {
 	payload.html   = boost::json::serialize(res);
 }
 
+// Countries people may join from; the join page reads the same list.
+const std::array<QString, 11>& registrationCountries() {
+	static const std::array<QString, 11> countries = {"CA", "CI", "FR", "GB", "GH", "DE", "IN", "IT", "LT", "ES", "US"};
+	return countries;
+}
+
 //user creation
 void userRegistration(PMFCGI& status, Payload& payload) {
 	auto decoder = parseJson(status.body);
@@ -264,8 +267,7 @@ void userRegistration(PMFCGI& status, Payload& payload) {
 	if (auto it = object.find("country"); it != object.end()) {
 		country = QS(it->value()).trimmed();
 	}
-	static const std::array<QString, 11> countries = {
-	    "CA", "CI", "FR", "GB", "GH", "DE", "IN", "IT", "LT", "ES", "US"};
+	const auto& countries = registrationCountries();
 
 	bj::object res;
 	if (std::find(countries.begin(), countries.end(), country) == countries.end()) {
@@ -300,34 +302,43 @@ void updateUserPassword(PMFCGI& status, Payload& payload) {
 	bj::object res;
 	if (!user->changePassword(newPassword)) {
 		res["error"]   = true;
-		res["message"] = "cry";
+		res["message"] = "The password could not be changed.";
 	} else {
-		res["message"] = "ok";
+		res["message"] = "Password changed.";
 	}
 	payload.html = boost::json::serialize(res);
 }
 
 void userProfile(PMFCGI& status, Payload& payload) {
 	(void)status;
-	PageView("userProfile", userData(), PageView::Chrome::panel).set("POINTS", thousands(Points::balance(dk().user->getId()))).render(payload);
+	memberPage("userProfile", userData()).render(payload);
 }
 
 void userBilling(PMFCGI& status, Payload& payload) {
 	(void)status;
-	PageView("userBilling", PageView::Chrome::panel).render(payload);
+	const auto id       = dk().user->getId();
+	auto       payments = MemberAccount::payments(id);
+	auto       points   = MemberAccount::pointsHistory(id);
+	auto       page     = memberPage("userBilling");
+	page.set("HAS_PAYMENTS", !payments.empty())
+	    .set("HAS_POINTS", !points.empty())
+	    .set("PAYMENTS", std::move(payments))
+	    .set("POINTS_HISTORY", std::move(points))
+	    .render(payload);
 }
 
 void help(PMFCGI& status, Payload& payload) {
-	PageView page("help", PageView::Chrome::panel);
-	if (status.get.contains("requestSmtpHelp")) {
-		page.set("DOCUMENT_READY", "toggleContent(2);\n");
-	}
-	page.render(payload);
+	(void)status;
+	memberPage("help").render(payload);
 }
 
 void _register(PMFCGI& status, Payload& payload) {
 	(void)status;
-	PageView("register", PageView::Chrome::gate).render(payload);
+	QStringList allowed;
+	for (const auto& code : registrationCountries()) {
+		allowed << code;
+	}
+	PageView("register", PageView::Chrome::gate).set("ALLOWED_COUNTRIES", allowed.join(',').toStdString()).render(payload);
 }
 
 /**
@@ -351,8 +362,7 @@ void verify2FA(PMFCGI& status, Payload& payload) {
 		return;
 	}
 	(void)status;
-	PageView("verify2FA")
-	    .set("CACHE_BUSTER", getCacheBuster())
+	PageView("verify2FA", PageView::Chrome::gate)
 	    .set("2FA_Initial_QrCode", generate2FAQrCode(dk().user.get()))
 	    .set("2FA_URL", genTOTPUri(dk().user.get()))
 	    .render(payload);
@@ -385,7 +395,7 @@ void code(PMFCGI& status, Payload& payload) {
 	bj::object res;
 	if (dk().user->verifyEmail(code)) {
 		res["success"] = true;
-		res["message"] = "ok";
+		res["message"] = "Password changed.";
 	} else {
 		res["success"] = false;
 		res["message"] = "invalid email verification code!";
@@ -463,20 +473,6 @@ void send(PMFCGI& status, Payload& payload) {
 }
 } // namespace verifyEmail
 
-void dynamicInterfaceJs(PMFCGI& status, Payload& payload) {
-	(void)status;
-	payload.setStandardHeaders();
-	payload.mime = "text/javascript";
-	bj::object json;
-	json["BASE_PATH"] = conf().http.basePath;
-
-	auto res = fileGetContents2("pages/js/dynamicInterface.js"s, false, 0);
-
-	payload.html       = mustache(res.content.toStdString(), json);
-	payload.statusCode = 200;
-	payload.setCacheHeader(conf().http.staticFileCacheTTL);
-}
-
 bool common1(PMFCGI& status, Payload& payload) {
 	(void)status;
 	(void)payload;
@@ -547,7 +543,6 @@ void listeningLoop() {
 	b1.conf.routingSimple.insert({"users/userRegistration", userRegistration});
 	b1.conf.routingSimple.insert({"users/updateUserPassword", updateUserPassword});
 
-	b1.conf.routingSimple.insert({"js/dynamicInterface.js", dynamicInterfaceJs});
 
 	// b1.conf.routingSimple.insert({"washing", washing});
 	// b1.conf.routingSimple.insert({"js/dynamicActions.js", actionsJs});

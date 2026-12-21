@@ -33,6 +33,7 @@ SOURCES += \
         class/adminfunction.cpp \
         class/datakart.cpp \
         class/eliteseat.cpp \
+        class/memberaccount.cpp \
         class/geoname.cpp \
         class/pageview.cpp \
         class/paddle.cpp \
@@ -56,6 +57,7 @@ HEADERS += \
     class/adminfunction.h \
     class/datakart.h \
     class/eliteseat.h \
+    class/memberaccount.h \
     class/geoname.h \
     class/pageview.h \
     class/paddle.h \

@@ -46,7 +46,6 @@ void enableSubscription(PMFCGI& status, Payload& payload) {
 	    .set("PADDLE_ENV", conf().paddle.environment)
 	    .set("PADDLE_READY", PaddleClient::ready())
 	    .set("MEMBERSHIP_MIN", PaddleClient::range(PaddleClient::Kind::membership).minCents / 100)
-	    .set("DONATION_MIN", PaddleClient::range(PaddleClient::Kind::donation).minCents / 100)
 	    .set("AMOUNT_PRESETS", "5,10,100");
 	EliteSeat::describe(page, *dk().user);
 	page.render(payload);

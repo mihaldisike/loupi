@@ -1,26 +1,20 @@
 {{{DEFAULT_HEADER}}}
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link href="../css/interface.css" rel="stylesheet">
-<link href="../css/gpt.css" rel="stylesheet">
-</head>
+{{{PANEL_OPEN}}}
+<h1>Welcome{{#USER_NAME}}, {{USER_NAME}}{{/USER_NAME}}</h1>
+<p class="panel-lead">The Loupi Club is the membership project of the organisation.</p>
 
-{{{PANEL_HEADER}}}
-<div class="content-wrapper">
-    <div class="gpt-stage">
-        <nav class="org-switch" aria-label="Apps">
-            <a class="is-active" href="/org">Org</a>
-            <a href="/subs">Subs</a>
-        </nav>
-        <h1>Where do you want to go?</h1>
-        <p class="gpt-lead">Org runs the organization. The Loupi Club is the membership project under it.</p>
-        <div class="gpt-actions">
-            <a class="gpt-row" href="/subs">
-                <span>Loupi Club</span>
-                <small>This project. Membership is managed in Subs.</small>
-            </a>
-        </div>
+<div class="panel-stats">
+    <div class="panel-stat">
+        {{#MEMBER_ACTIVE}}<b class="is-on">Active</b><span>Membership{{#MEMBER_UNTIL}}, paid until {{MEMBER_UNTIL}}{{/MEMBER_UNTIL}}</span>{{/MEMBER_ACTIVE}}
+        {{^MEMBER_ACTIVE}}<b>Not active</b><span>Membership</span>{{/MEMBER_ACTIVE}}
     </div>
+    <div class="panel-stat"><b>{{POINTS}}</b><span>Points</span></div>
+    <div class="panel-stat"><b>{{SEATS_HELD}}</b><span>Elite Seats</span></div>
 </div>
+
+<div class="panel-links">
+    <a href="/subs"><span>Membership</span><small>Your monthly fee, renewal and cancellation.</small></a>
+    <a href="/enableSubscription#elite-seat"><span>Elite Seats</span><small>€1,000 per seat, with 300 bonus points each.</small></a>
+    <a href="/userBilling"><span>Payments</span><small>Your payments and how you earned your points.</small></a>
 </div>
-</div>
-</div>
+{{{PANEL_CLOSE}}}
