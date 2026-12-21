@@ -102,24 +102,27 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
 9. **Elite Seats have their own panel page** (`/eliteSeats`, menu "Elite Seats"). The payment page is membership only. `PaddleClient::describe()` fills the checkout values for both pages, and the picker styles are shared through colour variables.
 8. **Donations removed completely**, at your request: the page section, the Paddle `donation` kind, the points reason and `paddle.donationProductId`. The live `points_ledger.reason` column still allows the value `donation`; nothing writes it.
 
-## Phase 6: Country lock (agreed 2026-12-21, not started)
+## Phase 6: Country lock (reviewed 2026-12-21, ready to build)
 
 **Decisions:**
-- **Checks, all four:**
-  - IP check at sign-up;
-  - payment (billing) country at first payment;
-  - block VPN/hosting networks;
-  - phone number country via SMS.
-- **On any mismatch:** refuse outright, with no pending-review state.
-- **Changing a country:** only the top admin (sudosu), with a required reason in the audit trail. A database trigger blocks every other change.
+- **IP check at sign-up**, on the server:
+  - the visitor's IP country must be on the allowed list *and* equal the country they chose;
+  - lookups use **DB-IP Lite** (no account; CC BY 4.0, so the site shows a small "IP data by DB-IP" credit), read through `libmaxminddb` and refreshed monthly by a systemd timer.
+- **VPN and data-centre networks are blocked at sign-up.** The DB-IP Lite ASN database identifies the network, which is matched against a maintained list of hosting/VPN networks.
+- **Payment country at the first payment** (Paddle billing address):
+  - it must equal `user.country`;
+  - if it doesn't: membership is **not activated**, the subscription is cancelled, and Paddle **refunds automatically**; the member is told why.
+- **Phone (SMS) check: later.** It ships in a separate step once a provider and budget are chosen.
+- **On any mismatch:** refuse outright.
+- **Changing a country:** only the top admin (sudosu), with a required reason in `userAuditTrail`. A database trigger blocks every other change.
+- **Existing members:** none (the app has no sign-ups yet), so every member goes through the checks.
 
-**Still open before building:**
-- **Country database source:**
-  - MaxMind GeoLite2 needs a free MaxMind account and licence key, which you would create;
-  - DB-IP Lite needs no account but requires a credit line (CC BY 4.0).
-  - VPN/hosting detection needs an ASN database from the same source.
-- **SMS provider** for phone verification (e.g. Twilio, Vonage, MessageBird) and who pays per message. `user.phone` already exists.
-- **Members who signed up before this:** check them at their next payment, or leave them as they are.
+**Build order:**
+1. A `GeoCountry` class (country and network lookup) and the database refresh timer.
+2. Sign-up checks in `userRegistration`: the IP country matches the chosen country and is allowed, and the network isn't a VPN or data centre.
+3. The database trigger plus the admin-only change path on the users page, with a reason field.
+4. The first-payment billing-country check in `PaddleClient::apply`, with cancel and automatic refund.
+5. The credit line and an explanation on the register page.
 
 **Draft notes (kept for reference):**
 
