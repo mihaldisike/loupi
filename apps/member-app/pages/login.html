@@ -1,0 +1,14 @@
+{{{DEFAULT_HEADER}}}
+<link href="{{BASE_PATH}}css/login.css?v={{ASSET_VERSION}}" rel="stylesheet" />
+{{{GATE_OPEN}}}
+<section>
+    <h1>Log in</h1>
+    <form action="/login" method="post">
+        {{#errorMessage}}<p class="gpt-notice" data-tone="error" role="alert">{{errorMessage}}</p>{{/errorMessage}}
+        <input type="text" id="email" name="email" placeholder="Email" autocomplete="email" required>
+        <input type="password" id="password" name="password" placeholder="Password" autocomplete="current-password" required>
+        <input class="gpt-submit" type="submit" value="Continue">
+    </form>
+    <p class="gpt-alt">New here? <a href="/register">Create an account</a></p>
+</section>
+{{{GATE_CLOSE}}}

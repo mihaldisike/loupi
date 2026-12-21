@@ -1,0 +1,23 @@
+{{{DEFAULT_HEADER}}}
+{{{GATE_OPEN}}}
+<section data-club="two-factor">
+    <h1>Two-factor sign-in</h1>
+    <div data-step="scan">
+        <p class="gpt-lead">Scan the code with a free authenticator app such as Aegis, Google Authenticator or FreeOTP. It uses a code on your phone: no text message, no paid service.</p>
+        <div class="gpt-qr">{{{2FA_Initial_QrCode}}}</div>
+        <p class="gpt-fine">Can't scan it? <a href="{{2FA_URL}}" target="_blank" rel="noopener">Open the setup link</a>.</p>
+        <form data-verify novalidate>
+            <label for="twofa-code">6-digit code</label>
+            <input id="twofa-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" required>
+            <button type="submit" class="button">Verify</button>
+        </form>
+        <p class="gpt-fine"><a href="/index">Not now. I'll add it later.</a></p>
+    </div>
+    <div data-step="save" hidden>
+        <p class="gpt-lead">Save these recovery codes somewhere safe. You need them to sign in if you lose your phone.</p>
+        <textarea class="gpt-recovery" data-recovery rows="5" readonly></textarea>
+        <button type="button" class="button" data-confirm>I saved the recovery codes</button>
+    </div>
+    <p class="gpt-notice" data-notice role="status" hidden></p>
+</section>
+{{{GATE_CLOSE}}}

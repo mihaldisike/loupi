@@ -1,0 +1,28 @@
+{{{DEFAULT_HEADER}}}
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+{{{GATE_OPEN}}}
+<section data-club="paddle-checkout"
+         data-paddle-token="{{PADDLE_CLIENT_TOKEN}}"
+         data-paddle-env="{{PADDLE_ENV}}"
+         data-paddle-ready="{{PADDLE_READY}}">
+{{#SUBSCRIBED}}
+    <h1>You're a member</h1>
+    <p class="gpt-lead">Your membership is active. There's nothing more to pay.</p>
+    <a class="button" href="/index">Go to the club</a>
+{{/SUBSCRIBED}}
+{{^SUBSCRIBED}}
+    <h1>Choose your monthly fee</h1>
+    <p class="gpt-lead">It's the same membership at any amount: pay what you want to put into the project. You get 1 point for every €1, every month.</p>
+
+    <form class="gpt-pay" data-pay="membership" novalidate>
+        <div data-amount-picker data-min="{{MEMBERSHIP_MIN}}" data-presets="{{AMOUNT_PRESETS}}"
+             data-note="a month" data-label="Monthly fee" data-custom-label="Or your own amount per month, from €{{MEMBERSHIP_MIN}}"></div>
+        <p class="gpt-notice" data-notice role="status" hidden></p>
+        <button type="submit" class="button">Continue to payment</button>
+    </form>
+
+    <p class="gpt-fine">If the amount is more than 1% of your salary, do not sign up.</p>
+    <p class="gpt-fine quiet">Paying as {{USER_EMAIL}}</p>
+{{/SUBSCRIBED}}
+</section>
+{{{GATE_CLOSE}}}

@@ -1,0 +1,31 @@
+{{{DEFAULT_HEADER}}}
+{{{PANEL_OPEN}}}
+<h1>Account</h1>
+<p class="panel-lead">Your details as the club has them.</p>
+
+<div class="panel-stats">
+    <div class="panel-stat"><b>{{POINTS}}</b><span>Points</span></div>
+    <div class="panel-stat"><b>{{SEATS_HELD}}</b><span>Elite Seats</span></div>
+    <div class="panel-stat">
+        {{#TWOFA_ON}}<b class="is-on">On</b>{{/TWOFA_ON}}{{^TWOFA_ON}}<b>Off</b>{{/TWOFA_ON}}<span>Two-factor sign-in</span>
+    </div>
+</div>
+
+<section class="panel-card">
+    <h2>Details</h2>
+    <dl class="panel-facts">
+        <dt>Name</dt><dd>{{Full_Name}}</dd>
+        <dt>Email</dt><dd>{{Email}}</dd>
+        <dt>Account type</dt><dd>{{Type}}</dd>
+{{#primaryGeo.city}}
+        <dt>Location</dt><dd>{{primaryGeo.city}}{{#primaryGeo.region}}, {{primaryGeo.region}}{{/primaryGeo.region}}{{#primaryGeo.country}} – {{primaryGeo.country}}{{/primaryGeo.country}}</dd>
+{{/primaryGeo.city}}
+{{#temporaryGeo.set}}
+        <dt>Home location</dt><dd>{{temporaryGeo.city}}{{#temporaryGeo.region}}, {{temporaryGeo.region}}{{/temporaryGeo.region}}{{#temporaryGeo.country}} – {{temporaryGeo.country}}{{/temporaryGeo.country}}</dd>
+{{/temporaryGeo.set}}
+    </dl>
+{{^TWOFA_ON}}
+    <div class="panel-actions"><a class="button" href="/verify2FA">Turn on two-factor sign-in</a></div>
+{{/TWOFA_ON}}
+</section>
+{{{PANEL_CLOSE}}}

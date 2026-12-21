@@ -1,0 +1,131 @@
+{{{DEFAULT_HEADER}}}
+{{{GATE_OPEN}}}
+<section data-club="registration" data-allowed-countries="{{ALLOWED_COUNTRIES}}">
+    <h1>Create an account</h1>
+
+    <form method="post" id="tthekjoin">
+        <div class="row">
+            <label for="country">Country</label>
+            <p class="country-hint">Where you live for most of the year.</p>
+            <select id="country" name="country" required>
+                <option value="">Country</option>
+                <option value="CA">Canada</option>
+                <option value="CI">Cote D'Ivoire</option>
+                <option value="FR">France</option>
+                <option value="GB">England</option>
+                <option value="GH">Ghana</option>
+                <option value="DE">Germany</option>
+                <option value="IN">India</option>
+                <option value="IT">Italia</option>
+                <option value="LT">Lithuania</option>
+                <option value="ES">Spain</option>
+                <option value="US">United States of America</option>
+                <option value="NG">Nigeria</option>
+                <option value="NL">Netherlands</option>
+                <option value="PL">Poland</option>
+                <option value="PT">Portugal</option>
+                <option value="ZA">South Africa</option>
+                <option value="OTHER">My country is not listed</option>
+            </select>
+            <p id="countryConfirm" class="country-confirm" data-country-confirm hidden></p>
+            <p id="countryLock" class="country-lock" data-country-lock hidden>You can't join the Loupi Club from this country.</p>
+        </div>
+        <div class="row">
+            <label for="email">Email</label>
+            <input type="email" name="email" id="email" autocomplete="email" required>
+        </div>
+        <div class="row">
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+        </div>
+        <div class="row terms">
+            <label for="checkbox"><input id="checkbox" name="agree" type="checkbox" required> I agree to the <button type="button" class="link-button" data-open-terms>terms</button>.</label>
+        </div>
+        <div class="row">
+            <button type="submit" id="jointthek" disabled>Join the Club</button>
+        </div>
+        <p class="gpt-notice" data-notice role="status" hidden></p>
+        <p class="join-note"><a href="/login">Already a member? Log in</a></p>
+    </form>
+    <dialog id="termsModal" class="gpt-dialog" aria-labelledby="terms-title">
+        <form method="dialog" class="gpt-dialog-head">
+            <h2 id="terms-title">Terms &amp; Conditions</h2>
+            <button type="submit" class="gpt-dialog-close" aria-label="Close">&times;</button>
+        </form>
+        <div class="gpt-dialog-body">
+                        <p><span class="heading">Terms and Conditions of the Loupi Club Subscription Service</span></p>
+
+                        <p>Welcome to <strong>the Loupi Club</strong>. These Terms and Conditions outline the rules and regulations for the use of our services. By subscribing to our services, you agree to these terms. Please read them carefully.</p>
+
+                        <p><span class="heading">1. Subscription Overview</span>
+                            <ul>
+                                <li>By subscribing to <strong>the Loupi Club</strong>, you gain full access to all services provided by the company.</li>
+                                <li>Other non-subscribed users may be required to pay individual service fees; however, as a subscriber, you will not be subject to these fees during your subscription period.</li>
+                            </ul>
+                        </p>
+                        <p><span class="heading">2. Subscription Fees</span>
+                            <ul>
+                                <li>The subscription fee covers the duration: monthly, yearly.</li>
+                                <li>The subscription fee includes all services offered by the company during the subscription period, except where explicitly stated otherwise.</li>
+                            </ul>
+                        </p>
+                        <p><span class="heading">3. Usage of Services</span>
+                            <ul>
+                                <li>Subscribers may access and use any service offered by the company during their subscription term.</li>
+                                <li>If a subscriber never uses any services during their subscription term, they may request a full refund of their subscription fee minus any applicable taxes or state-required fees.</li>
+                            </ul>
+                        </p>
+                        <p><span class="heading">4. Refund Policy</span>
+                        <ol>
+                            <li><strong>Refund Eligibility:</strong> If you do not use any of the services provided by the company during the entire subscription term and decide to terminate your subscription, you are eligible for a refund.
+                                <ul>
+                                    <li>The refund will be processed as the total subscription fee minus any taxes collected by the state or other regulatory authorities.</li>
+                                    <li>No refund will be provided for partial usage of the services, even if you choose not to fully utilize the services available during your subscription period.</li>
+                                </ul>
+                            </li>
+                            <li><strong>Refund Request:</strong>
+                                <ul>
+                                    <li>Refund requests must be submitted within 30 days of the subscription expiration.</li>
+                                    <li>To request a refund, please contact our customer service team at <a href="mailto:refund@tthek.com">refund@tthek.com</a>.</li>
+                                </ul>
+                            </li>
+                        </ol>
+                        </p>
+                        <p><span class="heading">5. Taxes</span>
+                            <ul>
+                                <li>Taxes on the subscription fee will be collected as required by the laws of the governing state.</li>
+                                <li>These taxes are non-refundable.</li>
+                            </ul>
+                        </p>
+                        <p><span class="heading">6. Termination</span>
+                            <ol>
+                                <li>You may cancel your subscription at any time. Upon cancellation:
+                                    <ul>
+                                        <li>Access to all services will terminate at the end of the subscription period.</li>
+                                    </ul>
+                                </li>
+                                <li>If you cancel without having used any services, you may still be eligible for a refund as detailed in Section 4.</li>
+                            </ol>
+                        </p>
+                        <p><span class="heading">7. Modifications to Services and Terms</span>
+                            <ul>
+                                <li><strong>the Loupi Club</strong> reserves the right to:
+                                    <ul>
+                                        <li>Modify or discontinue any services provided without prior notice.</li>
+                                        <li>Update these Terms and Conditions. Continued use of the subscription service after such changes constitutes acceptance of the updated terms.</li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </p>
+                        <p>
+                            <span class="heading">8. Governing Law</span>
+                            <ul>
+                                <li>These Terms and Conditions are governed by and construed in accordance with the laws of Wyoming-United States, without regard to its conflict of law provisions.</li>
+                            </ul>
+                        </p>
+        </div>
+    </dialog>
+</section>
+
+            
+{{{GATE_CLOSE}}}

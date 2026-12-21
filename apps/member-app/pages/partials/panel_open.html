@@ -1,0 +1,23 @@
+<link href="{{BASE_PATH}}css/gpt.css?v={{ASSET_VERSION}}" rel="stylesheet" />
+</head>
+<body class="panel-body">
+<div class="panel">
+    <header class="panel-top">
+        <a class="panel-brand" href="/index" aria-label="Home"><span class="club-mark"><img src="{{BASE_PATH}}img/loupi-logo.png" alt="Λου.π.ι"></span></a>
+        <div class="panel-top-actions">
+            <button type="button" class="panel-icon" data-theme-toggle aria-label="Switch theme">
+                <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg>
+                <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/></svg>
+            </button>
+            <a class="panel-logout" href="/login">Log out</a>
+        </div>
+    </header>
+    <nav class="panel-nav" aria-label="Member menu">
+{{#PANEL_NAV}}
+        <a href="{{HREF}}"{{#CURRENT}} class="is-current" aria-current="page"{{/CURRENT}}><svg viewBox="0 0 24 24" aria-hidden="true">{{{ICON}}}</svg><span>{{LABEL}}</span></a>
+{{/PANEL_NAV}}
+    </nav>
+    <main class="panel-main">
+{{#TWO_FACTOR_NOTE}}
+        <p class="panel-alert">Two-factor sign-in is still off. Add it with a free authenticator app such as Aegis, Google Authenticator or FreeOTP. <a href="/verify2FA">Set it up now</a></p>
+{{/TWO_FACTOR_NOTE}}

@@ -1,0 +1,20 @@
+{{{DEFAULT_HEADER}}}
+{{{GATE_OPEN}}}
+<section data-club="email-verification" data-next="/verify2FA">
+    <h1>Confirm your email</h1>
+    <p class="gpt-lead">We'll send a code to <strong>{{USER_EMAIL}}</strong>. You can also click the link in that email.</p>
+
+    <button type="button" class="button" data-send>Send the code</button>
+
+    <form class="gpt-inline" autocomplete="off">
+        <div class="row">
+            <label for="code">Code from the email</label>
+            <input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" required>
+        </div>
+        <button type="submit" class="button ghost">Confirm</button>
+    </form>
+
+    <p class="gpt-notice" data-notice role="status" hidden></p>
+    <p class="gpt-fine">Wrong address? <a href="/login">Sign in with another account</a></p>
+</section>
+{{{GATE_CLOSE}}}

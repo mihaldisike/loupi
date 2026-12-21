@@ -1,0 +1,21 @@
+{{{DEFAULT_HEADER}}}
+{{{GATE_OPEN}}}
+{{#SUBSCRIPTION_ACTIVE}}
+<section>
+    <h1>You're in</h1>
+    <p class="gpt-lead">{{SUBSCRIPTION_STATUS}}</p>
+    <a class="button" href="/index">Go to the club</a>
+</section>
+{{/SUBSCRIPTION_ACTIVE}}
+{{^SUBSCRIPTION_ACTIVE}}
+<section data-club="subscription-retry" data-retries="5">
+    <h1>Checking your payment</h1>
+    <p class="gpt-lead">{{SUBSCRIPTION_STATUS}}</p>
+    <p class="gpt-notice" data-notice role="status" hidden></p>
+    <div class="gpt-actions">
+        <a class="button" href="/checkSubscription">Check again</a>
+        <a class="button ghost" href="/enableSubscription">Back to payment</a>
+    </div>
+</section>
+{{/SUBSCRIPTION_ACTIVE}}
+{{{GATE_CLOSE}}}

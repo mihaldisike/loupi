@@ -1,0 +1,1582 @@
+/* Shared look: sign-in pages (.gpt-auth) and the member panel (.panel). */
+@import url("https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400&display=swap");
+
+body:has(.gpt-auth) {
+    display: block !important;
+    background: #000 !important;
+    color: #ececec !important;
+    font-family: "Alegreya Sans", "Alegreya", sans-serif !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 100dvh;
+    height: auto !important;
+    width: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+
+.gpt-auth {
+    width: min(400px, calc(100% - 32px));
+    margin: 12vh auto 48px;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    height: auto !important;
+    max-width: 400px !important;
+    padding: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+}
+
+.gpt-auth form,
+.gpt-auth #tthekjoin {
+    width: 100% !important;
+    margin: 0 !important;
+}
+
+.gpt-auth .club-mark,
+.gpt-auth .logo {
+    color: #ececec;
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    font-weight: 400;
+    font-size: 22px;
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: center;
+    margin: 0 auto 28px;
+    width: fit-content;
+    background: none;
+}
+
+.club-mark img,
+.gpt-auth .club-mark img,
+.header #tthek_White img {
+    display: block;
+    height: 60px;
+    width: auto;
+    max-width: 100%;
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
+    content: url("../img/loupi-logo-white.png");
+}
+
+.header #tthek_White img {
+    height: 32px;
+}
+
+html[data-theme="light"] .club-mark img,
+html[data-theme="light"] .gpt-auth .club-mark img {
+    content: url("../img/loupi-logo-black.png");
+}
+
+.gpt-auth h1,
+.gpt-auth .main-header {
+    display: block;
+    width: 100%;
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: #ececec;
+    text-align: center;
+    margin: 0 0 22px;
+    padding: 0;
+    position: static;
+}
+
+.gpt-auth form,
+.gpt-auth .loginform {
+    width: 100%;
+}
+
+.gpt-auth label {
+    display: block;
+    color: #9b9b9b;
+    font-size: 15px;
+    font-weight: 400;
+    margin: 0 0 6px;
+}
+
+.gpt-auth .row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    margin: 0 0 14px;
+    width: 100%;
+}
+
+.gpt-auth input,
+.gpt-auth select,
+.gpt-auth select.country {
+    width: 100% !important;
+    max-width: none !important;
+    height: 52px;
+    margin: 0 0 12px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #2f2f2f;
+    color: #ececec;
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    box-shadow: none;
+}
+
+.gpt-auth .row input,
+.gpt-auth .row select {
+    margin: 0;
+}
+
+.gpt-auth input::placeholder {
+    color: #8e8e8e;
+}
+
+.gpt-auth input:focus,
+.gpt-auth select:focus {
+    outline: none;
+    border-color: #D85A30;
+}
+
+.gpt-auth .gpt-submit,
+.gpt-auth #jointthek,
+.gpt-auth input.login-button {
+    width: 100%;
+    height: 52px;
+    margin-top: 8px;
+    border: 0;
+    border-radius: 999px;
+    background: #D85A30;
+    color: #111;
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    box-shadow: none;
+    transform: none;
+    mix-blend-mode: normal;
+    cursor: pointer;
+}
+
+.gpt-auth #jointthek:disabled,
+.gpt-auth #jointthek.greenlight {
+    background: #2f2f2f;
+    color: #6b6b6b;
+    box-shadow: none;
+    transform: none;
+}
+
+.gpt-auth #jointthek.greenlight:not(:disabled) {
+    background: #D85A30;
+    color: #111;
+}
+
+.gpt-auth .gpt-alt,
+.gpt-auth .join-note {
+    text-align: center;
+    color: #9b9b9b;
+    font-size: 16px;
+    margin-top: 18px;
+}
+
+.gpt-auth .gpt-alt a,
+.gpt-auth .join-note a,
+.gpt-auth .gpt-fine a,
+.gpt-auth .terms a {
+    color: #D85A30;
+}
+
+.gpt-auth .country-hint,
+.gpt-auth .country-confirm {
+    margin: 0 0 8px;
+    color: #8e8e8e;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.gpt-auth .country-confirm {
+    margin: 8px 2px 0;
+}
+
+.gpt-auth .country-lock {
+    color: #fca5a5;
+    background: transparent;
+    padding: 8px 4px 0;
+    margin: 0;
+    font-size: 14px;
+}
+
+.gpt-auth .terms label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ececec;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.gpt-auth .terms input {
+    appearance: none;
+    width: 18px !important;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #2f2f2f;
+    flex: 0 0 auto;
+}
+
+.gpt-auth .terms input:checked {
+    background: #fff;
+    box-shadow: inset 0 0 0 5px #000;
+}
+
+html[data-theme="light"] .gpt-auth .terms input {
+    background: #fff;
+    border-color: #d5d5d2;
+}
+
+html[data-theme="light"] .gpt-auth .terms input:checked {
+    background: #171717;
+    box-shadow: inset 0 0 0 5px #f6f6f4;
+}
+
+.gpt-lead {
+    margin: 0 0 28px;
+    text-align: center;
+    color: #9b9b9b;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.gpt-auth select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23ececec' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 40px !important;
+}
+
+.gpt-auth select option {
+    color: #111;
+    background: #fff;
+}
+
+.gpt-auth img,
+.half svg,
+textarea {
+    max-width: 100%;
+    height: auto;
+}
+
+.gpt-auth .radio-blocks,
+.gpt-auth .button-blocks {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+}
+
+.gpt-auth .radio-block {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 72px;
+    background: #2f2f2f !important;
+    border-radius: 16px !important;
+    border: 1px solid transparent !important;
+}
+
+.gpt-auth .big-text,
+.gpt-auth .small-text,
+.gpt-auth .paddle-note,
+.gpt-auth .main-header {
+    color: #ececec !important;
+}
+
+.gpt-auth .button,
+.gpt-auth #submit {
+    width: 100%;
+    max-width: 100%;
+    height: 48px;
+    margin-top: 12px;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: #D85A30 !important;
+    color: #111 !important;
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    font-size: 15px !important;
+    font-weight: 400 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+    mix-blend-mode: normal !important;
+}
+
+.tmodal {
+    padding: 16px;
+}
+
+.tmodal-content {
+    width: min(560px, 100%);
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    border-radius: 16px;
+    border: 0;
+}
+
+html:has(.gpt-auth) {
+    width: 100% !important;
+    height: auto !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+
+@media screen and (max-width: 767px) {
+    body:has(.gpt-auth) {
+        background: #000 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+    }
+    .gpt-auth.container,
+    .container.gpt-auth {
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+        margin: 32px auto 48px !important;
+        max-width: calc(100% - 32px) !important;
+        background: transparent !important;
+    }
+    .gpt-auth .row label,
+    .gpt-auth label {
+        font-size: 15px !important;
+        margin: 0 0 6px !important;
+    }
+    .gpt-auth .row input,
+    .gpt-auth .row select,
+    .gpt-auth input,
+    .gpt-auth select {
+        padding: 0 16px !important;
+        height: 52px !important;
+        font-size: 18px !important;
+    }
+    .gpt-auth select {
+        padding-right: 40px !important;
+    }
+    .gpt-auth .terms input {
+        width: 16px !important;
+        height: 16px !important;
+        padding: 0 !important;
+    }
+    .half,
+    .enclose {
+        width: 100%;
+        max-width: 100%;
+    }
+    .enclose {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+}
+
+@media screen and (max-width: 700px) {
+    .gpt-auth {
+        margin-top: 32px;
+    }
+}
+
+@media screen and (max-height: 740px) {
+    .gpt-auth {
+        margin-top: 24px;
+        margin-bottom: 32px;
+    }
+}
+
+.gate-visual {
+    display: none;
+}
+
+@media screen and (min-width: 980px) {
+    .gate {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(440px, 0.75fr);
+        min-height: 100dvh;
+        height: 100dvh;
+        background: #000;
+    }
+
+    .gate-visual {
+        display: block;
+        position: relative;
+        min-height: 100dvh;
+        overflow: hidden;
+        background: #000;
+    }
+
+    .gate-visual img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+    }
+
+    .gate-visual::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0) 30%, #000 100%);
+        pointer-events: none;
+    }
+
+    .gate-visual p {
+        position: absolute;
+        left: 40px;
+        bottom: 36px;
+        z-index: 1;
+        margin: 0;
+        color: #f4efe8;
+        font-size: 13px;
+        font-weight: 400;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+    }
+
+    .gate-pane {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100dvh;
+        overflow: auto;
+        background: #000;
+    }
+
+    .gate .gpt-auth {
+        margin: 32px auto !important;
+    }
+}
+
+.country-pick {
+    position: relative;
+    width: 100%;
+}
+
+.country-native {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    overflow: hidden;
+}
+
+.country-face {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 52px;
+    padding: 0 44px 0 18px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #2f2f2f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23ececec' d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 18px center;
+    color: #ececec;
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    text-align: left;
+    cursor: pointer;
+}
+
+.country-face.is-empty {
+    color: #8e8e8e;
+}
+
+.country-face:focus {
+    outline: none;
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.country-menu {
+    position: absolute;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+    padding: 8px;
+    background: #2a2a2a;
+    color: #ececec;
+    border-radius: 18px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.country-menu .country-search {
+    width: 100%;
+    height: 40px;
+    margin: 0 0 6px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: #171717;
+    color: #ececec;
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    font-size: 16px;
+    box-shadow: none;
+}
+
+.country-menu .country-search:focus {
+    outline: none;
+}
+
+.country-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: 220px;
+    overflow: auto;
+    background: transparent;
+}
+
+.country-list li {
+    margin: 0;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    font-size: 18px;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.country-list li.is-hidden,
+.country-empty[hidden] {
+    display: none;
+}
+
+.country-empty {
+    margin: 8px 12px 10px;
+    color: #8e8e8e;
+    font-size: 15px;
+}
+
+.country-list li:hover,
+.country-list li.is-on {
+    background: #3a3a3a;
+}
+
+html[data-theme="light"] body:has(.gpt-auth) {
+    background: #f6f6f4 !important;
+    color: #171717 !important;
+}
+
+html[data-theme="light"] .gate,
+html[data-theme="light"] .gate-pane {
+    background: #f6f6f4;
+}
+
+html[data-theme="light"] .gate-visual::after {
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0) 36%, #f6f6f4 100%);
+}
+
+html[data-theme="light"] .gpt-auth h1,
+html[data-theme="light"] .gpt-auth .main-header,
+html[data-theme="light"] .gpt-auth .terms label {
+    color: #171717 !important;
+}
+
+html[data-theme="light"] .gpt-auth .gpt-alt a,
+html[data-theme="light"] .gpt-auth .join-note a,
+html[data-theme="light"] .gpt-auth .gpt-fine a,
+html[data-theme="light"] .gpt-auth .terms a {
+    color: #D85A30 !important;
+}
+
+html[data-theme="light"] .gpt-auth label,
+html[data-theme="light"] .gpt-auth .gpt-alt,
+html[data-theme="light"] .gpt-auth .join-note {
+    color: #5c5c5c;
+}
+
+html[data-theme="light"] .gpt-auth .country-hint,
+html[data-theme="light"] .gpt-auth .country-confirm {
+    color: #8a8a8a;
+}
+
+html[data-theme="light"] .gpt-auth input,
+html[data-theme="light"] .country-face {
+    background-color: #fff;
+    color: #171717;
+    border-color: #e6e6e3;
+}
+
+html[data-theme="light"] .country-face {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23171717' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+}
+
+html[data-theme="light"] .country-face.is-empty,
+html[data-theme="light"] .gpt-auth input::placeholder {
+    color: #8a8a8a;
+}
+
+html[data-theme="light"] .country-menu {
+    background: #fff;
+    color: #171717;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+}
+
+html[data-theme="light"] .country-menu .country-search {
+    background: #f3f3f1;
+    color: #171717;
+}
+
+html[data-theme="light"] .country-list li {
+    background: transparent;
+    border: 0;
+}
+
+html[data-theme="light"] .country-list li:hover,
+html[data-theme="light"] .country-list li.is-on {
+    background: #f1f1ee;
+}
+
+html[data-theme="light"] .gpt-auth .gpt-submit,
+html[data-theme="light"] .gpt-auth #jointthek.greenlight:not(:disabled) {
+    background: #D85A30;
+    color: #111;
+}
+
+html[data-theme="light"] .gpt-auth #jointthek:disabled {
+    background: #ececec;
+    color: #9a9a9a;
+}
+
+/* ---------------------------------------------------------------------------
+   Gate components, shared by the sign-up pages (pages/partials/gate_*.html).
+   Reuses .gpt-lead from above.
+   --------------------------------------------------------------------------- */
+
+.gpt-auth .gpt-lead {
+    margin: -8px 0 24px;
+    font-size: 17px;
+    line-height: 1.45;
+}
+
+/* Small print under a form. */
+.gpt-auth .gpt-fine {
+    margin: 18px 0 0;
+    color: #9b9b9b;
+    font-size: 15px;
+    line-height: 1.45;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.gpt-auth .gpt-fine.quiet {
+    margin-top: 6px;
+    font-size: 14px;
+    color: #6b6b6b;
+}
+
+/* Status line driven by club.js Notice: data-tone = info | ok | error. */
+.gpt-auth .gpt-notice {
+    margin: 16px 0 0;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: #2a1d17;
+    color: #f0b79f;
+    font-size: 15px;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.gpt-auth .gpt-notice[data-tone="ok"] {
+    background: #16261b;
+    color: #9fdcae;
+}
+
+.gpt-auth .gpt-notice[data-tone="error"] {
+    background: #2e1717;
+    color: #f2a3a3;
+}
+
+.gpt-auth .gpt-notice[hidden] {
+    display: none;
+}
+
+/* Buttons: .button is the orange primary (defined above); links get the same look. */
+.gpt-auth a.button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.gpt-auth .button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.gpt-auth .button.ghost,
+.gpt-auth .gpt-section .button {
+    background: transparent !important;
+    border: 1px solid #D85A30 !important;
+    color: #D85A30 !important;
+}
+
+.gpt-auth .button.ghost:hover:not(:disabled),
+.gpt-auth .gpt-section .button:hover:not(:disabled) {
+    background: #D85A30 !important;
+    color: #111 !important;
+}
+
+/* A field and its button side by side (stacks on narrow screens). */
+.gpt-auth .gpt-inline {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    margin-top: 22px;
+}
+
+.gpt-auth .gpt-inline > .row {
+    flex: 1;
+    margin: 0;
+}
+
+.gpt-auth .gpt-inline .button {
+    width: auto;
+    min-width: 120px;
+    height: 52px;
+    margin: 0;
+    padding: 0 22px;
+}
+
+@media screen and (max-width: 420px) {
+    .gpt-auth .gpt-inline {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .gpt-auth .gpt-inline .button {
+        width: 100%;
+    }
+}
+
+/* Choice cards and the amount picker (club.js AmountPicker), used on the
+   sign-in pages (.gpt-auth) and in the member panel (.panel). */
+:root {
+    --pick-bg: #1c1c1c;
+    --pick-line: #3a3a3a;
+    --pick-hover: #241a16;
+    --pick-on: #2a1a13;
+}
+
+html[data-theme="light"] {
+    --pick-bg: #fff;
+    --pick-line: #e6e6e3;
+    --pick-hover: #fdf3ee;
+    --pick-on: #fbe7dd;
+}
+
+.gpt-plans {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.gpt-plans-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+:is(.gpt-auth, .panel) .gpt-plan {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 112px;
+    width: 100%;
+    margin: 0;
+    padding: 18px 12px;
+    border: 1px solid var(--pick-line);
+    border-radius: 18px;
+    background: var(--pick-bg);
+    color: var(--panel-text);
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+:is(.gpt-auth, .panel) .gpt-plans-3 .gpt-plan {
+    min-height: 88px;
+}
+
+:is(.gpt-auth, .panel) .gpt-plan:hover:not(:disabled),
+:is(.gpt-auth, .panel) .gpt-plan:focus-visible {
+    border-color: var(--panel-accent);
+    background: var(--pick-hover);
+    outline: none;
+}
+
+:is(.gpt-auth, .panel) .gpt-plan:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+:is(.gpt-auth, .panel) .gpt-plan:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+:is(.gpt-auth, .panel) .gpt-plan[aria-pressed="true"] {
+    border-color: var(--panel-accent);
+    background: var(--pick-on);
+    box-shadow: inset 0 0 0 1px var(--panel-accent);
+}
+
+.gpt-plan-price {
+    font-size: 34px;
+    line-height: 1;
+    color: inherit;
+}
+
+.gpt-plans-3 .gpt-plan-price {
+    font-size: 28px;
+}
+
+.gpt-plan-note {
+    font-size: 15px;
+    color: var(--panel-muted);
+}
+
+:is(.gpt-auth, .panel) .gpt-amount {
+    display: block;
+    margin: 16px 0 0;
+    text-align: left;
+}
+
+.gpt-auth .gpt-amount input {
+    margin: 6px 0 0;
+}
+
+:is(.gpt-auth, .panel) .gpt-pay .button {
+    width: 100%;
+    margin-top: 16px;
+}
+
+/* A secondary block below the main action, e.g. Elite Seats. */
+.gpt-section {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid #2a2a2a;
+    text-align: center;
+}
+
+.gpt-section h2 {
+    margin: 0 0 8px;
+    color: #ececec;
+    font-size: 18px;
+    font-weight: 400;
+}
+
+.gpt-section p,
+.gpt-auth .gpt-section .paddle-note {
+    margin: 0 0 8px;
+    color: #9b9b9b !important;
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.gpt-auth .gpt-figure {
+    display: block;
+    width: min(240px, 100%);
+    height: auto;
+    margin: 8px auto 0;
+    border-radius: 18px;
+}
+
+/* Light theme for the components above. */
+html[data-theme="light"] .gpt-auth .gpt-lead,
+html[data-theme="light"] .gpt-auth .gpt-fine,
+html[data-theme="light"] .gpt-section p,
+html[data-theme="light"] .gpt-auth .gpt-section .paddle-note {
+    color: #5c5c5c !important;
+}
+
+html[data-theme="light"] .gpt-auth .gpt-fine.quiet {
+    color: #8a8a8a !important;
+}
+
+html[data-theme="light"] .gpt-auth .gpt-notice {
+    background: #fdf0ea;
+    color: #9a3d1d;
+}
+
+html[data-theme="light"] .gpt-auth .gpt-notice[data-tone="ok"] {
+    background: #eaf6ee;
+    color: #1f6b35;
+}
+
+html[data-theme="light"] .gpt-auth .gpt-notice[data-tone="error"] {
+    background: #fbeaea;
+    color: #9b2424;
+}
+
+html[data-theme="light"] .gpt-section {
+    border-top-color: #e6e6e3;
+}
+
+html[data-theme="light"] .gpt-section h2 {
+    color: #171717;
+}
+
+/* ---------------------------------------------------------------------------
+ * Member panel (pages/partials/panel_open.html / panel_close.html).
+ * Colours are tokens, so the light theme only redefines them.
+ * ------------------------------------------------------------------------- */
+:root {
+    --panel-bg: #000;
+    --panel-surface: #171717;
+    --panel-raised: #212121;
+    --panel-line: #2a2a2a;
+    --panel-text: #ececec;
+    --panel-muted: #9b9b9b;
+    --panel-accent: #D85A30;
+    --panel-accent-ink: #111;
+    --panel-ok: #7fc99a;
+    --panel-bad: #f2a3a3;
+    --panel-alert-bg: #2a1d17;
+}
+
+html[data-theme="light"] {
+    --panel-bg: #f6f6f4;
+    --panel-surface: #fff;
+    --panel-raised: #f0efec;
+    --panel-line: #e6e6e3;
+    --panel-text: #171717;
+    --panel-muted: #66645f;
+    --panel-ok: #237a45;
+    --panel-bad: #b3261e;
+    --panel-alert-bg: #fdf3ee;
+}
+
+.panel-body {
+    margin: 0;
+    background: var(--panel-bg);
+    color: var(--panel-text);
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.panel {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    min-height: 100dvh;
+}
+
+.panel a {
+    color: inherit;
+}
+
+.panel-top {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--panel-line);
+}
+
+.panel-brand .club-mark {
+    margin: 0;
+}
+
+.panel-brand .club-mark img {
+    height: 32px;
+}
+
+.panel-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.panel-icon,
+.panel-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--panel-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--panel-text);
+    font: inherit;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.panel-icon {
+    width: 36px;
+    padding: 0;
+}
+
+.panel-icon:hover,
+.panel-logout:hover {
+    border-color: var(--panel-accent);
+}
+
+.panel-icon svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+}
+
+.panel-icon .icon-moon {
+    fill: currentColor;
+    stroke: none;
+}
+
+.panel-icon .icon-moon,
+html[data-theme="light"] .panel-icon .icon-sun {
+    display: none;
+}
+
+html[data-theme="light"] .panel-icon .icon-moon {
+    display: block;
+}
+
+.panel-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 20px 12px;
+    border-right: 1px solid var(--panel-line);
+}
+
+.panel-nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    color: var(--panel-muted);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.panel-nav a:hover {
+    background: var(--panel-raised);
+    color: var(--panel-text);
+}
+
+.panel-nav a.is-current {
+    background: var(--panel-raised);
+    color: var(--panel-text);
+    box-shadow: inset 3px 0 0 var(--panel-accent);
+}
+
+.panel-nav svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.panel-main {
+    width: 100%;
+    max-width: 880px;
+    box-sizing: border-box;
+    padding: 36px clamp(16px, 4vw, 48px) 96px;
+}
+
+.panel-main h1 {
+    margin: 0 0 6px;
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+}
+
+.panel-main h2 {
+    margin: 0 0 12px;
+    font-size: 19px;
+    font-weight: 400;
+}
+
+.panel-lead {
+    margin: 0 0 28px;
+    color: var(--panel-muted);
+}
+
+.panel-alert {
+    margin: 0 0 24px;
+    padding: 12px 16px;
+    border: 1px solid var(--panel-accent);
+    border-radius: 14px;
+    background: var(--panel-alert-bg);
+}
+
+.panel-alert a {
+    color: var(--panel-accent);
+}
+
+/* Cards, figures and lists inside the main column. */
+.panel-card {
+    margin: 0 0 16px;
+    padding: 20px 22px;
+    border: 1px solid var(--panel-line);
+    border-radius: 18px;
+    background: var(--panel-surface);
+}
+
+.panel-card > :last-child {
+    margin-bottom: 0;
+}
+
+.panel-card p {
+    margin: 0 0 12px;
+    color: var(--panel-muted);
+}
+
+.panel-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 0 0 16px;
+}
+
+.panel-stat {
+    padding: 18px 20px;
+    border: 1px solid var(--panel-line);
+    border-radius: 18px;
+    background: var(--panel-surface);
+}
+
+.panel-stat b {
+    display: block;
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.15;
+}
+
+.panel-stat span {
+    color: var(--panel-muted);
+    font-size: 15px;
+}
+
+.panel-stat .is-on {
+    color: var(--panel-ok);
+}
+
+.panel-links {
+    display: grid;
+    gap: 10px;
+}
+
+.panel-links a {
+    display: block;
+    padding: 16px 18px;
+    border: 1px solid var(--panel-line);
+    border-radius: 16px;
+    background: var(--panel-surface);
+    text-decoration: none;
+}
+
+.panel-links a:hover {
+    border-color: var(--panel-accent);
+}
+
+.panel-links span {
+    display: block;
+}
+
+.panel-links small {
+    display: block;
+    margin-top: 2px;
+    color: var(--panel-muted);
+    font-size: 14px;
+}
+
+.panel-facts {
+    display: grid;
+    grid-template-columns: minmax(120px, auto) 1fr;
+    gap: 10px 20px;
+    margin: 0;
+}
+
+.panel-facts dt {
+    color: var(--panel-muted);
+}
+
+.panel-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.panel-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+.panel-table th,
+.panel-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--panel-line);
+    text-align: left;
+}
+
+.panel-table th {
+    color: var(--panel-muted);
+    font-weight: 400;
+}
+
+.panel-table td.num,
+.panel-table th.num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.panel-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.panel-table .is-bad {
+    color: var(--panel-bad);
+}
+
+.panel-empty {
+    margin: 0;
+    color: var(--panel-muted);
+}
+
+/* Buttons and forms in the panel. */
+.panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.panel .button,
+.panel button.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--panel-accent);
+    border-radius: 999px;
+    background: var(--panel-accent);
+    color: var(--panel-accent-ink);
+    font: inherit;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.panel .button.ghost {
+    background: transparent;
+    color: var(--panel-accent);
+}
+
+.panel .button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.panel-field,
+.panel .gpt-amount {
+    display: block;
+    margin: 0 0 14px;
+    color: var(--panel-muted);
+    font-size: 15px;
+}
+
+.panel-field input,
+.panel-field select,
+.panel .gpt-amount input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    height: 46px;
+    margin-top: 6px;
+    padding: 0 16px;
+    border: 1px solid var(--panel-line);
+    border-radius: 12px;
+    background: var(--panel-raised);
+    color: var(--panel-text);
+    font: inherit;
+}
+
+.panel-field input:focus,
+.panel-field select:focus,
+.panel .gpt-amount input:focus {
+    outline: none;
+    border-color: var(--panel-accent);
+}
+
+.panel .gpt-notice {
+    margin: 14px 0 0;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--panel-alert-bg);
+    color: var(--panel-text);
+    font-size: 15px;
+}
+
+.panel .gpt-notice[data-tone="ok"] {
+    color: var(--panel-ok);
+}
+
+.panel .gpt-notice[data-tone="error"] {
+    color: var(--panel-bad);
+}
+
+.panel .gpt-notice[hidden] {
+    display: none;
+}
+
+@media screen and (max-width: 767px) {
+    .panel {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr;
+    }
+
+    .panel-top {
+        padding: 10px 16px;
+    }
+
+    .panel-nav {
+        flex-direction: row;
+        gap: 4px;
+        overflow-x: auto;
+        padding: 8px 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--panel-line);
+        scrollbar-width: none;
+    }
+
+    .panel-nav a {
+        flex: none;
+        padding: 8px 12px;
+    }
+
+    .panel-nav a.is-current {
+        box-shadow: inset 0 -2px 0 var(--panel-accent);
+    }
+
+    .panel-main {
+        padding: 24px 16px 96px;
+    }
+
+    .panel-main h1 {
+        font-size: 28px;
+    }
+
+    .panel-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .panel-stat {
+        padding: 14px 12px;
+    }
+
+    .panel-stat b {
+        font-size: 20px;
+    }
+
+    .panel-stat span {
+        font-size: 13px;
+    }
+}
+
+/* Floating buttons. theme.js stacks them in one .corner-dock (bottom right). */
+.corner-dock {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.corner-dock .dock-button,
+a.role-switch {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: #2f2f2f;
+    color: #ececec;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.corner-dock .dock-button svg,
+a.role-switch svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    fill: currentColor;
+}
+
+a.role-switch svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+}
+
+html[data-theme="light"] .corner-dock .dock-button svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+html[data-theme="light"] .corner-dock .dock-button,
+html[data-theme="light"] a.role-switch {
+    background: #171717;
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Sign-in pages: terms dialog (register), QR code and recovery codes (two-factor). */
+.gpt-auth .link-button {
+    display: inline;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #D85A30;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.gpt-dialog {
+    width: min(620px, calc(100% - 32px));
+    max-height: calc(100dvh - 48px);
+    padding: 0;
+    border: 1px solid var(--panel-line);
+    border-radius: 18px;
+    background: var(--panel-surface);
+    color: var(--panel-text);
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+}
+
+.gpt-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.gpt-dialog-head {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--panel-line);
+    background: var(--panel-surface);
+}
+
+.gpt-dialog-head h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 400;
+}
+
+.gpt-dialog-close {
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1px solid var(--panel-line) !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: var(--panel-text) !important;
+    font-size: 22px !important;
+    line-height: 1 !important;
+    cursor: pointer;
+}
+
+.gpt-dialog-body {
+    padding: 8px 20px 20px;
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+.gpt-dialog-body .heading {
+    display: block;
+    margin-top: 12px;
+    color: var(--panel-text);
+}
+
+.gpt-dialog-body p,
+.gpt-dialog-body li {
+    color: var(--panel-muted);
+}
+
+.gpt-dialog-body a {
+    color: var(--panel-accent);
+}
+
+.gpt-auth .gpt-qr {
+    width: min(240px, 100%);
+    margin: 0 auto 16px;
+    padding: 12px;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.gpt-auth .gpt-qr svg,
+.gpt-auth .gpt-qr img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.gpt-auth .gpt-recovery {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--panel-line);
+    border-radius: 14px;
+    background: var(--panel-raised);
+    color: var(--panel-text);
+    font-family: ui-monospace, monospace;
+    font-size: 15px;
+    resize: none;
+}

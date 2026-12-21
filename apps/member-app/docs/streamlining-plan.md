@@ -1,0 +1,118 @@
+# Loupi Club member app: next streamlining phase
+
+## Context
+Branch `streamline-signup-flow` gave the sign-up pages the shared design (`PageView`, `club.js`, `theme.js`, `gpt.css`). The rest of the app still has problems:
+- **Old look:** the member panel still uses the old interface.css styling.
+- **Dead code:** many dead pages and unused stylesheets remain.
+- **Seats disagree:** Elite Seats are counted in two stores that don't sync, and neither one takes payment:
+  - a JSON file, written by `class/stripe.cpp`, which the public site reads;
+  - a DB seat table (now `elite_seat`), used by `router.cpp:365-426`. The `loupi_club` DB user has no grant on it, and the table isn't in `schema/schema.sql`.
+- **Paddle not live:** the config is empty and only fixed monthly/yearly prices exist. Any paid transaction extends the subscription (`stripe.cpp:304-329`), so a one-time payment would wrongly grant membership time.
+- **No points:** there is no points system.
+
+### Decisions agreed
+- **Membership** is monthly, and the member chooses the amount: €5, €10, €100 or their own (minimum €5). They get 1 point per €1 on every paid month.
+- **Donation** was one-time, with a free amount. *Removed in Phase 5 at your request: the page, the server code and `paddle.donationProductId` are gone.*
+- **Elite Seat** costs €1,000 each and gives 300 bonus points. A member may buy several. Payment goes through a real Paddle checkout, and the seat is recorded only after the webhook confirms it.
+- **Source of truth** is the DB. The app rewrites the public seat file (`elite-seats.json`) after each change, so the public site keeps working unchanged.
+- **Order:** cleanup first.
+- **Plan copy** is saved to `/srv/www/loupiclub/docs/streamlining-plan.md`.
+- **Standing rule:** OOP, no duplicated code; extend the shared classes and helpers.
+
+Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/build`, then `sudo systemctl restart loupiclub-app`. Each phase is one commit (or a few) on the branch.
+
+---
+
+## Phase 1: Cleanup and housekeeping
+1. **Delete unused pages:**
+   - `pages/junk/`, plus `prove`, `user.html` and `digi.html`, which nothing references;
+   - `createContainer`, `manageContainer`, `credits` and `email`, which only appear in the unbuilt `resources.qrc`.
+2. **Retire `enableSubscriptionTEST.html`:** remove the page and the `devel.useTestSubscription` switch (`stripe.cpp:602`, `config.h:35`).
+3. **Delete stylesheets and stale resource files:**
+   - `payment.css`, `themify-icons.css` and `bootstrap.min.css`;
+   - the unbuilt `resources.qrc` and `r1.qrc`, after confirming they aren't in `loupi-club.pro`.
+   - Keep `verify.css` (`verify2FA.html` uses it).
+   - `default-main.css` (about 56k lines, loaded on every page from `default_header.html:12`) gets removed in Phase 5, once the panel no longer needs it.
+4. **Fix the cancel route:** rename `ajax::cancelSubscrition` to `cancelSubscription` (`handler/ajax.h:12`, `ajax.cpp:89`) and drop the misspelled route alias (`router.cpp:636`).
+5. **Share the number-grouping helper:** move `thousands()` out of the anonymous namespace in `stripe.cpp:461` into `function.h/.cpp`, and replace the `grouped` lambda (`router.cpp:401-413`) with it.
+6. **Remove the old Stripe code:** delete the leftover `createCheckoutSession` (`stripe.cpp:796`) if nothing calls it.
+7. **Add a `.gitignore`** covering `apcu.dat`, `log/`, `logs/`, `*.lock*` and `loupi-server`. Ask about the untracked `loupimobiile/` (ignore or delete).
+8. **Commit and open a PR:** save this plan as `docs/streamlining-plan.md`, commit, then open the PR for `streamline-signup-flow`.
+
+## Phase 2: Points and DB foundation
+1. **New schema** in `schema/schema.sql`, also as a migration file `schema/migrations/2026-12-points-seats.sql`:
+   - `points_ledger(id, user_id, delta, reason ENUM('membership','donation','seat'), ref VARCHAR UNIQUE, created_at)`. `ref` holds the Paddle transaction id plus the line, which makes webhook retries idempotent.
+   - the seat table `(id, user_id, amount_eur, paddle_txn, bought_at)`, one row per seat (renamed `elite_seat` in Phase 4).
+   - The `payments` table, which the code already uses but the schema file is missing.
+2. **DB grants (your step):** run the migration and grant SELECT/INSERT on the new tables to `loupi_club@localhost` as DB root. I'll give you the exact SQL.
+3. **New `Points` class** (`class/points.h/.cpp`):
+   - `award(userId, delta, reason, ref)` uses INSERT IGNORE on `ref`;
+   - `balance(userId)` returns the member's total;
+   - `history(userId)` returns their entries.
+
+## Phase 3: Paddle go-live (custom amounts)
+1. **Split out a `PaddleClient` class** (`class/paddle.h/.cpp`). Move `paddleApiRoot`, `paddleCall`, `paddleSignatureOk`, `loadPaddleUser` and the event handling there from `stripe.cpp`. `Stripe` keeps only membership state.
+2. **Server-created checkouts:** add `PaddleClient::createTransaction(userId, kind, amountCents, qty)`. It sends Paddle a price built for this order instead of a catalog price ID:
+   - `membership`: recurring monthly, the chosen amount, minimum €5;
+   - `donation`: one-time, free amount;
+   - `seat`: one-time, €1,000 × quantity.
+
+   The request includes `custom_data {club, userId, kind}`. A new route `ajax/paddleTransaction` returns the `transactionId`, and the `PaddleCheckout` controller in `club.js` opens `Paddle.Checkout.open({transactionId})`.
+3. **Webhook dispatch by `custom_data.kind`**, replacing the logic at `stripe.cpp:304-329`:
+   - `membership`: extend the subscription (current behaviour) and award the amount in points;
+   - `donation`: award points only;
+   - `seat`: `EliteSeat::recordPaid` (Phase 4).
+4. **Config:** remove `monthlyPriceId`/`yearlyPriceId`, and keep `clientToken`, `environment`, `apiKey` and `webhookSecret`. You fill these in from the Paddle sandbox dashboard, and the webhook URL points to `/paddle/webhook`.
+5. **Pages:**
+   - The subscribe page (`enableSubscription.html`) gets an amount picker: €5, €10, €100 or a custom amount.
+   - A donation block reuses the same picker component, defined in `gpt.css` and `club.js`.
+
+## Phase 4: Elite Seats paid, and dead references removed (done)
+1. **`EliteSeat` class** (`class/eliteseat.h/.cpp`) owns all seat logic.
+   - Rules: 100,000 seats, €1,000 each, 300 bonus points per seat, members only, up to 10 per order.
+   - `recordPaid()` writes the seat rows and the points in one DB transaction, gated by the unique points ref.
+   - `writeSnapshot()` rewrites `elite-seats.json` for the public site.
+   - `describe()` fills the seat values that pages show.
+2. **Checkout:** seats are bought in the "Elite Seat" section of the payment page through Paddle (`kind: "seat"`, `paddle.seatProductId`). The panel menu links there. Seats are recorded only from the paid webhook.
+3. **Pages and routes removed:** `/investors` and `/digittheK`, `/tepo`, `/hepo` with the company page. The unpaid buy paths and the old JSON seat code are gone too.
+4. **Investment wording removed:** no investment wording is left in either app. The DB table is now `elite_seat`, and the public site reads `elite-seats.ts` / `elite-seats.json` through the block field `seatNote`.
+5. **Digi, Tepo and Hepo removed everywhere:**
+   - member home cards, menu, logos and styles;
+   - the billing mock-up;
+   - public site copy;
+   - the product catalog and its pictures;
+   - the Org site's product data;
+   - the DB tables `user_has_product`, `product` and `project`.
+6. **Profile:** shows the member's points balance.
+7. **Migration:** `schema/migrations/2026-12-elite-seat-and-cleanup.sql`.
+
+## Phase 5: Member panel redesign (done)
+1. **One panel shell** (`pages/partials/panel_open.html` / `panel_close.html`, the "Member panel" section of `gpt.css`). It provides the header, the side menu (a scrolling row on phones) and the main column. Colours are CSS variables, so light mode only swaps them.
+2. **Menu as data:** `panelContext()` (`class/panelfunction.cpp`) holds one list of entries, the current page is marked, and Users shows for managers only.
+3. **`MemberAccount` class** gives panel pages the member's status, points, seats, payments and points history. `memberPage()` in `router.cpp` fills them in.
+4. **Pages:**
+   - Home: status, points and seats.
+   - Membership: next payment and cancel, which asks for a second click.
+   - Payments: real history from `payments` and `points_ledger`.
+   - Account, Help.
+   - Users (admin): create a user, reset a password with email search. The container assignment is gone.
+5. **No more page scripts:** the `club.js` controllers `membership`, `user-admin`, `registration` and `two-factor` replace them. jQuery, select2 and `interface.js` are deleted.
+6. **Stylesheets deleted:** `interface.css`, `default-main.css` (56k lines), `userpanel.css`, `billing.css`, `help-support.css` and `verify.css`.
+7. **Register page:** the terms pop-up is now a `<dialog>`, which fixes the empty-box bug. The allowed-country list comes from the server.
+9. **Elite Seats have their own panel page** (`/eliteSeats`, menu "Elite Seats"). The payment page is membership only. `PaddleClient::describe()` fills the checkout values for both pages, and the picker styles are shared through colour variables.
+8. **Donations removed completely**, at your request: the page section, the Paddle `donation` kind, the points reason and `paddle.donationProductId`. The live `points_ledger.reason` column still allows the value `donation`; nothing writes it.
+
+---
+
+## Verification
+- **Phase 1:** builds cleanly. Every route still renders:
+  ```bash
+  curl -s -o /dev/null -w '%{http_code}' http://app.loupiclub.local/<route>
+  ```
+  Cancel subscription still works from `userProfile`.
+- **Phase 2:** the migration applies, and the seat-table permission error is gone from `log/`. Calling `Points::award` twice with the same `ref` adds the points only once.
+- **Phase 3 (Paddle sandbox, end to end):** €5, €10, €100 and custom memberships, plus a donation, each go checkout → webhook (logged in `log/paddle`) → `/checkSubscription` → the correct points.
+  - A donation must not extend membership.
+  - A replayed webhook must not award points twice.
+- **Phase 4:** a sandbox purchase of 2 seats creates 2 `elite_seat` rows and +600 points. `elite-seats.json` updates, and the public club site's seat counter reflects it. Restart `loupi-club.service` if it caches.
+- **Phase 5:** check each panel page in the in-app browser, in light and dark mode and at phone width. No console errors, and no 404 requests for CSS or JS files.

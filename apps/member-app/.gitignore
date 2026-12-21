@@ -1,0 +1,15 @@
+build/*
+ttheK-club.pro.user*
+pages/nbproject
+static/nbproject
+config.json
+dbSchema
+local.pri
+
+# runtime files written by the running server
+apcu.dat
+log/
+logs/
+*.lock
+*.lock.*
+loupi-server

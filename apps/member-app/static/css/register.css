@@ -1,0 +1,696 @@
+/*
+    Created on : Aug 1, 2024, 4:14:05 PM
+*/
+
+/* the Loupi Club join css 
+ form fields centering */
+
+@import url("https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@300;400;500;600&display=swap");
+* {
+    outline: none;
+    box-sizing: border-box;
+}
+
+:root {
+    --body-font: "Alegreya Sans", sans-serif;
+    --theme-bg: #1f1d2b;
+    --body-color: #fff;
+    --body-primary: #1E5DA5;
+    --menu-color: #808191;
+    --icon-bg : #000;
+    --button-bg: #353340;
+    --admin-bg: #ff7551;
+    --manager-bg: #6c5ecf;
+    --user-svg-bg: #32a7e2;
+    --border-color: rgb(128 129 145 / 24%);
+    --video-bg: #252936;
+    --delay: 0s;
+    --olive: #9FF61D;
+}
+
+
+input {
+    border: none;
+    background-color: var(--button-bg);
+    border-radius: 8px;
+    font-family: var(--body-font);
+    font-size: 18px;
+    font-weight: 500;
+    padding: 0 40px 0 16px;
+    box-shadow: 0 0 0 2px rgba(134, 140, 160, 0.02);
+    color: #fff;
+}
+
+
+body {
+    font-family: var(--body-font);
+    color: var(--body-color);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    padding: 1em 1em;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.pass label {
+    display: contents !important;
+}
+.pass input {
+    width: 320px;
+}
+
+.r3 {
+    align-content: center;
+}
+
+/*
+body::before {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(163deg, #c9c8cd 21%, rgba(41, 8, 241, 0.11) 64%);
+    opacity: 0.4;
+    content: "";
+    z-index: -1;
+
+}*/
+
+.container {
+    background-color: var(--body-primary);
+    background: linear-gradient(180deg, var(--body-primary), #fff);
+    max-width: 1240px;
+    height: 95vh;
+    display: inline;
+    overflow: hidden;
+    width: 100%;
+    border-radius: 20px;
+    font-size: 15px;
+    font-weight: 500;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    position: relative;
+    padding: 5%;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+
+.button {
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 2.5vmin;
+    display: inline-block;
+    position: relative;
+    border: 3px solid white;
+    box-shadow: -0.5vmin 0.5vmin 0 rgba(255, 255, 255, 0.5);
+    background: transparent;
+    margin-top: 5vmin;
+    mix-blend-mode: lighten;
+    color: white;
+    padding: 2vmin 2vmin 1.8vmin 2vmin;
+    letter-spacing: 0.1em;
+    text-shadow: none;
+    line-height: 1;
+    transform: translate3d(0.5vmin, -0.5vmin, 0);
+    transition: all 100ms linear;
+    text-decoration: none;
+}
+
+/*.button.register {
+    margin-top: 2vmin;
+}*/
+
+.main-header.register {
+    display: inline;
+    margin-right: 15px;
+}
+
+.button:hover {
+    transform: translate3d(1vmin, -1vmin, 0);
+    box-shadow: -1vmin 1vmin 0 rgba(255, 255, 255, 0.5);
+    background: white;
+    color: black;
+}
+.button:active {
+    transform: translate3d(0px, 0px, 0);
+    box-shadow: 0px 0px 0 rgba(255, 255, 255, 0.5);
+}
+
+.main-header {
+    display: inherit;
+    font-size: 30px;
+    color: #fff;
+    font-weight: 700;
+    padding-bottom: 20px;
+    border-bottom: none;
+    text-align: center;
+}
+
+.club-mark {
+    margin: 0;
+    color: #fff;
+    font-weight: 700;
+    font-size: 32px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1;
+    width: auto;
+    max-width: none;
+}
+
+.logo {
+    text-align: center;
+    width: auto;
+}
+
+.join-note {
+    text-align: center;
+}
+
+.join-note a {
+    color: #fff;
+}
+
+
+#FA_QrSVG {
+    width: 300px;
+    border-radius: 14px;
+}
+
+.half {
+    width: 50%;
+}
+
+.enlose {
+    display: flex;
+}
+
+#disclaimer1 {
+    font-size: 20px;
+}
+
+
+/* Fonts
+Alegrya
+*/
+/* alegreya-sans-regular - latin */
+@font-face {
+    font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+    font-family: 'Alegreya Sans';
+    font-style: normal;
+    font-weight: 400;
+    src: url('../css/fonts/alegreya-sans-v24-latin-regular.eot'); /* IE9 Compat Modes */
+    src: url('../css/fonts/alegreya-sans-v24-latin-regular.eot?#iefix') format('embedded-opentype'), /* IE6-IE8 */
+        url('../css/fonts/alegreya-sans-v24-latin-regular.woff2') format('woff2'), /* Super Modern Browsers */
+        url('../css/fonts/alegreya-sans-v24-latin-regular.woff') format('woff'), /* Modern Browsers */
+        url('../css/fonts/alegreya-sans-v24-latin-regular.ttf') format('truetype'), /* Safari, Android, iOS */
+        url('../css/fonts/alegreya-sans-v24-latin-regular.svg#AlegreyaSans') format('svg'); /* Legacy iOS */
+}
+
+/* alegreya-regular - latin */
+@font-face {
+    font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+    font-family: 'Alegreya';
+    font-style: normal;
+    font-weight: 400;
+    src: url('../css/fonts/alegreya-v31-latin-regular.eot'); /* IE9 Compat Modes */
+    src: url('../css/fonts/alegreya-v31-latin-regular.eot?#iefix') format('embedded-opentype'), /* IE6-IE8 */
+        url('../css/fonts/alegreya-v31-latin-regular.woff2') format('woff2'), /* Super Modern Browsers */
+        url('../css/fonts/alegreya-v31-latin-regular.woff') format('woff'), /* Modern Browsers */
+        url('../css/fonts/alegreya-v31-latin-regular.ttf') format('truetype'), /* Safari, Android, iOS */
+        url('../css/fonts/alegreya-v31-latin-regular.svg#Alegreya') format('svg'); /* Legacy iOS */
+}
+
+.container {
+    padding: 0px 50px auto 50px !important;
+    overflow-y: scroll;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 20px  0 0 0;
+}
+
+#tthekjoin {
+    margin: 0 6em;
+}
+
+.row label {
+    font-size: 20px;
+    font-family: 'Alegreya Sans';
+    color: #fff;
+}
+
+.form-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2px;
+    margin: 20px  0 0 0;
+}
+
+.row {
+    margin-bottom: 25px;
+}
+.row label, .row .ts label {
+    display: block;
+    margin: 0px 5px 5px 0;
+}
+.row.welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2px;
+    margin: 50px  0 0 0;
+}
+
+.row .bust label {
+    display: inline;
+}
+
+.row input, .row select , .row .ts input {
+    padding: 5px;
+    width: 300px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+}
+
+.row.type input, .row.busdetails input {
+    width: fit-content;
+    margin: 10px;
+    display: inline-block;
+}
+
+.row .redlight , .row select.redlight {
+    border: 3px solid #db0606;
+    border-radius: 5px;
+}
+
+.row select {
+    height: auto;
+    margin-top: 5px;
+    padding: 5px !important;
+    font-size: 16px !important;
+}
+
+
+.help-text {
+    font-size: 12px;
+    color: #999;
+    margin-top: 5px;
+}
+
+/* description tweak */
+.row.empty .col-sm-12.col-lg-6 {
+    margin: auto;
+}
+
+.row.empty h3 {
+    padding: 25px 0 0 0;
+}
+
+h3 {
+    padding: 10px 0 10px 0;
+    font-family: 'Alegreya';
+}
+/* select box stylings */ *
+
+.pi label input {
+    position: inherit;
+    display: none;
+}
+
+.pi label {
+    float: left;
+    line-height: 3em;
+    width: 7em;
+    height: 3em;
+    margin-right: 0px;
+    cursor: pointer;
+}
+.pi label span {
+    text-align: center;
+    padding: 5px 0;
+    display: block;
+    cursor: pointer;
+    font-size: 30px;
+}
+
+.row.projects .pi {
+    width: fit-content;
+    padding: 0px;
+}
+
+.pi {
+    margin: 4px;
+    background-color: #c9c9c9;
+    border-radius: 4px;
+    border: 1px solid #c9c9c9;
+    overflow: hidden;
+    float: left;
+    cursor: pointer;
+}
+
+p {
+    font-family: 'Alegreya Sans';
+}
+
+.tmodal-body p {
+    font-size: 20px;
+}
+
+
+
+/* select tweaks */
+
+.row .select2-container .select2-selection--single {
+    height: 38px;
+    padding-top: 3px;
+}
+
+.row.projects {
+    display: flex;
+    padding: 0px;
+}
+
+.country-lock {
+    color: #fff;
+    background: #8b1e1e;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin: 8px 0 0;
+}
+
+#jointthek {
+    width: fit-content;
+    padding: 10px 15px;
+    background: #ccc;
+    border-radius: 5px;
+}
+
+.projects-title h3 {
+    width: fit-content;
+    display: inline;
+    margin: 0 10px 0 0;
+}
+
+.projects-title {
+    margin-bottom: 20px;
+}
+
+/* company type etc tweaks */
+.ct label, .type label {
+    display: inline;
+}
+
+.type label {
+    max-width: fit-content;
+}
+
+.add-info {
+    border-top: solid #1E5DA5 2px;
+
+}
+
+
+/* Website Modals for more information */
+
+/* The Modal (background) */
+.tmodal {
+    display: none; /* Hidden by default */
+    position: fixed; /* Stay in place */
+    z-index: 3; /* Sit on top */
+    padding-top: 50px; /* Location of the box */
+    left: 0;
+    top: 0;
+    width: 100%; /* Full width */
+    height: 100%; /* Full height */
+    overflow: auto; /* Enable scroll if needed */
+    background-color: rgb(0,0,0); /* Fallback color */
+    background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+}
+
+/* Modal Content */
+.tmodal-content {
+    position: relative;
+    background-color: #fefefe;
+    margin: auto;
+    padding: 0;
+    border: 1px solid #888;
+    width: 80%;
+    box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+    -webkit-animation-name: animatetop;
+    -webkit-animation-duration: 0.4s;
+    animation-name: animatetop;
+    animation-duration: 0.4s
+}
+
+/* Add Animation */
+@-webkit-keyframes animatetop {
+    from {
+        top:-300px;
+        opacity:0
+    }
+    to {
+        top:0;
+        opacity:1
+    }
+}
+
+@keyframes animatetop {
+    from {
+        top:-300px;
+        opacity:0
+    }
+    to {
+        top:0;
+        opacity:1
+    }
+}
+
+/* The Close Button */
+.close {
+    color: white;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+    color: #000;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.tmodal-header {
+    padding: 15px;
+    background-color: #1E5DA5;
+    color: white;
+}
+
+.tmodal-body {
+    padding: 20px 40px;
+}
+
+.tmodal-footer {
+    padding: 2px 16px;
+    background-color: #5cb85c;
+    color: white;
+}
+
+.tmodal-body p span.heading {
+    font-size: 25px;
+    font-weight: 600;
+}
+
+/* Icon info point tweaks */
+
+.ti-info-alt::before {
+    background: #8ce98c;
+    border-radius: 50%;
+    font-size: x-large;
+    cursor: pointer;
+}
+
+.row.terms input, .row.terms label {
+    width: fit-content;
+}
+/*
+.row.terms {
+  margin: auto;
+  padding-bottom: 20px;
+}
+*/
+
+/* modal links */ *
+p a {
+    color: #1E5DA5;
+}
+
+img.init-logo {
+    width: fit-content;
+    padding: 2px;
+    border-radius: 50%;
+    z-index: 2;
+    margin: -5px -15px auto 0;
+    background-color: white;
+}
+
+.row.init h3 {
+    width: 90%;
+    color: #fff;
+    background-color: #1E5DA5;
+    padding: 10px 25px;
+}
+
+
+/* All Mobile Tweaks */
+
+@media (max-width: 767px) {
+    .row input, .row select {
+        padding: 0 16px;
+        max-width: 100%;
+    }
+
+    body {
+        padding: 0;
+        background: #000;
+    }
+
+    /*
+    .row .col-sm-12 {
+        flex: 0 0 auto;
+        width: 100%;
+    }*/
+    .row label {
+        font-size: 14px;
+        margin: 0 0 6px;
+    }
+    .form-container {
+        flex-direction: column;
+        align-items: center;
+        margin: 20px 30px;
+    }
+    .pi label {
+        line-height: 2em;
+        width: 4.5em;
+        height: 2em;
+        margin: 0px 0px 10px 0;
+        padding-bottom: 10px;
+    }
+    .tmodal-content {
+        width: 90% !important;
+    }
+    .ct label, .row.type label{
+        display: block;
+    }
+
+    .tmodal-body {
+        padding: 10px 18px !important;
+    }
+
+    .tmodal-body p {
+        font-size: 17px;
+    }
+    .row.init h3 {
+        width: 84%;
+        padding: 15px 0px 15px 20px;
+        font-size: 23px;
+    }
+
+    .container {
+        overflow: visible;
+        display: block;
+        margin: 24px auto 40px;
+        border-radius: 0;
+        height: auto;
+        min-height: 0;
+        max-width: calc(100% - 32px);
+    }
+}
+
+@media (max-width: 385px) {
+    .row.init h3 {
+        width: 83%;
+        padding: 15px 0px 15px 20px;
+        font-size: 20px;
+    }
+
+    .main-header {
+        font-size: 27px;
+        font-weight: 600;
+    }
+}
+@media (max-width: 351px) {
+    .row.init h3 {
+        width: 84%;
+        padding: 15px 0px 15px 20px;
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 340px) {
+    .row.init h3 {
+        width: inherit;
+        padding: 15px 10px 15px 20px;
+        font-size: 19px;
+        width: 80%;
+    }
+    .row.init.confine h3 {
+        width: inherit;
+        padding: 15px 10px 15px 20px;
+        font-size: 19px;
+        width: 100%;
+    }
+    .container {
+        height: auto;
+    }
+}
+
+@media only screen and (min-width: 373px) and (max-width: 376px) {
+
+    img.init-logo {
+        width: 25%;
+    }
+
+    .row.init h3 {
+        width: 79%;
+        font-size: 23px;
+    }
+
+    .row.init.confine h3 {
+        width: 100%;
+        font-size: 23px;
+    }
+
+}
+
+/* Welcome Page */
+
+.row.welcome {
+    text-align: center;
+}
+
+.row.welcome p{
+    font-size: 20px;
+}
+
+.row.welcome h2{
+    padding-top:  20px;
+}
+

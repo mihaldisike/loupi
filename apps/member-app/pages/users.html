@@ -1,0 +1,34 @@
+{{{DEFAULT_HEADER}}}
+{{{PANEL_OPEN}}}
+<h1>Users</h1>
+<p class="panel-lead">Create accounts and reset passwords. Only managers see this page.</p>
+
+<div data-club="user-admin">
+<section class="panel-card">
+    <form data-create novalidate>
+        <h2>Create a user</h2>
+        <label class="panel-field">Email<input type="email" name="email" autocomplete="off" required></label>
+        <label class="panel-field">Password<input type="password" name="password" autocomplete="new-password" required></label>
+        <label class="panel-field">Account type
+            <select name="level">
+                <option value="client">Client</option>
+                <option value="manager">Manager</option>
+            </select>
+        </label>
+        <p class="gpt-notice" data-notice role="status" hidden></p>
+        <div class="panel-actions"><button type="submit" class="button">Create user</button></div>
+    </form>
+</section>
+
+<section class="panel-card">
+    <form data-reset novalidate>
+        <h2>Reset a password</h2>
+        <label class="panel-field">User email<input type="search" name="email" list="user-matches" autocomplete="off" placeholder="Start typing an email" required></label>
+        <datalist id="user-matches"></datalist>
+        <label class="panel-field">New password<input type="password" name="password" autocomplete="new-password" required></label>
+        <p class="gpt-notice" data-notice role="status" hidden></p>
+        <div class="panel-actions"><button type="submit" class="button">Change password</button></div>
+    </form>
+</section>
+</div>
+{{{PANEL_CLOSE}}}
