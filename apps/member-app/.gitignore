@@ -13,3 +13,6 @@ logs/
 *.lock
 *.lock.*
 loupi-server
+
+# downloaded at runtime (script/geoip-refresh.sh)
+data/

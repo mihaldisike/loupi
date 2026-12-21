@@ -32,6 +32,9 @@ struct Devel {
 	//else it will write each time you use curl or something else who does not use the cookie when you have the develUser mode on
 	bool noAuditTrailOnLogin = false;
 
+	// Development only: let sign-ups from loopback/private networks skip the country check.
+	bool allowLocalSignup = false;
+
 };
 
 struct Path {

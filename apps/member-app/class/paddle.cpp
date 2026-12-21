@@ -1,5 +1,6 @@
 #include "paddle.h"
 #include "class/ErrorCode.h"
+#include "class/countrylock.h"
 #include "class/eliteseat.h"
 #include "class/pageview.h"
 #include "class/points.h"
@@ -150,7 +151,8 @@ std::optional<PaddleClient::Kind> kindOf(const bj::object& data) {
 	return std::nullopt;
 }
 
-void recordPayment(const TUser& user, const bj::object& data, bool paid) {
+// note: why a payment was not accepted ("refused: ..."), shown to the member.
+void recordPayment(const TUser& user, const bj::object& data, bool paid, const string& note = {}) {
 	auto paymentId = jsonText(data.if_contains("id"));
 	if (paymentId.rfind("txn_", 0) != 0) {
 		return;
@@ -175,8 +177,68 @@ void recordPayment(const TUser& user, const bj::object& data, bool paid) {
 	insert.push("amount", static_cast<double>(amount) / 100.0);
 	insert.push("ts", QDateTime::currentSecsSinceEpoch());
 	insert.push("status", paid ? "complete" : "failed");
-	insert.push("response", "");
+	insert.push("response", note);
 	mainDB->query(insert.composeInsert());
+}
+
+// No accepted payment from this member before this transaction.
+bool firstPayment(const TUser& user, const string& txn) {
+	SqlComposer sql(mainDB);
+	sql.setTable("payments");
+	sql.where->push("userId", user.getId());
+	sql.where->push("status", "complete");
+	for (auto& row : mainDB->query(sql.composeSelectAll())) {
+		if (row.rq<string>("paymentId") != txn) {
+			return false;
+		}
+	}
+	return true;
+}
+
+bool alreadyRefused(const string& txn) {
+	SqlComposer sql(mainDB);
+	sql.setTable("payments");
+	sql.where->push("paymentId", txn);
+	auto row = mainDB->queryCacheLine2(sql.composeSelectAll(), 0, false);
+	return !row.empty() && row.rq<string>("response").rfind("refused:", 0) == 0;
+}
+
+// Billing address country of a transaction: from the payload when present,
+// otherwise from Paddle's address API (webhooks carry only address_id).
+string billingCountry(const bj::object& data) {
+	if (auto address = objectAt(data, "address")) {
+		return jsonText(address->if_contains("country_code"));
+	}
+	const auto customer = jsonText(data.if_contains("customer_id"));
+	const auto address  = jsonText(data.if_contains("address_id"));
+	if (customer.empty() || address.empty()) {
+		return {};
+	}
+	auto res = PaddleClient::call("GET", "/customers/" + customer + "/addresses/" + address, {});
+	if (!res.ok || !res.json.is_object()) {
+		return {};
+	}
+	auto found = objectAt(res.json.as_object(), "data");
+	return found ? jsonText(found->if_contains("country_code")) : string();
+}
+
+// Billing country doesn't match: stop the subscription, refund in full, tell the member.
+void refuseMembership(TUser& user, const bj::object& data, const string& why) {
+	const auto txn = jsonText(data.if_contains("id"));
+	const auto sub = jsonText(data.if_contains("subscription_id"));
+	string     problems;
+	if (sub.rfind("sub_", 0) == 0) {
+		if (auto res = PaddleClient::call("POST", "/subscriptions/" + sub + "/cancel", R"({"effective_from":"immediately"})"); !res.ok) {
+			problems += " cancel failed: " + res.error;
+		}
+	}
+	bj::object refund{{"action", "refund"}, {"type", "full"}, {"transaction_id", txn}, {"reason", "Billing country is not the member's country (country lock)"}};
+	if (auto res = PaddleClient::call("POST", "/adjustments", bj::serialize(refund)); !res.ok) {
+		problems += " refund failed: " + res.error;
+	}
+	user.setStripeSubscriptionStatus(StripeSubscription::notActive);
+	recordPayment(user, data, false, "refused: " + why);
+	userAuditTrail(user.getId(), "", "", F("membership payment {} refused ({}){}", txn, why, problems), ErrorCode::invalidState);
 }
 
 void extendMembership(TUser& user, const bj::object& data) {
@@ -522,6 +584,17 @@ void PaddleClient::apply(const string& event, const bj::object& data) {
 		user.setStripeCustomerId(customer);
 	}
 	const auto kind = kindOf(data);
+	const auto txnId = jsonText(data.if_contains("id"));
+	if (paid && kind == Kind::membership && firstPayment(user, txnId)) {
+		// Country lock: the first membership payment must be billed in the member's country.
+		if (alreadyRefused(txnId)) {
+			return; // the other event of this payment was already handled
+		}
+		if (auto why = CountryLock::paymentRefusal(user, billingCountry(data)); !why.empty()) {
+			refuseMembership(user, data, why);
+			return;
+		}
+	}
 	if (paid && kind == Kind::membership) {
 		extendMembership(user, data);
 	}
@@ -538,6 +611,15 @@ void PaddleClient::apply(const string& event, const bj::object& data) {
 		return;
 	}
 	Points::award(user.getId(), order.cents / 100 * pointsPerEuro, reasonOf(*kind), txn + ":" + string(toString(*kind)));
+}
+
+string PaddleClient::lastRefusal(u64 userId) {
+	auto row = mainDB->queryCacheLine2(F("SELECT response, status FROM payments WHERE userId = {} ORDER BY id DESC LIMIT 1", userId), 0, false);
+	if (row.empty()) {
+		return {};
+	}
+	const auto note = row.rq<string>("response");
+	return note.rfind("refused: ", 0) == 0 ? note.substr(9) : string();
 }
 
 bool PaddleClient::signatureOk(const PMFCGI& status) {

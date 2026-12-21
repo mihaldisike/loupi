@@ -6,7 +6,7 @@
     <form method="post" id="tthekjoin">
         <div class="row">
             <label for="country">Country</label>
-            <p class="country-hint">Where you live for most of the year.</p>
+            <p class="country-hint">Where you live for most of the year. We check that you are connecting from this country; VPNs and proxies are not accepted.</p>
             <select id="country" name="country" required>
                 <option value="">Country</option>
                 <option value="CA">Canada</option>
@@ -46,6 +46,7 @@
         </div>
         <p class="gpt-notice" data-notice role="status" hidden></p>
         <p class="join-note"><a href="/login">Already a member? Log in</a></p>
+        <p class="gpt-fine quiet"><a href="https://db-ip.com" rel="noopener">IP Geolocation by DB-IP</a></p>
     </form>
     <dialog id="termsModal" class="gpt-dialog" aria-labelledby="terms-title">
         <form method="dialog" class="gpt-dialog-head">

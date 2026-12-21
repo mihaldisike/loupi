@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh DB-IP Lite country and network databases for the Loupi Club member app
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ike
+ExecStart=/srv/www/loupi/apps/member-app/script/geoip-refresh.sh /srv/www/loupi/apps/member-app/data/geoip

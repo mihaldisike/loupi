@@ -425,17 +425,40 @@
                 this.create(create);
             });
 
-            const reset = this.find("[data-reset]");
-            const email = reset.elements.email;
-            let pending;
-            email.addEventListener("input", () => {
-                clearTimeout(pending);
-                pending = setTimeout(() => this.suggest(email.value.trim()), 250);
+            // Every email field tied to the shared suggestions searches as you type.
+            this.findAll('input[list="user-matches"]').forEach((email) => {
+                let pending;
+                email.addEventListener("input", () => {
+                    clearTimeout(pending);
+                    pending = setTimeout(() => this.suggest(email.value.trim()), 250);
+                });
             });
+
+            const reset = this.find("[data-reset]");
             reset.addEventListener("submit", (event) => {
                 event.preventDefault();
                 this.reset(reset);
             });
+
+            const country = this.find("[data-country]");
+            if (country) {
+                const select = country.elements.country;
+                const names = global.Intl && Intl.DisplayNames ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
+                select.replaceChildren(...select.dataset.countries.split(",").map((code) => new Option(names ? names.of(code) + " (" + code + ")" : code, code)));
+                country.addEventListener("submit", (event) => {
+                    event.preventDefault();
+                    this.changeCountry(country);
+                });
+            }
+        }
+
+        // The id of the user picked from the suggestions, or null after telling the admin.
+        userOf(form, notice) {
+            const id = this.ids.get(form.elements.email.value.trim());
+            if (!id) {
+                notice.show("Pick the user from the suggestions.", "error");
+            }
+            return id || null;
         }
 
         static notice(form) {
@@ -479,9 +502,8 @@
 
         async reset(form) {
             const notice = UserAdmin.notice(form);
-            const id = this.ids.get(form.elements.email.value.trim());
+            const id = this.userOf(form, notice);
             if (!id) {
-                notice.show("Pick the user from the suggestions.", "error");
                 return;
             }
             if (!form.elements.password.value) {
@@ -490,6 +512,28 @@
             }
             try {
                 const reply = await this.busy(form.querySelector("[type=submit]"), "Changing…", () => Api.form("/users/updateUserPassword", { userId: id, newPassword: form.elements.password.value }));
+                notice.show(reply.message, reply.error ? "error" : "ok");
+                if (!reply.error) {
+                    form.reset();
+                }
+            } catch (error) {
+                notice.show(error.message, "error");
+            }
+        }
+
+        async changeCountry(form) {
+            const notice = UserAdmin.notice(form);
+            const id = this.userOf(form, notice);
+            if (!id) {
+                return;
+            }
+            if (form.elements.reason.value.trim().length < 10) {
+                notice.show("Give a reason of at least 10 characters.", "error");
+                return;
+            }
+            try {
+                const data = { userId: id, country: form.elements.country.value, reason: form.elements.reason.value.trim() };
+                const reply = await this.busy(form.querySelector("[type=submit]"), "Changing…", () => Api.form("/users/changeCountry", data));
                 notice.show(reply.message, reply.error ? "error" : "ok");
                 if (!reply.error) {
                     form.reset();

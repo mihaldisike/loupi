@@ -31,8 +31,10 @@ QMAKE_CXXFLAGS += -Werror #-Wno-error=unused-variable
 
 SOURCES += \
         class/adminfunction.cpp \
+        class/countrylock.cpp \
         class/datakart.cpp \
         class/eliteseat.cpp \
+        class/geocountry.cpp \
         class/memberaccount.cpp \
         class/geoname.cpp \
         class/pageview.cpp \
@@ -55,8 +57,10 @@ SOURCES += \
 HEADERS += \
     class/ErrorCode.h \
     class/adminfunction.h \
+    class/countrylock.h \
     class/datakart.h \
     class/eliteseat.h \
+    class/geocountry.h \
     class/memberaccount.h \
     class/geoname.h \
     class/pageview.h \
@@ -82,6 +86,9 @@ DISTFILES += \
 
 RESOURCES += \
     db.qrc
+
+# Country/network lookups (class/geocountry), DB-IP Lite databases.
+LIBS += -lmaxminddb
 
 INCLUDEPATH += $$PWD/cotp/src/
 

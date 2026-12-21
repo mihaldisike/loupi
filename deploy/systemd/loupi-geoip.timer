@@ -1,0 +1,10 @@
+[Unit]
+Description=Monthly DB-IP Lite refresh (Loupi Club sign-up country check)
+
+[Timer]
+OnCalendar=*-*-03 04:30
+Persistent=true
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target

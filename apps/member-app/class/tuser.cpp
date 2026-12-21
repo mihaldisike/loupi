@@ -484,6 +484,10 @@ void TUser::auditTrail(const std::string& action, ErrorCode error) const {
 	userAuditTrail(getId(), getIP(), getUA(), action, error);
 }
 
+std::string TUser::getCountry() const {
+	return country;
+}
+
 std::string TUser::getIP() const {
 	return IP;
 }

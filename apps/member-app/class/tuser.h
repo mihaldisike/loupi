@@ -85,6 +85,7 @@ class TUser : public Cachable {
 	std::string      getName() const;
 	std::string      getSurname() const;
 	std::string      getFullName() const;
+	std::string      getCountry() const; // ISO code chosen at sign-up; locked (CountryLock)
 
 	void setIP(const std::string& newIP);
 	void setUA(const std::string& newUA);

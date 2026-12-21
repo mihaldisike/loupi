@@ -8,6 +8,14 @@
 </section>
 {{/SUBSCRIPTION_ACTIVE}}
 {{^SUBSCRIPTION_ACTIVE}}
+{{#REFUSED}}
+<section>
+    <h1>Payment refused</h1>
+    <p class="gpt-lead">{{REFUSED}} Your payment has been refunded in full and nothing more will be charged.</p>
+    <div class="gpt-actions"><a class="button ghost" href="/help">Help</a></div>
+</section>
+{{/REFUSED}}
+{{^REFUSED}}
 <section data-club="subscription-retry" data-retries="5">
     <h1>Checking your payment</h1>
     <p class="gpt-lead">{{SUBSCRIPTION_STATUS}}</p>
@@ -17,5 +25,6 @@
         <a class="button ghost" href="/enableSubscription">Back to payment</a>
     </div>
 </section>
+{{/REFUSED}}
 {{/SUBSCRIPTION_ACTIVE}}
 {{{GATE_CLOSE}}}

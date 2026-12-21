@@ -102,7 +102,17 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
 9. **Elite Seats have their own panel page** (`/eliteSeats`, menu "Elite Seats"). The payment page is membership only. `PaddleClient::describe()` fills the checkout values for both pages, and the picker styles are shared through colour variables.
 8. **Donations removed completely**, at your request: the page section, the Paddle `donation` kind, the points reason and `paddle.donationProductId`. The live `points_ledger.reason` column still allows the value `donation`; nothing writes it.
 
-## Phase 6: Country lock (reviewed 2026-12-21, ready to build)
+## Phase 6: Country lock (built 2026-12-21; SMS still to come)
+
+**Built:**
+- **Rules:** `CountryLock` (`class/countrylock.*`) holds the allowed list and every country rule.
+- **Lookups:** `GeoCountry` (`class/geocountry.*`) reads the DB-IP Lite country and network databases in `data/geoip/`.
+  - Refresh: `script/geoip-refresh.sh`, run on the 3rd of every month by `deploy/systemd/loupi-geoip.timer`.
+  - VPN and hosting networks: listed in `geo/hosting-asns.txt`, plus obvious name words.
+- **Sign-up refusals** are logged to `userAuditTrail`. The development setting `devel.allowLocalSignup` (off by default) lets sign-ups from your local network through for testing.
+- **First membership payment:** the billing country must equal `user.country`. Otherwise the subscription is cancelled at once, Paddle refunds in full, and `/checkSubscription` shows why.
+- **Lock:** `schema/migrations/2026-12-country-lock.sql` adds the trigger. The users page has a top-admin "Change a member's country" card with a required reason.
+- **Credit:** the register page credits "IP Geolocation by DB-IP".
 
 **Decisions:**
 - **IP check at sign-up**, on the server:

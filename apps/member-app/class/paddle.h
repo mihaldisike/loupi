@@ -75,6 +75,9 @@ class PaddleClient {
 
 	static void webhook(PMFCGI& status, Payload& payload);
 
+	// Why the member's latest payment was refused (country lock); empty if it wasn't.
+	static std::string lastRefusal(u64 userId);
+
       private:
 	static bool signatureOk(const PMFCGI& status);
 	static void apply(const std::string& event, const boost::json::object& data);

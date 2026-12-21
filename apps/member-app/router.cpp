@@ -2,6 +2,7 @@
 #include "class/adminfunction.h"
 #include "class/datakart.h"
 #include "class/pageview.h"
+#include "class/countrylock.h"
 #include "class/eliteseat.h"
 #include "class/memberaccount.h"
 #include "class/stripe.h"
@@ -106,7 +107,10 @@ void manageUsers(PMFCGI& status, Payload& payload) {
 	}
 
 	(void)status;
-	PageView("users", PageView::Chrome::panel).render(payload);
+	PageView("users", PageView::Chrome::panel)
+	    .set("ALLOWED_COUNTRIES", CountryLock::allowedList())
+	    .set("CAN_CHANGE_COUNTRY", dk().user->getDuty() == TUser::Duty::sudosu)
+	    .render(payload);
 }
 
 // A member panel page with the member's status, points and seats filled in.
@@ -246,12 +250,6 @@ void createUser(PMFCGI& status, Payload& payload) {
 	payload.html   = boost::json::serialize(res);
 }
 
-// Countries people may join from; the join page reads the same list.
-const std::array<QString, 11>& registrationCountries() {
-	static const std::array<QString, 11> countries = {"CA", "CI", "FR", "GB", "GH", "DE", "IN", "IT", "LT", "ES", "US"};
-	return countries;
-}
-
 //user creation
 void userRegistration(PMFCGI& status, Payload& payload) {
 	auto decoder = parseJson(status.body);
@@ -264,16 +262,16 @@ void userRegistration(PMFCGI& status, Payload& payload) {
 	newUser.fromJson(json.as_object());
 	auto& object  = json.as_object();
 	auto password = QS(object.at("password")).trimmed();
-	QString country;
+	std::string country;
 	if (auto it = object.find("country"); it != object.end()) {
-		country = QS(it->value()).trimmed();
+		country = QS(it->value()).trimmed().toStdString();
 	}
-	const auto& countries = registrationCountries();
 
 	bj::object res;
-	if (std::find(countries.begin(), countries.end(), country) == countries.end()) {
+	if (auto why = CountryLock::signupRefusal(status.remoteIp, country); !why.empty()) {
+		userAuditTrail(0, status.remoteIp, "", F("sign-up refused ({}): {}", country, why), ErrorCode::invalidState);
 		res["error"]   = true;
-		res["message"] = "You can't join the Loupi Club from this country.";
+		res["message"] = why;
 		payload.html   = boost::json::serialize(res);
 		return;
 	}
@@ -284,6 +282,21 @@ void userRegistration(PMFCGI& status, Payload& payload) {
 	}
 	res["message"] = asSWString(newUser.getErrorCode());
 	payload.html   = boost::json::serialize(res);
+}
+
+// Top admin only (CountryLock::change checks); form fields userId, country, reason.
+void changeUserCountry(PMFCGI& status, Payload& payload) {
+	const auto userId  = status.post.rq<uint>("userId");
+	const auto country = status.post.rq("country").trimmed().toUpper().toStdString();
+	const auto reason  = status.post.rq("reason").trimmed().toStdString();
+	bj::object res;
+	if (auto error = CountryLock::change(*dk().user, userId, country, reason); !error.empty()) {
+		res["error"]   = true;
+		res["message"] = error;
+	} else {
+		res["message"] = "Country changed.";
+	}
+	payload.html = boost::json::serialize(res);
 }
 
 void updateUserPassword(PMFCGI& status, Payload& payload) {
@@ -343,11 +356,7 @@ void help(PMFCGI& status, Payload& payload) {
 
 void _register(PMFCGI& status, Payload& payload) {
 	(void)status;
-	QStringList allowed;
-	for (const auto& code : registrationCountries()) {
-		allowed << code;
-	}
-	PageView("register", PageView::Chrome::gate).set("ALLOWED_COUNTRIES", allowed.join(',').toStdString()).render(payload);
+	PageView("register", PageView::Chrome::gate).set("ALLOWED_COUNTRIES", CountryLock::allowedList()).render(payload);
 }
 
 /**
@@ -498,9 +507,11 @@ void checkSubscription(PMFCGI& status, Payload& payload) {
 	userAuditTrail("user checking subscription status", ErrorCode::ok);
 	Stripe s;
 	auto   state = s.hasActiveSubscription(*dk().user.get());
+	const auto refused = state.isActive() ? std::string() : PaddleClient::lastRefusal(dk().user->getId());
 	PageView("checkSubscription", PageView::Chrome::gate)
 	    .set("SUBSCRIPTION_ACTIVE", state.isActive())
 	    .set("SUBSCRIPTION_STATUS", state.toString())
+	    .set("REFUSED", refused)
 	    .render(payload);
 }
 
@@ -552,6 +563,7 @@ void listeningLoop() {
 	b1.conf.routingSimple.insert({"users/createUser", createUser});
 	b1.conf.routingSimple.insert({"users/userRegistration", userRegistration});
 	b1.conf.routingSimple.insert({"users/updateUserPassword", updateUserPassword});
+	b1.conf.routingSimple.insert({"users/changeCountry", changeUserCountry});
 
 
 	// b1.conf.routingSimple.insert({"washing", washing});

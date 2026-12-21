@@ -30,5 +30,18 @@
         <div class="panel-actions"><button type="submit" class="button">Change password</button></div>
     </form>
 </section>
+{{#CAN_CHANGE_COUNTRY}}
+<section class="panel-card">
+    <form data-country novalidate>
+        <h2>Change a member's country</h2>
+        <p>A member's country is locked at sign-up. Change it only with a reason; it is written to the audit trail.</p>
+        <label class="panel-field">User email<input type="search" name="email" list="user-matches" autocomplete="off" placeholder="Start typing an email" required></label>
+        <label class="panel-field">New country<select name="country" data-countries="{{ALLOWED_COUNTRIES}}" required></select></label>
+        <label class="panel-field">Reason<input type="text" name="reason" minlength="10" placeholder="Why the country changes" required></label>
+        <p class="gpt-notice" data-notice role="status" hidden></p>
+        <div class="panel-actions"><button type="submit" class="button">Change country</button></div>
+    </form>
+</section>
+{{/CAN_CHANGE_COUNTRY}}
 </div>
 {{{PANEL_CLOSE}}}
