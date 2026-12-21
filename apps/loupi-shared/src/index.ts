@@ -27,3 +27,4 @@ export {
   type Variable,
   type VariableValue,
 } from "./variables";
+export { clubSections, coreSection, groupProducts, splitSummary, type ClubSection, type SectionGroup } from "./sections";

@@ -26,8 +26,14 @@
               "type": "buttons",
               "props": {
                 "buttons": [
-                  { "label": "Join the club", "href": "http://app.loupiclub.local/register" },
-                  { "label": "Why join", "href": "#why-join" }
+                  {
+                    "label": "Join the club",
+                    "href": "http://app.loupiclub.local/register"
+                  },
+                  {
+                    "label": "Why join",
+                    "href": "#why-join"
+                  }
                 ]
               }
             }
@@ -53,10 +59,22 @@
               "type": "reasons",
               "props": {
                 "items": [
-                  { "title": "1 point for every €1", "text": "Monthly membership from €5. Each euro adds a point from the first month." },
-                  { "title": "Three sections, your choice", "text": "Put your points into Technology, Human, or Transport, and change the split as you go." },
-                  { "title": "Perks at every goal", "text": "Each goal you reach in a section opens a perk you keep." },
-                  { "title": "Members pay less", "text": "Partner products cost members less than the market price." }
+                  {
+                    "title": "1 point for every €1",
+                    "text": "Monthly membership from €5. Each euro adds a point from the first month."
+                  },
+                  {
+                    "title": "Three sections, your choice",
+                    "text": "Put your points into Life, Camper, or Technology, and change the split as you go."
+                  },
+                  {
+                    "title": "Products free when you fill",
+                    "text": "Fill a section and its products come to you free from our main partner, Loupi Org."
+                  },
+                  {
+                    "title": "Members pay less",
+                    "text": "Partner products cost members less than the market price."
+                  }
                 ]
               }
             }
@@ -70,7 +88,7 @@
           "nav": "Concept",
           "kicker": "The concept",
           "title": "Fill three sections.",
-          "text": "Your points pour into three sections. You choose how much goes where.",
+          "text": "Your points pour into three sections. Fill a section and its products come free from our main partner, Loupi Org.",
           "tone": "inverted",
           "image": "",
           "motion": "rise"
@@ -83,9 +101,24 @@
               "props": {
                 "unit": "points",
                 "items": [
-                  { "name": "Technology", "text": "Apps, banking, energy.", "points": 420, "goal": 600 },
-                  { "name": "Human", "text": "Food, health, homes, insurance.", "points": 260, "goal": 600 },
-                  { "name": "Transport", "text": "Cars, mechanics, airlines.", "points": 150, "goal": 600 }
+                  {
+                    "name": "Life",
+                    "text": "",
+                    "points": 420,
+                    "goal": 600
+                  },
+                  {
+                    "name": "Camper",
+                    "text": "",
+                    "points": 260,
+                    "goal": 600
+                  },
+                  {
+                    "name": "Technology",
+                    "text": "",
+                    "points": 150,
+                    "goal": 600
+                  }
                 ]
               }
             }
@@ -99,7 +132,7 @@
           "nav": "Sections",
           "kicker": "Your sections",
           "title": "Set your goal.",
-          "text": "Pick your options in each section when you sign up, and change them during your membership. Your choices set the points goal you want to reach.",
+          "text": "Pick your options at sign-up and change them any time. Your choices set the points goal. Reach it, and that section's products are yours free from Loupi Org.",
           "tone": "page",
           "image": "",
           "motion": "rise"
@@ -108,13 +141,9 @@
           "content": [
             {
               "id": "sections-cards",
-              "type": "card-grid",
+              "type": "section-cards",
               "props": {
-                "cards": [
-                  { "title": "Technology", "text": "Subscriber apps, banking, and renewable energy.", "href": "", "image": "/media/catalog/apps.jpg" },
-                  { "title": "Human", "text": "Healthy food, care, homes, and insurance.", "href": "", "image": "/media/catalog/food.jpg" },
-                  { "title": "Transport", "text": "Cars, the mechanic service, airlines, and private jets.", "href": "", "image": "/media/catalog/cars.jpg" }
-                ]
+                "showCore": "show"
               }
             }
           ]
@@ -139,10 +168,26 @@
               "type": "perk-ladder",
               "props": {
                 "items": [
-                  { "points": "100 points", "title": "Member prices", "text": "Partner products below the market price." },
-                  { "points": "300 points", "title": "Priority access", "text": "First in line for new partner products." },
-                  { "points": "600 points", "title": "Cover", "text": "House, life, and car insurance at little or no cost." },
-                  { "points": "1,000 points", "title": "Travel", "text": "Lower fares on partner airlines and private jets." }
+                  {
+                    "points": "100 points",
+                    "title": "Member prices",
+                    "text": "Partner products below the market price."
+                  },
+                  {
+                    "points": "300 points",
+                    "title": "Priority access",
+                    "text": "First in line for new partner products."
+                  },
+                  {
+                    "points": "600 points",
+                    "title": "Cover",
+                    "text": "House, life, and car insurance at little or no cost."
+                  },
+                  {
+                    "points": "1,000 points",
+                    "title": "Travel",
+                    "text": "Lower fares on partner airlines and private jets."
+                  }
                 ]
               }
             }
@@ -155,7 +200,7 @@
         "props": {
           "nav": "Partners",
           "kicker": "Partners",
-          "title": "Who stands behind the perks.",
+          "title": "Our partners.",
           "text": "",
           "tone": "page",
           "image": "",
@@ -167,11 +212,32 @@
               "id": "partners-tabs",
               "type": "partners",
               "props": {
-                "directLabel": "Direct partners",
-                "directText": "The organisation's own projects, and the products each one runs.",
-                "thirdLabel": "Third-party partners",
+                "directLabel": "Loupi Org",
+                "directText": "Our main partner. Fill a section and its products come to you free.",
+                "thirdLabel": "Third parties",
                 "thirdText": "",
-                "logos": [],
+                "logos": [
+                  {
+                    "name": "DiTeR",
+                    "logo": "/media/partners/diter.png"
+                  },
+                  {
+                    "name": "Easycom Digital (Ghana)",
+                    "logo": "/media/partners/easycom-digital.png"
+                  },
+                  {
+                    "name": "Easycom Farms",
+                    "logo": "/media/partners/easycom-farms.png"
+                  },
+                  {
+                    "name": "Inuvolo",
+                    "logo": "/media/partners/inuvolo.png"
+                  },
+                  {
+                    "name": "Pomos",
+                    "logo": "/media/partners/pomos.svg"
+                  }
+                ],
                 "emptyText": "Logos appear here as partners join."
               }
             }

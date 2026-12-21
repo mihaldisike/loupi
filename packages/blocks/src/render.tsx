@@ -7,13 +7,15 @@ function BlockList({
   blocks,
   context,
   nested,
+  className,
 }: {
   blocks: BlockNode[];
   context: BlockRenderContext;
   nested: boolean;
+  className?: string;
 }) {
   return (
-    <div className={nested ? "space-y-4" : "space-y-16"}>
+    <div className={className ?? (nested ? "space-y-4" : "space-y-16")}>
       {blocks.map((block) => (
         <BlockView key={block.id} block={block} context={context} />
       ))}
@@ -31,6 +33,7 @@ function BlockView({ block, context }: { block: BlockNode; context: BlockRenderC
   return definition.render(block.props, slots, context);
 }
 
-export function RenderBlocks({ blocks, context }: { blocks: BlockNode[]; context: BlockRenderContext }) {
-  return <BlockList blocks={blocks} context={context} nested={false} />;
+/** `className` replaces the default spacing on the outer wrapper, e.g. for a slider track. */
+export function RenderBlocks({ blocks, context, className }: { blocks: BlockNode[]; context: BlockRenderContext; className?: string }) {
+  return <BlockList blocks={blocks} context={context} nested={false} className={className} />;
 }

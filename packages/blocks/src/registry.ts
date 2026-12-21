@@ -14,7 +14,7 @@ import { linkColumns, plans, priceTabs, quote, stats, storyList } from "./blocks
 import { columns, divider, spacer } from "./blocks/layout";
 import { companies } from "./blocks/companies";
 import { countryList } from "./blocks/lists";
-import { fillMeters, partners, perkLadder, reasons, slide } from "./blocks/slides";
+import { fillMeters, partners, perkLadder, reasons, sectionCards, slide } from "./blocks/slides";
 import { banner, featureRow, list, notice, section, steps, testimonials } from "./blocks/sections";
 import { buttons, heading, table, variable } from "./blocks/structure";
 import type { BlockDefinition } from "./types";
@@ -57,6 +57,7 @@ export const blocks: readonly BlockDefinition[] = [
   fillMeters,
   perkLadder,
   partners,
+  sectionCards,
 ];
 
 const byType = new Map<string, BlockDefinition>();

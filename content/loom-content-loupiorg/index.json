@@ -13,7 +13,7 @@
         "props": {
           "eyebrow": "The organisation",
           "title": "Loupi Org",
-          "subtitle": "Loupi Org launches projects with its direct partners. Three projects, Technology, Human, and Transport, each run their own products.",
+          "subtitle": "Loupi Org launches projects with its direct partners. Three projects, Life, Camper, and Technology, each run their own products on top of the core products everyone needs.",
           "image": "",
           "buttons": [
             {
@@ -25,28 +25,9 @@
       },
       {
         "id": "org-programmes",
-        "type": "card-grid",
+        "type": "section-cards",
         "props": {
-          "cards": [
-            {
-              "title": "Technology",
-              "text": "Apps, banking, the systems every team uses, and renewable energy. Oversight decides the products worldwide.",
-              "href": "/projects",
-              "image": "/media/catalog/apps.jpg"
-            },
-            {
-              "title": "Human",
-              "text": "Food, hospitals, homes, and insurance. Subscribers pay little or nothing for insurance.",
-              "href": "/projects",
-              "image": "/media/catalog/food.jpg"
-            },
-            {
-              "title": "Transport",
-              "text": "Cars, mechanics, airlines, and private jets. Subscribers pay less. Everyone else pays the market price.",
-              "href": "/projects",
-              "image": "/media/catalog/cars.jpg"
-            }
-          ]
+          "showCore": "show"
         }
       },
       {

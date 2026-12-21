@@ -1,6 +1,18 @@
 import { assertPagePath, LoomError, type SiteConfig } from "@loom/core";
-import { LoupiMark, mapBlocks, RenderBlocks, slideLinks, usesBlock, type BlockRenderContext, type SlideLink } from "@loom/blocks";
-import { applicationOrigin, createLoupiLoom, eliteSeatNote, readCatalog, readEliteSeats, readVariables, resolveRequestedSite, type Project } from "@loupi/shared";
+import { LoupiMark, mapBlocks, RenderBlocks, sectionBlockTypes, slideLinks, usesBlock, type BlockRenderContext, type SlideLink } from "@loom/blocks";
+import {
+  applicationOrigin,
+  createLoupiLoom,
+  eliteSeatNote,
+  groupProducts,
+  readCatalog,
+  readEliteSeats,
+  readVariables,
+  resolveRequestedSite,
+  splitSummary,
+  type Project,
+  type SectionGroup,
+} from "@loupi/shared";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache, type CSSProperties, type ReactNode } from "react";
@@ -172,33 +184,6 @@ function catalogPicture(id: string): string {
   return catalogPictures[id] ?? "";
 }
 
-function splitSummary(summary: string): { kicker: string; text: string } {
-  const match = /^([A-Za-z][A-Za-z ]{0,24})\.\s+(\S[\s\S]*)$/.exec(summary);
-  const kicker = match?.[1];
-  const text = match?.[2];
-  if (!kicker || !text) return { kicker: "", text: summary };
-  return { kicker, text };
-}
-
-const programmes = [
-  {
-    name: "Technology",
-    text: "Oversight sits worldwide and decides the products. Subscriber apps, banking, the technology every team uses, and renewable energy.",
-  },
-  {
-    name: "Human",
-    text: "Food, hospitals, homes, and insurance. Subscribers pay little or nothing for insurance.",
-  },
-  {
-    name: "Transport",
-    text: "Cars, mechanics, airlines, and private jets. Subscribers pay less. Everyone else pays the market price.",
-  },
-] as const;
-
-function sameName(left: string, right: string): boolean {
-  return left.localeCompare(right, undefined, { sensitivity: "accent" }) === 0;
-}
-
 function Entry({ name, text, image, detail }: { name: string; text: string; image: string; detail?: ReactNode }) {
   return (
     <article className="loom-entry">
@@ -231,23 +216,17 @@ function milestoneDetail(project: Project, showMilestones: boolean): ReactNode {
   );
 }
 
-/** The organisation's projects, each with the products filed under it, plus any product not filed yet. */
-function groupCatalog(products: readonly Project[]) {
-  const used = new Set<string>();
-  const groups = programmes.map((programme) => {
-    const listed = products.filter((product) => sameName(splitSummary(product.summary).kicker, programme.name));
-    for (const product of listed) used.add(product.id);
-    return { programme, listed };
-  });
-  return { groups, spare: products.filter((product) => !used.has(product.id)) };
-}
-
-/** Direct partners for the partners block: each project with its products. */
-function directPartners(products: readonly Project[]) {
-  return groupCatalog(products).groups.map(({ programme, listed }) => ({
-    name: programme.name,
+/** Section data for the blocks that show the club sections, filled from the organisation's products. */
+function sectionProps(products: readonly Project[]) {
+  const { sections, core } = groupProducts(products);
+  const payload = ({ section, products: listed }: SectionGroup) => ({
+    name: section.name,
+    text: section.text,
+    color: section.color,
+    line: section.line,
     products: listed.map((product) => ({ name: product.name, image: catalogPicture(product.id) })),
-  }));
+  });
+  return { sections: sections.map(payload), core: payload(core) };
 }
 
 function Catalog({
@@ -259,7 +238,8 @@ function Catalog({
   showMilestones: boolean;
   mode: "club" | "org";
 }) {
-  const { groups: programmeBlocks, spare: spareProjects } = groupCatalog(projects);
+  const { sections, core, spare } = groupProducts(projects);
+  const bands = [...sections, core, ...(spare.length > 0 ? [{ section: { ...core.section, name: "Also on the list", text: "" }, products: spare }] : [])];
   return (
     <>
       {mode === "club" ? (
@@ -268,31 +248,19 @@ function Catalog({
           <h2 className="loom-access-heading">The organisation</h2>
         </>
       ) : (
-        <p className="loom-lead">Three projects, each running its own products with direct partners. Names are working titles until the Greek names are chosen.</p>
+        <p className="loom-lead">Three projects, Life, Camper, and Technology, each running its own products with direct partners, on top of the core products everyone needs.</p>
       )}
-      {programmeBlocks.map(({ programme, listed }) => (
-        <section key={programme.name} className="loom-band">
-          <h2>{programme.name}</h2>
-          <p className="loom-band-text">{programme.text}</p>
+      {bands.map(({ section, products }) => (
+        <section key={section.name} className="loom-band" style={{ borderTopColor: section.color }}>
+          <h2>{section.name}</h2>
+          {section.text ? <p className="loom-band-text">{section.text}</p> : null}
           <div className="loom-entries">
-            {listed.map((project) => {
-              const summary = splitSummary(project.summary);
-              return <Entry key={project.id} name={project.name} text={summary.text} image={catalogPicture(project.id)} detail={milestoneDetail(project, showMilestones)} />;
-            })}
+            {products.map((project) => (
+              <Entry key={project.id} name={project.name} text={splitSummary(project.summary).text} image={catalogPicture(project.id)} detail={milestoneDetail(project, showMilestones)} />
+            ))}
           </div>
         </section>
       ))}
-      {spareProjects.length > 0 ? (
-        <section className="loom-band">
-          <h2>Also on the list</h2>
-          <div className="loom-entries">
-            {spareProjects.map((project) => {
-              const summary = splitSummary(project.summary);
-              return <Entry key={project.id} name={project.name} text={summary.text || project.summary} image={catalogPicture(project.id)} detail={milestoneDetail(project, showMilestones)} />;
-            })}
-          </div>
-        </section>
-      ) : null}
     </>
   );
 }
@@ -315,15 +283,17 @@ function PageFrame({
   seatNote: string | null;
 }) {
   const theme = themeOf(site);
-  const direct = orgProducts ? directPartners(orgProducts) : null;
+  const sectionData = orgProducts ? sectionProps(orgProducts) : null;
   const blocks = mapBlocks(page.content.blocks, (block) => {
     if (seatNote && block.type === "price-tabs") return { ...block, props: { ...block.props, seatNote } };
-    if (direct && block.type === "partners") return { ...block, props: { ...block.props, direct } };
+    if (sectionData && sectionBlockTypes.includes(block.type)) return { ...block, props: { ...block.props, ...sectionData } };
     return block;
   });
+  const slides = slideLinks(blocks);
   return (
-    <SiteChrome site={site} pagePath={pagePath} pages={pages} siteQuery={siteQuery} language={page.language} slides={slideLinks(blocks)}>
+    <SiteChrome site={site} pagePath={pagePath} pages={pages} siteQuery={siteQuery} language={page.language} slides={slides}>
       <RenderBlocks
+        className={slides.length > 0 ? "loom-slider-track" : undefined}
         blocks={blocks}
         context={{
           siteId: site.id,
@@ -360,7 +330,7 @@ export default async function PublicPage(props: PageProps) {
     const seatNote = usesBlock(blocks, "price-tabs") ? eliteSeatNote(await readEliteSeats()) : null;
     const showCatalog = loaded.site.id === "loupiclub" && loaded.pagePath === "join";
     const [catalog, variables, cookieStore] = await Promise.all([
-      showCatalog || usesBlock(blocks, "partners") ? readCatalog("loupiorg") : Promise.resolve(null),
+      showCatalog || sectionBlockTypes.some((type) => usesBlock(blocks, type)) ? readCatalog("loupiorg") : Promise.resolve(null),
       readVariables(loaded.site.id),
       cookies(),
     ]);

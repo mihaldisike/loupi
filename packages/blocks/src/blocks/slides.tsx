@@ -3,8 +3,8 @@ import type { CSSProperties } from "react";
 import { headingStyle } from "../chrome";
 import { Hint } from "../hint";
 import { TabSwitch, tabGroup } from "../tabs";
-import type { BlockDefinition } from "../types";
-import { asNumber, asRecords, asString, recordString, safeImageSrc } from "../value";
+import type { BlockDefinition, BlockRenderContext } from "../types";
+import { asNumber, asRecords, asString, recordString, safeColor, safeImageSrc } from "../value";
 
 /**
  * A page whose top-level blocks are all slides renders as a one-page slider.
@@ -33,6 +33,86 @@ export function slideLinks(blocks: readonly BlockNode[]): SlideLink[] {
 function reveal(index: number, style: CSSProperties = {}): { "data-reveal": true; style: CSSProperties } {
   return { "data-reveal": true, style: { ...style, "--i": index } as CSSProperties };
 }
+
+/**
+ * Sections are filled by the site from the organisation's products:
+ * `sections: [{ name, text, color, line, products: [{ name, image }] }]` and `core` in the same shape.
+ */
+type SectionRecord = Record<string, JsonValue>;
+
+function sectionStyle(section: SectionRecord): CSSProperties {
+  const color = safeColor(recordString(section, "color"));
+  const line = safeColor(recordString(section, "line"));
+  return { ...(color ? { "--section": color } : {}), ...(line ? { "--section-line": line } : {}) } as CSSProperties;
+}
+
+function productsOf(section: SectionRecord): SectionRecord[] {
+  return asRecords(section.products);
+}
+
+function injectedCore(props: Record<string, JsonValue>): SectionRecord | null {
+  const core = props.core;
+  return typeof core === "object" && core !== null && !Array.isArray(core) ? core : null;
+}
+
+function SectionCard({ section, context, className }: { section: SectionRecord; context: BlockRenderContext; className: string }) {
+  return (
+    <article className={className} style={sectionStyle(section)}>
+      <h3 style={headingStyle(context)}>{recordString(section, "name")}</h3>
+      {recordString(section, "text") ? <p>{recordString(section, "text")}</p> : null}
+      {productsOf(section).length > 0 ? (
+        <ul>
+          {productsOf(section).map((product, index) => {
+            const image = safeImageSrc(recordString(product, "image"));
+            return (
+              <li key={`${recordString(product, "name")}-${index}`}>
+                {image ? <img src={image} alt="" /> : <span className="loom-product-blank" />}
+                {recordString(product, "name")}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </article>
+  );
+}
+
+function SectionCards({ sections, core, context }: { sections: SectionRecord[]; core: SectionRecord | null; context: BlockRenderContext }) {
+  return (
+    <div className="loom-sections">
+      <div className="loom-sections-row">
+        {sections.map((section, index) => (
+          <SectionCard key={`${recordString(section, "name")}-${index}`} section={section} context={context} className="loom-section-card" />
+        ))}
+      </div>
+      {core ? <SectionCard section={core} context={context} className="loom-section-card loom-section-core" /> : null}
+    </div>
+  );
+}
+
+const fromProducts = "Filled from the organisation's products when the page is published.";
+
+export const sectionCards: BlockDefinition = {
+  type: "section-cards",
+  label: "Section cards",
+  category: "Content",
+  fields: {
+    showCore: {
+      type: "radio",
+      label: "Core products",
+      options: [
+        { label: "Show", value: "show" },
+        { label: "Hide", value: "hide" },
+      ],
+    },
+  },
+  defaultProps: { showCore: "show" },
+  render(props, _slots, context) {
+    const sections = asRecords(props.sections);
+    if (sections.length === 0) return context.editing ? <Hint>{fromProducts}</Hint> : null;
+    return <SectionCards sections={sections} core={asString(props.showCore) === "hide" ? null : injectedCore(props)} context={context} />;
+  },
+};
 
 export const slide: BlockDefinition = {
   type: "slide",
@@ -163,8 +243,19 @@ export const fillMeters: BlockDefinition = {
     },
   },
   defaultProps: { unit: "points", items: [] },
+  /** With injected `sections`, names, colours and products come from them; `items` keep the example fill by position. */
   render(props, _slots, context) {
-    const items = asRecords(props.items);
+    const examples = asRecords(props.items);
+    const sections = asRecords(props.sections);
+    const items: SectionRecord[] =
+      sections.length > 0
+        ? sections.map((section, index) => ({
+            ...section,
+            text: productsOf(section).map((product) => recordString(product, "name")).join(", "),
+            points: examples[index]?.points ?? 0,
+            goal: examples[index]?.goal ?? 100,
+          }))
+        : examples;
     const unit = asString(props.unit);
     if (items.length === 0) return context.editing ? <Hint>Add a section to fill.</Hint> : null;
     return (
@@ -174,7 +265,7 @@ export const fillMeters: BlockDefinition = {
           const points = Math.min(goal, Math.max(0, asNumber(item.points, 0)));
           const fill = `${Math.round((points / goal) * 100)}%`;
           return (
-            <figure key={`${recordString(item, "name")}-${index}`} className="loom-meter" {...reveal(index + 3)}>
+            <figure key={`${recordString(item, "name")}-${index}`} className="loom-meter" {...reveal(index + 3, sectionStyle(item))}>
               <div className="loom-meter-glass" role="img" aria-label={`${points} of ${goal} ${unit}`}>
                 <span className="loom-meter-fill" style={{ "--fill": fill } as CSSProperties} />
                 <span className="loom-meter-goal">
@@ -258,10 +349,10 @@ export const partners: BlockDefinition = {
     logos: [],
     emptyText: "Logos appear here as partners join.",
   },
-  /** `direct` is filled by the site from the organisation's projects: [{ name, products: [{ name, image }] }]. */
+  /** The direct tab shows the injected `sections` and `core`. */
   render(props, _slots, context) {
     const labels = [asString(props.directLabel) || "Direct partners", asString(props.thirdLabel) || "Third-party partners"];
-    const direct = asRecords(props.direct);
+    const direct = asRecords(props.sections);
     const logos = asRecords(props.logos);
     const directText = asString(props.directText);
     const thirdText = asString(props.thirdText);
@@ -271,26 +362,9 @@ export const partners: BlockDefinition = {
         <div data-panel="0">
           {directText ? <p className="loom-partners-text">{directText}</p> : null}
           {direct.length > 0 ? (
-            <div className="loom-partners-direct">
-              {direct.map((project, index) => (
-                <article key={`${recordString(project, "name")}-${index}`}>
-                  <h3 style={headingStyle(context)}>{recordString(project, "name")}</h3>
-                  <ul>
-                    {asRecords(project.products).map((product, productIndex) => {
-                      const image = safeImageSrc(recordString(product, "image"));
-                      return (
-                        <li key={`${recordString(product, "name")}-${productIndex}`}>
-                          {image ? <img src={image} alt="" /> : <span className="loom-partners-blank" />}
-                          {recordString(product, "name")}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </article>
-              ))}
-            </div>
+            <SectionCards sections={direct} core={injectedCore(props)} context={context} />
           ) : context.editing ? (
-            <Hint>Direct partners come from the organisation's projects when the page is published.</Hint>
+            <Hint>{fromProducts}</Hint>
           ) : null}
         </div>
         <div data-panel="1">
@@ -300,7 +374,7 @@ export const partners: BlockDefinition = {
               {logos.map((item, index) => {
                 const logo = safeImageSrc(recordString(item, "logo"));
                 const name = recordString(item, "name");
-                return <li key={`${name}-${index}`}>{logo ? <img src={logo} alt={name} /> : <span>{name}</span>}</li>;
+                return <li key={`${name}-${index}`} title={name}>{logo ? <img src={logo} alt={name} /> : <span>{name}</span>}</li>;
               })}
             </ul>
           ) : (
@@ -311,3 +385,6 @@ export const partners: BlockDefinition = {
     );
   },
 };
+
+/** Blocks the site fills with `sections` and `core` from the organisation's products. */
+export const sectionBlockTypes: readonly string[] = [fillMeters.type, sectionCards.type, partners.type];

@@ -3,7 +3,7 @@
     {
       "id": "apps",
       "name": "Subscriber apps",
-      "summary": "Technology. Apps that subscribers actually use.",
+      "summary": "Technology. Apps built for specific needs, and apps that help with daily life.",
       "milestones": [
         {
           "id": "m3",
@@ -15,7 +15,7 @@
     {
       "id": "banking",
       "name": "Banking",
-      "summary": "Technology. A digitally smart banking app.",
+      "summary": "Core. A digitally smart banking app.",
       "milestones": [
         {
           "id": "m4",
@@ -39,7 +39,7 @@
     {
       "id": "energy",
       "name": "Renewable energy",
-      "summary": "Technology. Renewable energy methods, and the apps that run them.",
+      "summary": "Core. Renewable energy methods, and the apps that run them.",
       "milestones": [
         {
           "id": "m6",
@@ -51,7 +51,7 @@
     {
       "id": "food",
       "name": "Healthy food",
-      "summary": "Human. Food management, and the healthiest food a subscriber can be offered.",
+      "summary": "Camper. Food management, and the healthiest food a subscriber can be offered.",
       "milestones": [
         {
           "id": "m2",
@@ -63,7 +63,7 @@
     {
       "id": "life",
       "name": "Save life",
-      "summary": "Human. Hospitals and clinics.",
+      "summary": "Life. Hospitals and clinics.",
       "milestones": [
         {
           "id": "m7",
@@ -75,7 +75,7 @@
     {
       "id": "housing",
       "name": "Homes",
-      "summary": "Human. Homes for rent and homes for sale.",
+      "summary": "Camper. Homes for rent and homes for sale.",
       "milestones": [
         {
           "id": "m8",
@@ -87,7 +87,7 @@
     {
       "id": "insurance",
       "name": "Insurance",
-      "summary": "Human. House, life, and car. Subscribers pay little or nothing. Everyone else pays the market price.",
+      "summary": "Life. House, life, and car. Subscribers pay little or nothing. Everyone else pays the market price.",
       "milestones": [
         {
           "id": "m9",
@@ -99,7 +99,7 @@
     {
       "id": "cars",
       "name": "Cars",
-      "summary": "Transport. Purchase, rental, and the mechanic service.",
+      "summary": "Camper. Purchase, rental, and the mechanic service.",
       "milestones": [
         {
           "id": "m10",
@@ -111,7 +111,7 @@
     {
       "id": "airline",
       "name": "Airlines",
-      "summary": "Transport. Airlines and private jets. Subscribers pay less. Everyone else pays the market price.",
+      "summary": "Camper. Airlines and private jets. Subscribers pay less. Everyone else pays the market price.",
       "milestones": [
         {
           "id": "m11",
@@ -119,6 +119,18 @@
           "note": ""
         }
       ]
+    },
+    {
+      "id": "medicines",
+      "name": "Medicines",
+      "summary": "Life. Medicines that subscribers can rely on.",
+      "milestones": []
+    },
+    {
+      "id": "water",
+      "name": "Water",
+      "summary": "Core. Clean water for every home.",
+      "milestones": []
     }
   ]
 }

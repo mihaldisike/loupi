@@ -1000,22 +1000,51 @@
 }
 
 /* One-page slider. A page whose blocks are all slides renders inside .loom-slider. */
-html:has(.loom-slider) {
-  scroll-snap-type: y proximity;
-  scroll-padding-top: var(--loom-bar-height, 4rem);
+/* The page does not scroll: slides sit side by side and the track snaps one slide at a time. */
+html:has(.loom-slider),
+body:has(.loom-slider) {
+  height: 100%;
+  overflow: hidden;
+}
+
+.loom-page:has(.loom-slider) {
+  display: flex;
+  height: 100svh;
+  min-height: 0;
+  flex-direction: column;
 }
 
 .loom-slider {
-  --loom-bar-height: 4rem;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.loom-slider-track {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.loom-slider-track::-webkit-scrollbar {
+  display: none;
 }
 
 .loom-slide {
   position: relative;
-  display: grid;
-  min-height: calc(100svh - var(--loom-bar-height, 4rem));
+  display: flex;
+  height: 100%;
+  flex: 0 0 100%;
   margin: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
   background: var(--page);
   color: var(--ink);
 }
@@ -1044,6 +1073,7 @@ html:has(.loom-slider) {
 
 .loom-slide-photo {
   position: absolute;
+  z-index: 0;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -1064,15 +1094,16 @@ html:has(.loom-slider) {
   display: flex;
   width: 100%;
   max-width: 72rem;
+  min-height: 100%;
   flex-direction: column;
-  justify-content: center;
-  gap: 2.5rem;
+  justify-content: safe center;
+  gap: 1.75rem;
   margin: 0 auto;
-  padding: 4.5rem 1.5rem;
+  padding: 2.25rem 4.5rem 4.25rem;
 }
 
 .loom-slide[data-tone="photo"] .loom-slide-inner {
-  justify-content: flex-end;
+  justify-content: safe flex-end;
 }
 
 .loom-slide-head {
@@ -1081,7 +1112,7 @@ html:has(.loom-slider) {
 
 .loom-slide-title {
   margin: 0.9rem 0 0;
-  font-size: clamp(2.6rem, 7vw, 5.2rem);
+  font-size: clamp(2.6rem, 6vw, 4.4rem);
   font-weight: 560;
   letter-spacing: -0.045em;
   line-height: 0.95;
@@ -1175,12 +1206,17 @@ html:has(.loom-slider) {
   text-align: center;
 }
 
+.loom-meter {
+  --section: var(--loom-accent);
+  --section-line: var(--line);
+}
+
 .loom-meter-glass {
   position: relative;
   width: min(100%, 8.5rem);
   height: 15rem;
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 3px solid var(--section-line);
   border-radius: 999px;
   background: var(--card);
 }
@@ -1189,7 +1225,7 @@ html:has(.loom-slider) {
   position: absolute;
   inset: auto 0 0;
   height: var(--fill);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--loom-accent) 70%, #fff) 0%, var(--loom-accent) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--section) 70%, #fff) 0%, var(--section) 100%);
   transition: height 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s;
 }
 
@@ -1297,47 +1333,76 @@ html:has(.loom-slider) {
   line-height: 1.5;
 }
 
-.loom-partners-direct {
+.loom-sections {
+  display: grid;
+  gap: 1rem;
+}
+
+.loom-sections-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
 }
 
-.loom-partners-direct article {
-  border: 1px solid var(--line);
+.loom-section-card {
+  --section: var(--loom-accent);
+  --section-line: var(--line);
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--section-line);
   border-radius: 1.4rem;
-  background: var(--card);
+  background: color-mix(in srgb, var(--section) 10%, var(--card));
   padding: 1.25rem;
 }
 
-.loom-partners-direct h3 {
-  margin: 0 0 0.9rem;
-  font-size: 1.5rem;
+.loom-section-card::before {
+  display: block;
+  width: 2.5rem;
+  height: 0.4rem;
+  margin-bottom: 0.9rem;
+  border-radius: 999px;
+  background: var(--section);
+  content: "";
+}
+
+.loom-section-card h3 {
+  margin: 0;
+  font-size: 1.55rem;
   font-weight: 560;
 }
 
-.loom-partners-direct ul {
+.loom-section-card > p {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.loom-section-card ul {
   display: grid;
-  gap: 0.6rem;
-  margin: 0;
+  gap: 0.55rem;
+  margin: 1rem 0 0;
   padding: 0;
   list-style: none;
 }
 
-.loom-partners-direct li {
+.loom-section-card li {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.7rem;
 }
 
-.loom-partners-direct img,
-.loom-partners-blank {
-  width: 2.6rem;
-  height: 2.6rem;
+.loom-section-card img,
+.loom-product-blank {
+  width: 2.4rem;
+  height: 2.4rem;
   flex: none;
-  border-radius: 0.7rem;
-  background: var(--line);
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, var(--section) 30%, var(--card));
   object-fit: cover;
+}
+
+.loom-section-core ul {
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
 }
 
 .loom-logos {
@@ -1349,21 +1414,47 @@ html:has(.loom-slider) {
   list-style: none;
 }
 
+/* Inside a slide, products show as chips so a whole section fits on one screen. */
+.loom-slide .loom-section-card ul,
+.loom-slide .loom-section-core ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+.loom-slide .loom-section-card li {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--section) 18%, var(--card));
+  padding: 0.25rem 0.7rem;
+  font-size: 0.9rem;
+}
+
+.loom-slide .loom-section-card img,
+.loom-slide .loom-product-blank,
+.loom-slide .loom-section-card::before {
+  display: none;
+}
+
+/* Logos sit on white in both themes, so dark marks stay visible. */
 .loom-logos li {
-  display: grid;
-  height: 5.5rem;
-  place-items: center;
+  display: flex;
+  height: 7rem;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--line);
+  overflow: hidden;
   border-radius: 1rem;
-  background: var(--card);
+  background: #ffffff;
   padding: 1rem;
 }
 
 .loom-logos img {
+  width: auto;
   max-width: 100%;
+  height: auto;
   max-height: 100%;
   object-fit: contain;
-  filter: grayscale(1);
 }
 
 .loom-partners-empty {
@@ -1375,17 +1466,18 @@ html:has(.loom-slider) {
 }
 
 .loom-dots {
-  position: fixed;
-  top: 50%;
-  right: 1rem;
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
   z-index: 20;
-  display: grid;
-  gap: 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--header);
-  padding: 0.7rem 0.5rem;
-  transform: translateY(-50%);
+  padding: 0.45rem 0.7rem;
+  transform: translateX(-50%);
   backdrop-filter: blur(12px);
 }
 
@@ -1397,17 +1489,56 @@ html:has(.loom-slider) {
   background: color-mix(in srgb, var(--ink) 28%, transparent);
   transition:
     background 0.3s ease,
-    transform 0.3s ease;
+    width 0.3s ease;
 }
 
 .loom-dots a[aria-current="true"] {
+  width: 1.5rem;
   background: var(--loom-accent);
-  transform: scale(1.35);
+}
+
+.loom-slide-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 20;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--header);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  transform: translateY(-50%);
+  backdrop-filter: blur(12px);
+}
+
+.loom-slide-arrow[data-dir="prev"] {
+  left: 1rem;
+}
+
+.loom-slide-arrow[data-dir="next"] {
+  right: 1rem;
+}
+
+.loom-slide-arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
 }
 
 @media (min-width: 721px) {
   .loom-reasons {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .loom-reasons {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -1417,8 +1548,91 @@ html:has(.loom-slider) {
   }
 
   .loom-slide-inner {
-    gap: 1.75rem;
-    padding: 3rem 1.25rem 3.5rem;
+    gap: 1.25rem;
+    padding: 1.5rem 1.25rem 4rem;
+  }
+
+  .loom-slide-title {
+    margin-top: 0.6rem;
+    font-size: clamp(2.1rem, 10vw, 2.8rem);
+  }
+
+  .loom-slide-text {
+    margin-top: 0.7rem;
+    font-size: 1rem;
+  }
+
+  .loom-slide .loom-kicker {
+    margin-bottom: 0;
+  }
+
+  .loom-reasons {
+    gap: 0.55rem;
+  }
+
+  .loom-reasons li {
+    border-radius: 1rem;
+    padding: 0.75rem 0.9rem;
+  }
+
+  .loom-reasons h3 {
+    margin-top: 0.2rem;
+    font-size: 1.15rem;
+  }
+
+  .loom-reasons p {
+    margin-top: 0.2rem;
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+
+  .loom-sections,
+  .loom-sections-row {
+    gap: 0.6rem;
+  }
+
+  .loom-section-card {
+    border-radius: 1rem;
+    padding: 0.8rem 0.9rem;
+  }
+
+  .loom-section-card::before {
+    display: none;
+  }
+
+  .loom-section-card h3 {
+    font-size: 1.2rem;
+  }
+
+  .loom-section-card > p {
+    display: none;
+  }
+
+
+  .loom-ladder li h3 {
+    font-size: 1.15rem;
+  }
+
+  .loom-ladder p {
+    margin-top: 0.2rem;
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+
+  .loom-partners .loom-switch {
+    margin-bottom: 1rem;
+  }
+
+  .loom-partners-text {
+    margin-bottom: 0.8rem;
+  }
+
+  .loom-logos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .loom-logos li {
+    height: 5.5rem;
   }
 
   .loom-meters {
@@ -1460,12 +1674,16 @@ html:has(.loom-slider) {
     left: -2.25rem;
   }
 
-  .loom-partners-direct {
+  .loom-sections-row {
     grid-template-columns: 1fr;
   }
 
-  .loom-dots {
+  .loom-slide-arrow {
     display: none;
+  }
+
+  .loom-dots {
+    bottom: 0.75rem;
   }
 }
 
