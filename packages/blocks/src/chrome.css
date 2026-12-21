@@ -1057,7 +1057,6 @@ body:has(.loom-slider) {
   --card: color-mix(in srgb, var(--ink) 6%, var(--page));
   --button: var(--ink);
   --button-ink: var(--page);
-  --logo-tile: var(--inverse-logo-tile, #1a1a1a);
   --logo-filter: var(--inverse-logo-filter, none);
   background: var(--page);
   color: var(--ink);
@@ -1454,17 +1453,14 @@ body:has(.loom-slider) {
   display: none;
 }
 
-/* Logos: in colour on white in light mode, monochrome on dark in dark mode (tokens in the site theme). */
+/* Logos: no frame; in colour in light mode, monochrome in dark mode (--logo-filter in the site theme). */
 .loom-logos li {
   display: flex;
   height: 7rem;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--line);
   overflow: hidden;
-  border-radius: 1rem;
-  background: var(--logo-tile, #ffffff);
-  padding: 1rem;
+  padding: 0.75rem;
 }
 
 .loom-logos img {
