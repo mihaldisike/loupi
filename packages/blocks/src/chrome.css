@@ -29,12 +29,6 @@
   font-size: 0.9rem;
 }
 
-.loom-bar-app {
-  color: inherit;
-  font-size: 0.95rem;
-  text-decoration: none;
-}
-
 @media (max-width: 720px) {
   .loom-bar-row {
     grid-template-columns: auto 1fr;
@@ -44,6 +38,11 @@
   .loom-menu {
     grid-column: 1 / -1;
     justify-content: center;
+  }
+
+  .loom-bar-end {
+    grid-row: 1;
+    grid-column: 2;
   }
 }
 
@@ -816,6 +815,7 @@
 
 .loom-hero-media .loom-pill-ghost {
   border-color: rgba(255, 255, 255, 0.45);
+  background: transparent;
   color: #fff;
 }
 

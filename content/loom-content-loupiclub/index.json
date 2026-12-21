@@ -26,9 +26,9 @@
         "type": "stats",
         "props": {
           "items": [
-            { "value": "0", "label": "Subscribers" },
-            { "value": "One by one", "label": "Countries allowed" },
-            { "value": "Never used", "label": "Only then, the fee returns" }
+            { "value": "€5", "label": "A month, at minimum" },
+            { "value": "1 point", "label": "For every €1" },
+            { "value": "One by one", "label": "Countries open when ready" }
           ]
         }
       }

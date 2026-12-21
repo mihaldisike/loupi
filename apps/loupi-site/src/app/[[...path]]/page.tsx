@@ -107,6 +107,10 @@ function SiteChrome({
   if (site.id === "loupiorg" && !menu.some((item) => item.path === "projects")) {
     menu.push({ path: "projects", title: "Projects" });
   }
+  const appOrigin = applicationOrigin(site.id);
+  const barAction = site.id === "loupiclub"
+    ? { href: `${appOrigin}/register`, label: "Join the club" }
+    : appOrigin ? { href: appOrigin, label: "Open the app" } : null;
   return (
     <article lang={language} style={style} className="loom-page min-h-dvh">
       <header className="loom-bar sticky top-0 z-10">
@@ -122,13 +126,9 @@ function SiteChrome({
             ))}
           </nav>
           <div className="loom-bar-end">
-            {site.id === "loupiclub" ? (
-              <a className="loom-pill" href={`${applicationOrigin(site.id)}/register`}>
-                Join the club
-              </a>
-            ) : applicationOrigin(site.id) ? (
-              <a className="loom-bar-app" href={applicationOrigin(site.id) ?? "/"}>
-                App
+            {barAction ? (
+              <a className="loom-pill" href={barAction.href}>
+                {barAction.label}
               </a>
             ) : null}
           </div>
