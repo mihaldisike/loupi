@@ -14,8 +14,6 @@ std::string_view Points::toString(Reason reason) {
 	switch (reason) {
 	case Reason::membership:
 		return "membership";
-	case Reason::donation:
-		return "donation";
 	case Reason::seat:
 		return "seat";
 	}
@@ -23,9 +21,6 @@ std::string_view Points::toString(Reason reason) {
 }
 
 Points::Reason Points::fromString(std::string_view reason) {
-	if (reason == "donation") {
-		return Reason::donation;
-	}
 	if (reason == "seat") {
 		return Reason::seat;
 	}

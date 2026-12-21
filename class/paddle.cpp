@@ -198,8 +198,6 @@ void extendMembership(TUser& user, const bj::object& data) {
 
 Points::Reason reasonOf(PaddleClient::Kind kind) {
 	switch (kind) {
-	case PaddleClient::Kind::donation:
-		return Points::Reason::donation;
 	case PaddleClient::Kind::seat:
 		return Points::Reason::seat;
 	case PaddleClient::Kind::membership:
@@ -210,8 +208,6 @@ Points::Reason reasonOf(PaddleClient::Kind kind) {
 
 const string& productId(PaddleClient::Kind kind) {
 	switch (kind) {
-	case PaddleClient::Kind::donation:
-		return conf().paddle.donationProductId;
 	case PaddleClient::Kind::seat:
 		return conf().paddle.seatProductId;
 	case PaddleClient::Kind::membership:
@@ -256,8 +252,6 @@ PaddleClient::Range PaddleClient::range(Kind kind) {
 	switch (kind) {
 	case Kind::seat:
 		return {EliteSeat::priceEuros * 100, EliteSeat::priceEuros * 100};
-	case Kind::donation:
-		return {100, 1'000'000};
 	case Kind::membership:
 		break;
 	}
@@ -267,8 +261,6 @@ PaddleClient::Range PaddleClient::range(Kind kind) {
 
 std::string_view PaddleClient::toString(Kind kind) {
 	switch (kind) {
-	case Kind::donation:
-		return "donation";
 	case Kind::seat:
 		return "seat";
 	case Kind::membership:
@@ -280,9 +272,6 @@ std::string_view PaddleClient::toString(Kind kind) {
 std::optional<PaddleClient::Kind> PaddleClient::kindFrom(std::string_view text) {
 	if (text == "membership") {
 		return Kind::membership;
-	}
-	if (text == "donation") {
-		return Kind::donation;
 	}
 	if (text == "seat") {
 		return Kind::seat;
@@ -356,9 +345,6 @@ PaddleClient::Checkout PaddleClient::createTransaction(const TUser& user, Kind k
 		price["description"] = F("Elite Seat in the Loupi Club, €{}", thousands(euros));
 		price["name"]        = "Elite Seat";
 		price["quantity"]    = bj::object{{"minimum", 1}, {"maximum", EliteSeat::maxPerOrder}};
-	} else {
-		price["description"] = F("Donation to the Loupi Club, €{}", euros);
-		price["name"]        = F("Donation €{}", euros);
 	}
 
 	bj::object body;

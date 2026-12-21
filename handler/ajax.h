@@ -10,7 +10,7 @@ void regionList(PMFCGI& status, Payload& payload);
 void cityList(PMFCGI& status, Payload& payload);
 void getNextInvoiceTs(PMFCGI& status, Payload& payload);
 void cancelSubscription(PMFCGI& status, Payload& payload);
-// POST {kind: "membership"|"donation", amount: whole euros} or {kind: "seat", quantity}
+// POST {kind: "membership", amount: whole euros} or {kind: "seat", quantity}
 //   -> {ok, transactionId | error}
 void paddleTransaction(PMFCGI& status, Payload& payload);
 } // namespace ajax

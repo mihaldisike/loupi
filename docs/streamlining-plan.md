@@ -12,7 +12,7 @@ Branch `streamline-signup-flow` gave the sign-up pages the shared design (`PageV
 
 ### Decisions agreed
 - **Membership** is monthly, and the member chooses the amount: €5, €10, €100 or their own (minimum €5). They get 1 point per €1 on every paid month.
-- **Donation** is one-time, with a free amount. It earns 1 point per €1 and grants no membership time.
+- **Donation** was one-time, with a free amount. *Removed in Phase 5 at your request: the page, the server code and `paddle.donationProductId` are gone.*
 - **Elite Seat** costs €1,000 each and gives 300 bonus points. A member may buy several. Payment goes through a real Paddle checkout, and the seat is recorded only after the webhook confirms it.
 - **Source of truth** is the DB. The app rewrites the public seat file (`elite-seats.json`) after each change, so the public site keeps working unchanged.
 - **Order:** cleanup first.
@@ -99,7 +99,7 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
 5. **No more page scripts:** the `club.js` controllers `membership`, `user-admin`, `registration` and `two-factor` replace them. jQuery, select2 and `interface.js` are deleted.
 6. **Stylesheets deleted:** `interface.css`, `default-main.css` (56k lines), `userpanel.css`, `billing.css`, `help-support.css` and `verify.css`.
 7. **Register page:** the terms pop-up is now a `<dialog>`, which fixes the empty-box bug. The allowed-country list comes from the server.
-8. **Donation section removed** from the payment page, at your request.
+8. **Donations removed completely**, at your request: the page section, the Paddle `donation` kind, the points reason and `paddle.donationProductId`. The live `points_ledger.reason` column still allows the value `donation`; nothing writes it.
 
 ---
 

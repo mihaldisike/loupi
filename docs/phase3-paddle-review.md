@@ -1,5 +1,7 @@
 # Phase 3 review: Paddle with member-chosen amounts
 
+> **Later change:** donations were removed completely in Phase 5. Read the donation parts below as history. The Paddle setup needs two products, membership and Elite Seat.
+
 Status: built and tested locally on branch `streamline-signup-flow`. **Not live.** Paddle stays switched off until the keys below are filled in, so the payment buttons show "Online payment isn't open yet".
 
 ## What changed
@@ -46,7 +48,7 @@ Status: built and tested locally on branch `streamline-signup-flow`. **Not live.
 
 ## To set up in the Paddle sandbox
 
-1. **Catalog > Products.** Create three products: "Loupi Club membership", "Donation" and "Elite Seat". Choose a tax category for each. Copy their `pro_…` ids into `paddle.membershipProductId`, `paddle.donationProductId` and `paddle.seatProductId`.
+1. **Catalog > Products.** Create two products: "Loupi Club membership" and "Elite Seat". Choose a tax category for each. Copy their `pro_…` ids into `paddle.membershipProductId` and `paddle.seatProductId`.
 2. **Developer tools > Authentication.**
    - Copy a **client-side token** into `paddle.clientToken`.
    - Create an **API key** with read/write on transactions and subscriptions and read on customers, and put it in `paddle.apiKey`.

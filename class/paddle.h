@@ -22,7 +22,7 @@ class Payload;
  *   auto co = PaddleClient::createTransaction(user, PaddleClient::Kind::membership, 1000);
  *   // browser: Paddle.Checkout.open({ transactionId: co.transactionId })
  *
- * The webhook tells purchases apart by custom_data.kind, so a donation never
+ * The webhook tells purchases apart by custom_data.kind, so a seat never
  * extends membership, seats are recorded only once paid, and every paid
  * transaction awards points once.
  */
@@ -30,7 +30,6 @@ class PaddleClient {
       public:
 	enum class Kind {
 		membership, // recurring monthly, member-chosen amount
-		donation,   // one-time, member-chosen amount
 		seat        // one-time, EliteSeat::priceEuros x quantity
 	};
 

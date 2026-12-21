@@ -18,7 +18,6 @@ class Points {
       public:
 	enum class Reason {
 		membership, // 1 point per €1 of each paid month
-		donation,   // 1 point per €1 donated
 		seat        // bonus per Elite Seat
 	};
 

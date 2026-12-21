@@ -26,8 +26,6 @@ string euros(double amount) {
 
 string reasonLabel(Points::Reason reason) {
 	switch (reason) {
-	case Points::Reason::donation:
-		return "Donation";
 	case Points::Reason::seat:
 		return "Elite Seat bonus";
 	case Points::Reason::membership:
