@@ -1,5 +1,5 @@
 import { assertPagePath, LoomError, type SiteConfig } from "@loom/core";
-import { LoupiMark, mapBlocks, RenderBlocks, sectionBlockTypes, slideLinks, usesBlock, type BlockRenderContext, type SlideLink } from "@loom/blocks";
+import { LoupiMark, mapBlocks, ProductIcon, RenderBlocks, sectionBlockTypes, slideLinks, usesBlock, type BlockRenderContext, type SlideLink } from "@loom/blocks";
 import {
   applicationOrigin,
   createLoupiLoom,
@@ -167,31 +167,12 @@ function SiteChrome({
   );
 }
 
-const catalogPictures: Record<string, string> = {
-  apps: "/media/catalog/apps.jpg",
-  banking: "/media/catalog/banking.jpg",
-  internal: "/media/catalog/internal.jpg",
-  energy: "/media/catalog/energy.jpg",
-  food: "/media/catalog/food.jpg",
-  life: "/media/catalog/life.jpg",
-  housing: "/media/catalog/housing.jpg",
-  insurance: "/media/catalog/insurance.jpg",
-  cars: "/media/catalog/cars.jpg",
-  airline: "/media/catalog/airline.jpg",
-};
-
-function catalogPicture(id: string): string {
-  return catalogPictures[id] ?? "";
-}
-
-function Entry({ name, text, image, detail }: { name: string; text: string; image: string; detail?: ReactNode }) {
+function Entry({ id, name, text, detail }: { id: string; name: string; text: string; detail?: ReactNode }) {
   return (
     <article className="loom-entry">
-      {image ? (
-        <figure className="loom-entry-photo">
-          <img src={image} alt="" />
-        </figure>
-      ) : null}
+      <span className="loom-entry-icon">
+        <ProductIcon id={id} />
+      </span>
       <div>
         <h3 className="loom-entry-name">{name}</h3>
         {text ? <p className="loom-entry-text">{text}</p> : null}
@@ -224,7 +205,7 @@ function sectionProps(products: readonly Project[]) {
     text: section.text,
     color: section.color,
     line: section.line,
-    products: listed.map((product) => ({ name: product.name, image: catalogPicture(product.id) })),
+    products: listed.map((product) => ({ name: product.name, icon: product.id })),
   });
   return { sections: sections.map(payload), core: payload(core) };
 }
@@ -256,7 +237,7 @@ function Catalog({
           {section.text ? <p className="loom-band-text">{section.text}</p> : null}
           <div className="loom-entries">
             {products.map((project) => (
-              <Entry key={project.id} name={project.name} text={splitSummary(project.summary).text} image={catalogPicture(project.id)} detail={milestoneDetail(project, showMilestones)} />
+              <Entry key={project.id} id={project.id} name={project.name} text={splitSummary(project.summary).text} detail={milestoneDetail(project, showMilestones)} />
             ))}
           </div>
         </section>

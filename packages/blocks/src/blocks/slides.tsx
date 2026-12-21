@@ -2,6 +2,7 @@ import type { BlockNode, JsonValue } from "@loom/core";
 import type { CSSProperties } from "react";
 import { headingStyle } from "../chrome";
 import { Hint } from "../hint";
+import { ProductIcon } from "../icons";
 import { TabSwitch, tabGroup } from "../tabs";
 import type { BlockDefinition, BlockRenderContext } from "../types";
 import { asNumber, asRecords, asString, recordString, safeColor, safeImageSrc } from "../value";
@@ -36,7 +37,7 @@ function reveal(index: number, style: CSSProperties = {}): { "data-reveal": true
 
 /**
  * Sections are filled by the site from the organisation's products:
- * `sections: [{ name, text, color, line, products: [{ name, image }] }]` and `core` in the same shape.
+ * `sections: [{ name, text, color, line, products: [{ name, icon }] }]` and `core` in the same shape.
  */
 type SectionRecord = Record<string, JsonValue>;
 
@@ -62,15 +63,14 @@ function SectionCard({ section, context, className }: { section: SectionRecord; 
       {recordString(section, "text") ? <p>{recordString(section, "text")}</p> : null}
       {productsOf(section).length > 0 ? (
         <ul>
-          {productsOf(section).map((product, index) => {
-            const image = safeImageSrc(recordString(product, "image"));
-            return (
-              <li key={`${recordString(product, "name")}-${index}`}>
-                {image ? <img src={image} alt="" /> : <span className="loom-product-blank" />}
-                {recordString(product, "name")}
-              </li>
-            );
-          })}
+          {productsOf(section).map((product, index) => (
+            <li key={`${recordString(product, "name")}-${index}`}>
+              <span className="loom-product-icon">
+                <ProductIcon id={recordString(product, "icon")} />
+              </span>
+              {recordString(product, "name")}
+            </li>
+          ))}
         </ul>
       ) : null}
     </article>

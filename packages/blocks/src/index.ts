@@ -3,6 +3,7 @@ export { isCountryPath, mapBlocks, treeUsesPageList, usesBlock } from "./pages";
 export { sectionBlockTypes, slideLinks, type SlideLink } from "./blocks/slides";
 export { getPageTemplate, pageTemplates, type PageTemplate } from "./templates";
 export { LoupiMark } from "./mark";
+export { ProductIcon } from "./icons";
 export { RenderBlocks } from "./render";
 export { countryFromRegion } from "./region";
 export { embedSource } from "./embed";

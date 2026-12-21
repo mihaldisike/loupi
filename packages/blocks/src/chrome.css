@@ -1391,14 +1391,20 @@ body:has(.loom-slider) {
   gap: 0.7rem;
 }
 
-.loom-section-card img,
-.loom-product-blank {
+.loom-product-icon {
+  display: grid;
   width: 2.4rem;
   height: 2.4rem;
   flex: none;
-  border-radius: 0.65rem;
-  background: color-mix(in srgb, var(--section) 30%, var(--card));
-  object-fit: cover;
+  place-items: center;
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--section) 22%, var(--card));
+  color: color-mix(in srgb, var(--section) 70%, var(--ink));
+}
+
+.loom-product-icon svg {
+  width: 1.35rem;
+  height: 1.35rem;
 }
 
 .loom-section-core ul {
@@ -1424,14 +1430,24 @@ body:has(.loom-slider) {
 }
 
 .loom-slide .loom-section-card li {
+  gap: 0.35rem;
   border-radius: 999px;
   background: color-mix(in srgb, var(--section) 18%, var(--card));
-  padding: 0.25rem 0.7rem;
+  padding: 0.25rem 0.7rem 0.25rem 0.45rem;
   font-size: 0.9rem;
 }
 
-.loom-slide .loom-section-card img,
-.loom-slide .loom-product-blank,
+.loom-slide .loom-product-icon {
+  width: auto;
+  height: auto;
+  background: none;
+}
+
+.loom-slide .loom-product-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
 .loom-slide .loom-section-card::before {
   display: none;
 }
@@ -1548,8 +1564,8 @@ body:has(.loom-slider) {
   }
 
   .loom-slide-inner {
-    gap: 1.25rem;
-    padding: 1.5rem 1.25rem 4rem;
+    gap: 1rem;
+    padding: 1.25rem 1.25rem 4rem;
   }
 
   .loom-slide-title {
@@ -1593,7 +1609,18 @@ body:has(.loom-slider) {
 
   .loom-section-card {
     border-radius: 1rem;
-    padding: 0.8rem 0.9rem;
+    padding: 0.6rem 0.8rem 0.7rem;
+  }
+
+  .loom-slide .loom-section-card ul,
+  .loom-slide .loom-section-core ul {
+    gap: 0.3rem;
+    margin-top: 0.4rem;
+  }
+
+  .loom-slide .loom-section-card li {
+    padding: 0.12rem 0.55rem 0.12rem 0.4rem;
+    font-size: 0.8rem;
   }
 
   .loom-section-card::before {
@@ -1601,7 +1628,7 @@ body:has(.loom-slider) {
   }
 
   .loom-section-card h3 {
-    font-size: 1.2rem;
+    font-size: 1.1rem;
   }
 
   .loom-section-card > p {
