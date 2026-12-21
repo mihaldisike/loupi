@@ -18,10 +18,11 @@ export type ClubSection = {
 const orange = "#d75a33";
 const green = "#2e9e5b";
 
+/** In TLC order: Technology, Life, Camper. */
 export const clubSections: readonly ClubSection[] = [
+  { key: "technology", name: "Technology", text: "Apps built for specific needs, and apps that help with daily life.", color: "#17b3c4", line: orange },
   { key: "life", name: "Life", text: "Protecting life: hospitals, medicines, and insurance.", color: green, line: orange },
   { key: "camper", name: "Camper", text: "Homes, cars, the means of transport, and food.", color: "#2f6fd6", line: green },
-  { key: "technology", name: "Technology", text: "Apps built for specific needs, and apps that help with daily life.", color: "#17b3c4", line: orange },
 ];
 
 export const coreSection: ClubSection = {

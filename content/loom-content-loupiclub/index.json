@@ -65,7 +65,7 @@
                   },
                   {
                     "title": "Three sections, your choice",
-                    "text": "Put your points into Life, Camper, or Technology, and change the split as you go."
+                    "text": "Put your points into Technology, Life, or Camper, and change the split as you go."
                   },
                   {
                     "title": "Products free when you fill",
@@ -102,19 +102,19 @@
                 "unit": "points",
                 "items": [
                   {
-                    "name": "Life",
+                    "name": "Technology",
                     "text": "",
                     "points": 420,
                     "goal": 600
                   },
                   {
-                    "name": "Camper",
+                    "name": "Life",
                     "text": "",
                     "points": 260,
                     "goal": 600
                   },
                   {
-                    "name": "Technology",
+                    "name": "Camper",
                     "text": "",
                     "points": 150,
                     "goal": 600

@@ -229,7 +229,7 @@ function Catalog({
           <h2 className="loom-access-heading">The organisation</h2>
         </>
       ) : (
-        <p className="loom-lead">Three projects, Life, Camper, and Technology, each running its own products with direct partners, on top of the core products everyone needs.</p>
+        <p className="loom-lead">Three projects, Technology, Life, and Camper, each running its own products with direct partners, on top of the core products everyone needs.</p>
       )}
       {bands.map(({ section, products }) => (
         <section key={section.name} className="loom-band" style={{ borderTopColor: section.color }}>
