@@ -1,5 +1,5 @@
 -- Phase 2: points ledger and multi-seat Elite Seats.
--- Run once as a DB admin:  sudo mariadb < schema/migrations/2026-12-points-seats.sql
+-- Run once as a DB admin:  sudo mariadb < schema/migrations/01-2026-12-points-seats.sql
 USE `loupi`;
 
 -- Append-only points ledger. `ref` is unique, so replaying a Paddle webhook

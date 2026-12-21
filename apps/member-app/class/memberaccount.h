@@ -17,6 +17,8 @@ class MemberAccount {
       public:
 	// MEMBER_ACTIVE, MEMBER_UNTIL, POINTS, SEATS_HELD, SEATS_TEXT, TWOFA_ON.
 	static void describe(PageView& page, const TUser& user);
+	// MEMBERSHIP_MIN, SEAT_PRICE, SEAT_BONUS: the club prices, for any page.
+	static void prices(PageView& page);
 
 	// [{DATE, AMOUNT, STATUS, PAID}] newest first.
 	static boost::json::array payments(u64 userId, unsigned limit = 50);

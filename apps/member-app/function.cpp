@@ -1,4 +1,5 @@
 #include "function.h"
+#include <QDateTime>
 #include "boost/json.hpp"
 #include "class/datakart.h"
 #include "class/tuser.h"
@@ -135,7 +136,7 @@ void checkFreeMemory() {
 	while (getline(meminfo, line)) {
 		// Look for the line that starts with "MemAvailable" as is the one the os will be able to use normally
 		//TODO log the value ? and also the other one ?
-		if (line.substr(0, 7) == "MemAvailable") {
+		if (line.rfind("MemAvailable", 0) == 0) {
 			// Extract the value from the string
 			std::istringstream iss(line);
 			std::string        name;
@@ -223,6 +224,10 @@ boost::json::object userData() {
 		//json["other_data"]   = user->others();
 	}
 	return json;
+}
+
+std::string day(i64 unixTime) {
+	return QDateTime::fromSecsSinceEpoch(unixTime).toString("d MMM yyyy").toStdString();
 }
 
 std::string thousands(i64 value) {

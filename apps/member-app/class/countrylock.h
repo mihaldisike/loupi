@@ -18,7 +18,7 @@ class TUser;
  *                                         or change() in an emergency (top admin, with a reason)
  *
  * The database backs the lock: a trigger on user.country refuses any update
- * that doesn't come through change() (schema/migrations/2026-12-country-lock.sql).
+ * that doesn't come through change() (schema/migrations/03-2026-12-country-lock.sql).
  */
 class CountryLock {
       public:

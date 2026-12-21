@@ -1,5 +1,6 @@
 #include "membership.h"
 #include "class/datakart.h"
+#include "class/memberaccount.h"
 #include "class/paddle.h"
 #include "class/pageview.h"
 #include "class/tuser.h"
@@ -30,8 +31,8 @@ void enableSubscription(PMFCGI& status, Payload& payload) {
 	PageView page("enableSubscription", PageView::Chrome::gate);
 	page.set("SUBSCRIBED", member)
 	    .set("USER_EMAIL", dk().user->getEmail().toStdString())
-	    .set("MEMBERSHIP_MIN", PaddleClient::range(PaddleClient::Kind::membership).minCents / 100)
 	    .set("AMOUNT_PRESETS", "5,10,100");
+	MemberAccount::prices(page);
 	PaddleClient::describe(page);
 	page.render(payload);
 }

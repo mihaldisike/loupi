@@ -1,15 +1,23 @@
-# How long proof documents of a country change request are kept after the
-# decision, per country (the member's country after the decision).
-# "keep" = never delete; a number = days. Fill in what each country's law
-# requires (ask your lawyer or accountant); the daily cleanup applies it.
-CA keep
-CI keep
-FR keep
-GB keep
-GH keep
-DE keep
-IN keep
-IT keep
-LT keep
-ES keep
-US keep
+# How long the proof document of a country change request is kept after the
+# decision, per country (the member's country after the decision). A number is
+# days; "keep" means never delete. Only the uploaded file is deleted: the
+# request row (who, from, to, decision, note, dates) stays as the record.
+#
+# None of these laws asks a club to keep proof-of-address files for a set time.
+# They say the opposite: keep them only as long as needed. So the period is the
+# time a member needs to see and challenge the decision, except where a law
+# sets a minimum. Reviewed 2026-12-21; not legal advice, confirm with counsel.
+#
+# EU GDPR art. 5(1)(e) and UK GDPR: storage limitation. The CNIL objected to a
+#   company keeping ID copies for 1 to 6 months after use, so 30 days.
+CA 365   # PIPEDA: data used for a decision is kept long enough for access and challenge (OPC)
+CI 30    # Loi 2013-450: no longer than the purpose needs
+FR 30    # GDPR
+GB 30    # UK GDPR
+GH 30    # Data Protection Act 2012, s.24: no longer than necessary
+DE 30    # GDPR
+IN 365   # DPDP Rules 2025, rule 8(3): at least one year after processing
+IT 30    # GDPR
+LT 30    # GDPR
+ES 30    # GDPR
+US 30    # no federal period; data minimisation

@@ -34,7 +34,7 @@ CREATE TABLE `user` (
   `notes` mediumtext NOT NULL,
   `is_verified_email` tinyint(4) unsigned NOT NULL DEFAULT 0,
   `is_verified_phone` tinyint(4) unsigned NOT NULL DEFAULT 0,
-  `subscriptionValidUntil` int(10) unsigned NOT NULL DEFAULT 0 COMMENT 'this will be managed by another tool that once in a while interacts with stripe',
+  `subscriptionValidUntil` int(10) unsigned NOT NULL DEFAULT 0 COMMENT 'end of the paid membership period, kept in step with Paddle',
   `strypeSubscriptionStatus` enum('notActive','active') CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'notActive',
   `hashed` varchar(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `is_verified_OTP` tinyint(3) unsigned NOT NULL DEFAULT 0,
@@ -48,6 +48,17 @@ CREATE TABLE `user` (
 
 INSERT INTO `user` (`id`, `name`, `surname`, `duty`, `geoname_cid`, `geoname_cid_temporary`, `type`, `tax_code`, `email`, `phone`, `status`, `notes`, `is_verified_email`, `is_verified_phone`, `subscriptionValidUntil`, `strypeSubscriptionStatus`, `hashed`, `is_verified_OTP`, `registered`, `stripeCustomerId`, `stripeSubscriptionId`, `stripeNextInvoice`) VALUES
 (3,	'',	'',	1,	3176589,	0,	'Manager',	NULL,	'admin@seisho.us',	'',	'enabled',	'',	1,	0,	1728942809,	'active',	'GeY3SwqhvnYoxps9xwS1gMkLl3srXa91wHw14h1YWfMwK2eJ6Ga1Uz_ZM4Vs',	1,	1712767766,	'cus_QqlROJq2qtKr7d',	'sub_1Pz3uHI5NdLwf5WmVZNNlUly',	0);
+
+-- A member's country is locked after sign-up (Phase 6); CountryLock::write sets
+-- @loupi_country_change=1 for the admin change and approved requests.
+DELIMITER //
+CREATE TRIGGER `user_country_locked` BEFORE UPDATE ON `user` FOR EACH ROW
+BEGIN
+    IF NOT (NEW.`country` <=> OLD.`country`) AND COALESCE(@loupi_country_change, 0) <> 1 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'user.country is locked; only the admin country change may alter it';
+    END IF;
+END//
+DELIMITER ;
 
 CREATE TABLE `userAuditTrail` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
@@ -69,6 +80,7 @@ CREATE TABLE `payments` (
   `status` enum('failed','complete') NOT NULL,
   `response` longtext NOT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `paymentId` (`paymentId`),
   KEY `userId` (`userId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 

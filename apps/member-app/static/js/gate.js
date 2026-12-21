@@ -121,5 +121,13 @@
         paint();
     }
 
-    document.querySelectorAll(".gpt-auth select").forEach(buildCountry);
+    // After club.js has filled the options (it boots on DOMContentLoaded and loads first).
+    function buildAll() {
+        document.querySelectorAll(".gpt-auth select").forEach(buildCountry);
+    }
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", buildAll);
+    } else {
+        buildAll();
+    }
 })();

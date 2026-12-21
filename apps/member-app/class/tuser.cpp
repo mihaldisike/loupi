@@ -85,8 +85,9 @@ void TUser::fromRow(const SqlRowV2& row) {
 	row.rq("is_verified_phone", is_verified_phone);
 	row.rq("is_verified_OTP", is_verified_OTP);
 	row.rq("subscriptionValidUntil", subscriptionValidUntil);
-	//row.rq("stripeNextInvoice", stripeNextInvoice);
 	row.rq("stripeCustomerId", stripeCustomerId);
+	row.rq("stripeSubscriptionId", stripeSubscriptionId);
+	stripeSubscriptionStatus = row.rq<std::string>("strypeSubscriptionStatus") == "active" ? MembershipStatus::active : MembershipStatus::notActive;
 }
 
 SqlComposer TUser::toRow(const QString* password) const {
@@ -163,6 +164,11 @@ bool TUser::isA(std::vector<Duty> _duties) const {
 // This control the Duty passed
 bool TUser::isA(Duty _duty) const {
 	return getDuty() == _duty;
+}
+
+void TUser::setRole(Duty duty_, Type type_) {
+	duty = duty_;
+	type = type_;
 }
 
 bool TUser::isManager() {
@@ -415,7 +421,7 @@ TUser& TUser::createUser(TUser& user, const QString& password) const {
 		}
 	}
 
-	auto sqlComp = toRow(&password);
+	auto sqlComp = user.toRow(&password);
 	sqlComp.push("registered", QDateTime::currentSecsSinceEpoch());
 	string sql = sqlComp.composeInsert();
 	mainDB->query(sql);
@@ -547,7 +553,7 @@ bool TUser::isVerifiedPhone() const {
 }
 
 bool TUser::isSubscriptionActive() const {
-	//add 2 days of grace time, in case stripe has some delay or whatever
+	// Two days of grace, in case a renewal webhook from Paddle arrives late.
 	return (subscriptionValidUntil + 3600 * 24 * 2) > QDateTime::currentSecsSinceEpoch();
 }
 
@@ -605,7 +611,8 @@ void TUser::setMembershipStatus(MembershipStatus::Status status_) {
 		stripeSubscriptionStatus = status_;
 		SqlComposer sql(mainDB);
 		sql.setTable("user");
-		sql.push("strypeSubscriptionStatus", stripeSubscriptionStatus);
+		// The column only knows 'active' and 'notActive'.
+		sql.push("strypeSubscriptionStatus", std::string(status_ == MembershipStatus::active ? "active" : "notActive"));
 		sql.where->push("id", getId());
 		mainDB->query(sql.composeUpdate());
 	}
@@ -651,7 +658,9 @@ bool TUser::usageOk(bool redirect) const {
 	}
 
 	if (static_cast<int>(getDuty()) >= 7 && !isSubscriptionActive()) {
-		if (path == "subs" || path == "enableSubscription" || path == "checkSubscription") {
+		// Pages and calls a member needs to pay for the first time.
+		if (path == "subs" || path == "enableSubscription" || path == "checkSubscription" || path == "ajax/paddleTransaction"
+		    || path == "help") {
 			return true;
 		}
 		dk().payload->redirect("/subs");

@@ -153,15 +153,11 @@ std::optional<PaddleClient::Kind> kindOf(const bj::object& data) {
 }
 
 // note: why a payment was not accepted ("refused: ..."), shown to the member.
+// One row per Paddle transaction (UNIQUE paymentId): a payment that failed and was
+// paid later is updated, except a refusal, which stays as the record.
 void recordPayment(const TUser& user, const bj::object& data, bool paid, const string& note = {}) {
 	auto paymentId = jsonText(data.if_contains("id"));
 	if (paymentId.rfind("txn_", 0) != 0) {
-		return;
-	}
-	SqlComposer existing(mainDB);
-	existing.setTable("payments");
-	existing.where->push("paymentId", paymentId);
-	if (!mainDB->queryCacheLine2(existing.composeSelectAll(), 0, false).empty()) {
 		return;
 	}
 	i64 amount = 0;
@@ -171,15 +167,20 @@ void recordPayment(const TUser& user, const bj::object& data, bool paid, const s
 			amount     = cents(total ? total : totals->if_contains("total"));
 		}
 	}
-	SqlComposer insert(mainDB);
-	insert.setTable("payments");
-	insert.push("userId", user.getId());
-	insert.push("paymentId", paymentId);
-	insert.push("amount", static_cast<double>(amount) / 100.0);
-	insert.push("ts", QDateTime::currentSecsSinceEpoch());
-	insert.push("status", paid ? "complete" : "failed");
-	insert.push("response", note);
-	mainDB->query(insert.composeInsert());
+	SqlComposer row(mainDB);
+	row.setTable("payments");
+	row.push("userId", user.getId());
+	row.push("paymentId", paymentId);
+	row.push("amount", static_cast<double>(amount) / 100.0);
+	row.push("ts", QDateTime::currentSecsSinceEpoch());
+	row.push("status", paid ? "complete" : "failed");
+	row.push("response", note);
+	auto sql = row.composeInsert();
+	sql.resize(sql.rfind(';')); // composeInsert ends the statement; continue it
+	mainDB->query(sql
+	              + string(" ON DUPLICATE KEY UPDATE amount = IF(response LIKE 'refused:%', amount, VALUES(amount)),"
+	                  " status = IF(response LIKE 'refused:%', status, VALUES(status)),"
+	                  " response = IF(response LIKE 'refused:%', response, VALUES(response))"));
 }
 
 // No accepted payment from this member before this transaction.
@@ -194,6 +195,13 @@ bool firstPayment(const TUser& user, const string& txn) {
 		}
 	}
 	return true;
+}
+
+// The member's only payments were refused (country lock): Paddle's subscription
+// events must not turn the membership on.
+bool onlyRefused(const TUser& user) {
+	auto row = mainDB->queryCacheLine2(F("SELECT COALESCE(SUM(status = 'complete'), 0) AS paid, COALESCE(SUM(response LIKE 'refused:%'), 0) AS refused FROM payments WHERE userId = {}", user.getId()), 0, false);
+	return !row.empty() && row.rq<i64>("refused") > 0 && row.rq<i64>("paid") == 0;
 }
 
 bool alreadyRefused(const string& txn) {
@@ -238,6 +246,7 @@ void refuseMembership(TUser& user, const bj::object& data, const string& why) {
 		problems += " refund failed: " + res.error;
 	}
 	user.setMembershipStatus(MembershipStatus::notActive);
+	user.setSubscriptionValidUntil(0); // no grace days either
 	recordPayment(user, data, false, "refused: " + why);
 	userAuditTrail(user.getId(), "", "", F("membership payment {} refused ({}){}", txn, why, problems), ErrorCode::invalidState);
 }
@@ -491,6 +500,9 @@ void PaddleClient::writeSubscription(TUser& user, const bj::object& data) {
 	}
 	const bool later = until > static_cast<i64>(user.getSubscriptionValidUntil());
 	if (status == "active" || status == "trialing") {
+		if (onlyRefused(user)) {
+			return;
+		}
 		user.setMembershipStatus(MembershipStatus::active);
 		if (until > 0) {
 			user.setSubscriptionValidUntil(static_cast<u64>(until));
@@ -499,6 +511,7 @@ void PaddleClient::writeSubscription(TUser& user, const bj::object& data) {
 	}
 	if (status == "canceled" || status == "paused") {
 		user.setMembershipStatus(MembershipStatus::notActive);
+		return; // a stopped subscription never extends the paid period
 	}
 	if (later) {
 		user.setSubscriptionValidUntil(static_cast<u64>(until));

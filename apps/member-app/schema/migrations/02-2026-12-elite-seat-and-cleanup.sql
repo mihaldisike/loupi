@@ -1,7 +1,7 @@
 -- Phase 4: the seat table is called elite_seat, and the old company/product
 -- tables go. Old table names appear here only because a rename or drop has to
 -- name them. Safe to run more than once.
--- Run as a DB admin:  sudo mariadb < schema/migrations/2026-12-elite-seat-and-cleanup.sql
+-- Run as a DB admin:  sudo mariadb < schema/migrations/02-2026-12-elite-seat-and-cleanup.sql
 USE `loupi`;
 
 RENAME TABLE IF EXISTS `investor_seat` TO `elite_seat`;

@@ -1,5 +1,5 @@
 -- Phase 7: members ask for a country change with a document; a manager decides.
--- Run as a DB admin:  sudo mariadb < schema/migrations/2026-12-country-requests.sql
+-- Run as a DB admin:  sudo mariadb < schema/migrations/04-2026-12-country-requests.sql
 USE `loupi`;
 
 CREATE TABLE IF NOT EXISTS `country_change_request` (

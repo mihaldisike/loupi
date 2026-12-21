@@ -1,6 +1,6 @@
 -- Phase 8: drop leftovers. The Stripe-era `subscriptions` table (no code uses it)
 -- and the `donation` points reason (donations were removed in Phase 5).
--- Run as a DB admin:  sudo mariadb < schema/migrations/2026-12-final-cleanup.sql
+-- Run as a DB admin:  sudo mariadb < schema/migrations/05-2026-12-final-cleanup.sql
 USE `loupi`;
 
 DROP TABLE IF EXISTS `subscriptions`;

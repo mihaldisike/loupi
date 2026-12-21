@@ -64,6 +64,14 @@ Or you are copy pasting blindly some old stuff and hoping for it to work ?
 		exit(1);
 	}
 	config = t2.value();
+	// cryptKey seals email links (libsodium secretbox, 32 bytes): 64 hex characters in
+	// config.json, e.g. from `openssl rand -hex 32`. Without it links could be forged.
+	if (auto key = QByteArray::fromHex(QByteArray::fromStdString(config.cryptKey)); config.cryptKey.size() != 64 || key.size() != 32) {
+		qCritical() << "cryptKey must be 64 hex characters (openssl rand -hex 32)";
+		exit(1);
+	} else {
+		config.cryptKey = key.toStdString();
+	}
 	/****/
 	//TODO should be an email
 	if (config.mainAdmin.empty()) {
@@ -77,21 +85,20 @@ Or you are copy pasting blindly some old stuff and hoping for it to work ?
 }
 
 Config::Config() {
+	// Defaults; config.json overrides them. (Sets this object, not the static
+	// `config`, which is still being built while this runs.)
+	http.address            = "127.0.0.1";
+	http.staticFileCacheTTL = 3600;
+	http.staticFile         = "static";
+	http.port               = 8082;
+	http.worker             = 1;
+	http.basePath           = F("http://{}:{}/", http.address, http.port);
+	pp                      = "";
 
-	//some common default values
-	config.http.address            = "127.0.0.1";
-	config.http.staticFileCacheTTL = 3600;
-	config.http.staticFile         = "static";
-	config.http.port               = 8082;
-	config.http.worker             = 1;
-	config.http.basePath           = F("http://{}:{}/", config.http.address, config.http.port);
-	config.pp                      = "";
-	// auto key = "sk_test_your_secret_key";
+	smtp.server      = "smtp://server.com:587";
+	dbConf.defaultDB = "loupi";
 
-	config.smtp.server      = "smtp://server.com:587";
-	config.dbConf.defaultDB = "loupi";
-
-	config.path.createFolder();
+	path.createFolder();
 }
 
 Config& setConf() {
@@ -110,7 +117,6 @@ Path::Path() {
 
 void Path::createFolder() {
 	RBK::mkdir(log);
-	RBK::mkdir(log / "stripe");
 	RBK::mkdir(log / "paddle");
 	RBK::mkdir(script);
 	RBK::mkdir(templates);

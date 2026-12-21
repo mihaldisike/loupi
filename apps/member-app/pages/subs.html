@@ -1,7 +1,7 @@
 {{{DEFAULT_HEADER}}}
 {{{PANEL_OPEN}}}
 <h1>Membership</h1>
-<p class="panel-lead">Pay what you are willing to pay to see the project grow, from €5 a month. You get 1 point for every €1. If the amount is more than 1% of your salary, do not sign up.</p>
+<p class="panel-lead">Pay what you are willing to pay to see the project grow, from €{{MEMBERSHIP_MIN}} a month. You get 1 point for every €1. If the amount is more than 1% of your salary, do not sign up.</p>
 
 <section class="panel-card" data-club="membership">
 {{#MEMBER_ACTIVE}}
@@ -14,7 +14,7 @@
 {{/MEMBER_ACTIVE}}
 {{^MEMBER_ACTIVE}}
     <h2>You're not a member yet</h2>
-    <p>Choose your monthly fee: €5, €10, €100 or your own amount.</p>
+    <p>Choose your monthly fee: €10, €100 or your own amount from €{{MEMBERSHIP_MIN}}.</p>
     <div class="panel-actions">
         <a class="button" href="/enableSubscription">Choose your fee</a>
         <a class="button ghost" href="/checkSubscription">I've just paid</a>
@@ -24,6 +24,6 @@
 </section>
 
 <div class="panel-links">
-    <a href="/eliteSeats"><span>Elite Seats</span><small>€1,000 per seat, with 300 bonus points each. Members only.</small></a>
+    <a href="/eliteSeats"><span>Elite Seats</span><small>€{{SEAT_PRICE}} per seat, with {{SEAT_BONUS}} bonus points each. Members only.</small></a>
 </div>
 {{{PANEL_CLOSE}}}

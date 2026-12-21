@@ -52,6 +52,7 @@ class TUser : public Cachable {
 	//For isAType
 	[[nodiscard]] bool isA(Type _type) const;
 	bool               isManager();
+	void               setRole(Duty duty_, Type type_); // before createUser; not saved by itself
 
 	[[nodiscard]]
 

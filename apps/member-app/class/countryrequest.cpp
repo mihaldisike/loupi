@@ -3,6 +3,7 @@
 #include "class/countrylock.h"
 #include "class/pageview.h"
 #include "class/tuser.h"
+#include "function.h"
 #include "class/useraudittrail.h"
 #include "rbk/fmtExtra/includeMe.h"
 #include "rbk/minMysql/min_mysql.h"
@@ -31,10 +32,6 @@ constexpr i64         staleAfter = 3600; // an upload left unfinished for an hou
 
 i64 now() {
 	return QDateTime::currentSecsSinceEpoch();
-}
-
-string day(i64 unixTime) {
-	return QDateTime::fromSecsSinceEpoch(unixTime).toString("d MMM yyyy").toStdString();
 }
 
 // Accepted documents and the bytes each one must start with.
@@ -237,6 +234,12 @@ string CountryRequest::decide(const TUser& manager, u64 id, bool approve, const 
 	}
 	const auto memberId = r.rq<u64>("user_id");
 	const auto to       = r.rq<string>("to_country");
+	if (memberId == manager.getId()) {
+		return "Another manager has to decide your own request.";
+	}
+	if (TUser member; approve && (member.loadFromId(memberId) != ErrorCode::ok || member.getCountry() != r.rq<string>("from_country"))) {
+		return "The member's country changed since the request; ask them to send a new one.";
+	}
 	if (approve) {
 		CountryLock::write(memberId, to);
 	}
@@ -273,9 +276,7 @@ void CountryRequest::describe(PageView& page, const TUser& member) {
 	page.set("COUNTRY", member.getCountry())
 	    .set("ALLOWED_COUNTRIES", CountryLock::allowedList())
 	    .set("REQUEST_WAITING", waiting)
-	    .set("REQUEST_CAN_ASK", !waiting)
-	    .set("REQUEST_MAX_MB", maxBytes / (1024 * 1024))
-	    .set("REQUEST_PIECE_BYTES", pieceBytes);
+	    .set("REQUEST_MAX_MB", maxBytes / (1024 * 1024));
 	if (last.empty()) {
 		return;
 	}
@@ -294,7 +295,7 @@ void CountryRequest::cleanup() {
 		update(r.rq<u64>("id"), {{"status", "rejected"}, {"decision_note", "Upload not finished."}, {"decided_at", std::to_string(now())}});
 	}
 	if (days.empty()) {
-		return; // every country is "keep" until the legal periods are filled in
+		return; // every country is set to "keep"
 	}
 	// Decided requests: the period of the country the member lives in after the decision.
 	for (auto& r : mainDB->query(F("SELECT id, status, from_country, to_country, decided_at, document_file FROM {} WHERE status IN ('approved', 'rejected') AND document_deleted_at = 0 AND document_file <> ''", table))) {

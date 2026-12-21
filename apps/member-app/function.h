@@ -37,5 +37,7 @@ void veryifyDBState();
 std::string jsonText(const boost::json::value* value);
 // 100000 -> "100,000"; negatives clamp to 0.
 std::string thousands(i64 value);
+// A date as members see it, e.g. "21 Dec 2026".
+std::string day(i64 unixTime);
 boost::json::object userData();
 #endif // HOME_ROY_PUBLIC_DITER_FUNCTION_H

@@ -1,6 +1,6 @@
 -- Phase 6: a member's country can't change by accident. Only CountryLock::change()
 -- (top admin, with a reason in the audit trail) sets @loupi_country_change first.
--- Run as a DB admin:  sudo mariadb < schema/migrations/2026-12-country-lock.sql
+-- Run as a DB admin:  sudo mariadb < schema/migrations/03-2026-12-country-lock.sql
 USE `loupi`;
 
 DROP TRIGGER IF EXISTS `user_country_locked`;

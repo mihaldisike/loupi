@@ -1,32 +1,13 @@
 {{{DEFAULT_HEADER}}}
 {{{GATE_OPEN}}}
-<section data-club="registration" data-allowed-countries="{{ALLOWED_COUNTRIES}}">
+<section data-club="registration" data-allowed-countries="{{ALLOWED_COUNTRIES}}" data-ip-country="{{IP_COUNTRY}}">
     <h1>Create an account</h1>
 
     <form method="post" id="tthekjoin">
         <div class="row">
             <label for="country">Country</label>
             <p class="country-hint">Where you live for most of the year. We check that you are connecting from this country; VPNs and proxies are not accepted.</p>
-            <select id="country" name="country" required>
-                <option value="">Country</option>
-                <option value="CA">Canada</option>
-                <option value="CI">Cote D'Ivoire</option>
-                <option value="FR">France</option>
-                <option value="GB">England</option>
-                <option value="GH">Ghana</option>
-                <option value="DE">Germany</option>
-                <option value="IN">India</option>
-                <option value="IT">Italia</option>
-                <option value="LT">Lithuania</option>
-                <option value="ES">Spain</option>
-                <option value="US">United States of America</option>
-                <option value="NG">Nigeria</option>
-                <option value="NL">Netherlands</option>
-                <option value="PL">Poland</option>
-                <option value="PT">Portugal</option>
-                <option value="ZA">South Africa</option>
-                <option value="OTHER">My country is not listed</option>
-            </select>
+            <select id="country" name="country" data-countries="{{ALLOWED_COUNTRIES}}" required></select>
             <p id="countryConfirm" class="country-confirm" data-country-confirm hidden></p>
             <p id="countryLock" class="country-lock" data-country-lock hidden>You can't join the Loupi Club from this country.</p>
         </div>

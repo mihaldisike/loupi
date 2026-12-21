@@ -5,6 +5,7 @@
 #include "class/countrylock.h"
 #include "class/countryrequest.h"
 #include "class/eliteseat.h"
+#include "class/geocountry.h"
 #include "class/memberaccount.h"
 #include "class/membership.h"
 #include "class/totp.h"
@@ -116,7 +117,7 @@ void manageUsers(PMFCGI& status, Payload& payload) {
 	(void)status;
 	PageView("users", PageView::Chrome::panel)
 	    .set("ALLOWED_COUNTRIES", CountryLock::allowedList())
-	    .set("CAN_CHANGE_COUNTRY", dk().user->getDuty() == TUser::Duty::sudosu)
+	    .set("TOP_ADMIN", dk().user->getDuty() == TUser::Duty::sudosu)
 	    .render(payload);
 }
 
@@ -145,10 +146,19 @@ void subs(PMFCGI& status, Payload& payload) {
 	memberPage("subs").render(payload);
 }
 
+// The audit trail records where each action came from.
+void stampVisitor(const PMFCGI& status) {
+	dk().user->setIP(status.remoteIp);
+	if (auto ua = status.headers.find("user-agent"); ua != status.headers.end()) {
+		dk().user->setUA(ua->second.left(250).toStdString());
+	}
+}
+
 void prePhase1(PMFCGI& status, Payload& payload) {
 	dk().reset();
 	dk().payload = &payload;
 	dk().status  = &status;
+	stampVisitor(status);
 	status.decodeGet();
 	status.extractCookies();
 	status.decodePost();
@@ -195,6 +205,7 @@ bool loginManager(PMFCGI& status, Payload& payload) {
 			payload.redirect("/login?error=7");
 			return false;
 		}
+		stampVisitor(status);
 
 		//reload from db a la wordpress, later we will put under cache
 		dk().user->loadFromId(dk().user->getId());
@@ -248,6 +259,15 @@ void createUser(PMFCGI& status, Payload& payload) {
 	auto password = QS(json.at("password")).trimmed();
 
 	bj::object res;
+	if (!CountryLock::isAllowed(newUser.getCountry())) {
+		res["error"]   = true;
+		res["message"] = "Choose one of the club's countries.";
+		payload.html   = bj::serialize(res);
+		return;
+	}
+	// "manager" can manage users (sRed, the lowest such duty); anything else is a member.
+	const bool manager = jsonText(json.as_object().if_contains("level")) == "manager";
+	newUser.setRole(manager ? TUser::Duty::sRed : TUser::Duty::consumer, manager ? TUser::Type::Manager : TUser::Type::Private);
 
 	dk().user->createUser(newUser, password);
 	if (newUser.getErrorCode() != ErrorCode::ok) {
@@ -403,8 +423,11 @@ void help(PMFCGI& status, Payload& payload) {
 }
 
 void _register(PMFCGI& status, Payload& payload) {
-	(void)status;
-	PageView("register", PageView::Chrome::gate).set("ALLOWED_COUNTRIES", CountryLock::allowedList()).render(payload);
+	// Pre-fill from our own lookup (the same one the sign-up check uses).
+	PageView("register", PageView::Chrome::gate)
+	    .set("ALLOWED_COUNTRIES", CountryLock::allowedList())
+	    .set("IP_COUNTRY", GeoCountry::lookup(status.remoteIp).country)
+	    .render(payload);
 }
 
 /**
@@ -461,7 +484,7 @@ void code(PMFCGI& status, Payload& payload) {
 	bj::object res;
 	if (dk().user->verifyEmail(code)) {
 		res["success"] = true;
-		res["message"] = "Password changed.";
+		res["message"] = "Email verified.";
 	} else {
 		res["success"] = false;
 		res["message"] = "invalid email verification code!";

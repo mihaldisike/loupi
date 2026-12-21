@@ -16,10 +16,10 @@ Branch `streamline-signup-flow` gave the sign-up pages the shared design (`PageV
 - **Elite Seat** costs €1,000 each and gives 300 bonus points. A member may buy several. Payment goes through a real Paddle checkout, and the seat is recorded only after the webhook confirms it.
 - **Source of truth** is the DB. The app rewrites the public seat file (`elite-seats.json`) after each change, so the public site keeps working unchanged.
 - **Order:** cleanup first.
-- **Plan copy** is saved to `/srv/www/loupiclub/docs/streamlining-plan.md`.
+- **Plan copy** is saved to `apps/member-app/docs/streamlining-plan.md` (repo mihaldisike/loupi).
 - **Standing rule:** OOP, no duplicated code; extend the shared classes and helpers.
 
-Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/build`, then `sudo systemctl restart loupiclub-app`. Each phase is one commit (or a few) on the branch.
+Build and deploy after each phase: `make -j$(nproc)` in `apps/member-app/build`, then `sudo systemctl restart loupiclub-app`. Each phase is one commit (or a few) on the branch.
 
 ---
 
@@ -40,7 +40,7 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
 8. **Commit and open a PR:** save this plan as `docs/streamlining-plan.md`, commit, then open the PR for `streamline-signup-flow`.
 
 ## Phase 2: Points and DB foundation
-1. **New schema** in `schema/schema.sql`, also as a migration file `schema/migrations/2026-12-points-seats.sql`:
+1. **New schema** in `schema/schema.sql`, also as a migration file `schema/migrations/01-2026-12-points-seats.sql`:
    - `points_ledger(id, user_id, delta, reason ENUM('membership','donation','seat'), ref VARCHAR UNIQUE, created_at)`. `ref` holds the Paddle transaction id plus the line, which makes webhook retries idempotent.
    - the seat table `(id, user_id, amount_eur, paddle_txn, bought_at)`, one row per seat (renamed `elite_seat` in Phase 4).
    - The `payments` table, which the code already uses but the schema file is missing.
@@ -84,7 +84,7 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
    - the Org site's product data;
    - the DB tables `user_has_product`, `product` and `project`.
 6. **Profile:** shows the member's points balance.
-7. **Migration:** `schema/migrations/2026-12-elite-seat-and-cleanup.sql`.
+7. **Migration:** `schema/migrations/02-2026-12-elite-seat-and-cleanup.sql`.
 
 ## Phase 5: Member panel redesign (done)
 1. **One panel shell** (`pages/partials/panel_open.html` / `panel_close.html`, the "Member panel" section of `gpt.css`). It provides the header, the side menu (a scrolling row on phones) and the main column. Colours are CSS variables, so light mode only swaps them.
@@ -100,7 +100,7 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
 6. **Stylesheets deleted:** `interface.css`, `default-main.css` (56k lines), `userpanel.css`, `billing.css`, `help-support.css` and `verify.css`.
 7. **Register page:** the terms pop-up is now a `<dialog>`, which fixes the empty-box bug. The allowed-country list comes from the server.
 9. **Elite Seats have their own panel page** (`/eliteSeats`, menu "Elite Seats"). The payment page is membership only. `PaddleClient::describe()` fills the checkout values for both pages, and the picker styles are shared through colour variables.
-8. **Donations removed completely**, at your request: the page section, the Paddle `donation` kind, the points reason and `paddle.donationProductId`. The live `points_ledger.reason` column still allows the value `donation`; nothing writes it.
+8. **Donations removed completely**, at your request: the page section, the Paddle `donation` kind, the points reason and `paddle.donationProductId`. Phase 8 dropped the `donation` value from `points_ledger.reason`.
 
 ## Phase 6: Country lock (built 2026-12-21; SMS still to come)
 
@@ -111,7 +111,7 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
   - VPN and hosting networks: listed in `geo/hosting-asns.txt`, plus obvious name words.
 - **Sign-up refusals** are logged to `userAuditTrail`. The development setting `devel.allowLocalSignup` (off by default) lets sign-ups from your local network through for testing.
 - **First membership payment:** the billing country must equal `user.country`. Otherwise the subscription is cancelled at once, Paddle refunds in full, and `/checkSubscription` shows why.
-- **Lock:** `schema/migrations/2026-12-country-lock.sql` adds the trigger. The users page has a top-admin "Change a member's country" card with a required reason.
+- **Lock:** `schema/migrations/03-2026-12-country-lock.sql` adds the trigger. The users page has a top-admin "Change a member's country" card with a required reason.
 - **Credit:** the register page credits "IP Geolocation by DB-IP".
 
 **Decisions:**
@@ -139,7 +139,7 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
 **Goal:** only people living in an allowed country can join, and a member's country can't be changed after sign-up.
 
 **Today:**
-- At sign-up the member *chooses* a country. The page pre-fills it from the browser (ipwho.is), and the server only checks that the chosen code is on the list (`registrationCountries()` in `router.cpp`).
+- At sign-up the member *chooses* a country. *(Before Phase 6.)* The page pre-filled it from the browser (ipwho.is; replaced in Phase 9 by the server lookup), and the server only checks that the chosen code is on the list (`registrationCountries()` in `router.cpp`).
 - Anyone, anywhere, can pick an allowed country.
 - The value is stored in `user.country`. There is no screen to change it, but nothing in the database stops a change either.
 
@@ -170,7 +170,7 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
 - **Member:** the "Country" card on Account, using the `club.js` `country-request` controller.
 - **Managers:** the "Requests" page at `/users/countryRequests`, using the `country-review` controller.
 - **Upload in pieces:** the `ajax/countryRequest/*` routes.
-- **Retention:** a daily cleanup thread, reading `geo/document-retention.txt` (all "keep" for now).
+- **Retention:** a daily cleanup thread, reading `geo/document-retention.txt` (periods set in Phase 9).
 - **Tested end to end** with two test accounts:
   - a fake PDF was refused;
   - an 8 MB photo went through in 202 pieces;
@@ -192,7 +192,7 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
 - **Documents are stored outside the web folder** (`data/country-proofs/`, not in git) and are served only to managers, through a checked route.
 - **Retention:** each country keeps documents as long as its law requires.
   - The periods live in `geo/document-retention.txt`.
-  - Every country is set to **keep** until the legal periods are supplied (not decided by Claude).
+  - Phase 9 set the periods (30 days; 365 for CA and IN). See Phase 9.
   - A daily cleanup deletes documents whose period has passed; the decision record stays.
 
 **Build:**
@@ -221,6 +221,53 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
    - the unused image `chrootibg.jpg` is deleted;
    - a migration drops the unused `subscriptions` table and the unused `donation` value of `points_ledger.reason`.
 
+## Phase 9: Consistency review and document retention (2026-12-21)
+
+A read-through of Phases 1–8 against the decisions above, then fixes.
+
+**Bugs fixed:**
+1. **First payment blocked:** unpaid members were redirected away from `ajax/paddleTransaction` (and `/help`), so checkout never opened (`TUser::usageOk`).
+2. **Refused payment still granted access:** a refused first payment (country lock) now clears the paid-until date, and Paddle subscription events can't turn the membership back on while the member's only payments were refused (`onlyRefused` in `class/paddle.cpp`). A cancelled subscription never extends the paid period.
+3. **Payments:** one row per Paddle transaction (`UNIQUE paymentId`, migration `06-…-payments-unique.sql`). A failed payment that is paid later is updated, except refusals.
+4. **Membership status column:** now written as `'active'` / `'notActive'` (the column's values) and read back with the subscription id on load.
+5. **Admin "Create user":** it inserted the admin's own record. Now top-admin only, with a country (must be allowed) and account type (member or manager).
+6. **Email links:** `cryptKey` was empty. It must now be 64 hex characters (`openssl rand -hex 32`), or the app refuses to start; a key was generated in the local `config.json`.
+7. **Country requests:** a manager can't decide their own request, and approval checks that the member's country hasn't changed since.
+8. **Smaller fixes:**
+   - The audit trail now records the IP and browser.
+   - The low-memory check works again.
+   - Config defaults no longer write into an object that is still being built.
+   - The email-code reply now says "Email verified."
+
+**Consistency:**
+- **Register page:** the countries come from the server's allowed list. The page is pre-filled from our own IP lookup (`GeoCountry`); the browser no longer calls ipwho.is.
+- **Prices on pages** come from one place (`MemberAccount::prices`: `MEMBERSHIP_MIN`, `SEAT_PRICE`, `SEAT_BONUS`).
+- **One shared date helper:** `day()` lives in `function.cpp`.
+- **Unused template values removed.**
+- **Migrations are numbered in run order (01–06).** `schema.sql` now has the country-lock trigger and the `paymentId` unique key.
+- **Stripe leftovers:** the `log/stripe` folder is no longer created, and the schema comment is updated.
+
+**Document retention** (`geo/document-retention.txt`): only the uploaded proof file is deleted; the request record stays.
+
+| Countries | Delete the file after the decision | Basis |
+|---|---|---|
+| EU (FR, DE, IT, ES, LT) and GB | 30 days | GDPR / UK GDPR storage limitation; the CNIL faulted keeping ID copies for 1 to 6 months. |
+| GH | 30 days | Data Protection Act 2012, s.24. |
+| CI | 30 days | Law 2013-450. |
+| US | 30 days | No federal period. |
+| CA | 365 days | PIPEDA: data used for a decision is kept long enough for the person to access it. |
+| IN | 365 days | DPDP Rules 2025, rule 8(3): a one-year minimum. |
+
+This is not legal advice; confirm with counsel.
+
+**Left for later (need a decision):**
+- **Sign-in:** two-factor at login (a code step after the password).
+- **Email:** the sender address and the old tthek addresses.
+- **Points:** taking points back on a refund.
+- **Seat sales:** re-checking seats left when a payment arrives.
+- **Leftover files and stubs:** `adminfunction`, `geoname`, `mail/httphandler`, nbproject.
+- **Front end:** `gate.js` and `theme.js` folded into `club.js`; `login.css` and `register.css` merged into `gpt.css`.
+
 ---
 
 ## Verification
@@ -230,8 +277,7 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
   ```
   Cancel subscription still works from `userProfile`.
 - **Phase 2:** the migration applies, and the seat-table permission error is gone from `log/`. Calling `Points::award` twice with the same `ref` adds the points only once.
-- **Phase 3 (Paddle sandbox, end to end):** €5, €10, €100 and custom memberships, plus a donation, each go checkout → webhook (logged in `log/paddle`) → `/checkSubscription` → the correct points.
-  - A donation must not extend membership.
+- **Phase 3 (Paddle sandbox, end to end):** €5, €10, €100 and custom memberships, each go checkout → webhook (logged in `log/paddle`) → `/checkSubscription` → the correct points.
   - A replayed webhook must not award points twice.
 - **Phase 4:** a sandbox purchase of 2 seats creates 2 `elite_seat` rows and +600 points. `elite-seats.json` updates, and the public club site's seat counter reflects it. Restart `loupi-club.service` if it caches.
 - **Phase 5:** check each panel page in the in-app browser, in light and dark mode and at phone width. No console errors, and no 404 requests for CSS or JS files.

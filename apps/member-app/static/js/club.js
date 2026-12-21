@@ -442,10 +442,13 @@
             this.matches = this.find("datalist");
 
             const create = this.find("[data-create]");
-            create.addEventListener("submit", (event) => {
-                event.preventDefault();
-                this.create(create);
-            });
+            if (create) {
+                Countries.options(create.elements.country);
+                create.addEventListener("submit", (event) => {
+                    event.preventDefault();
+                    this.create(create);
+                });
+            }
 
             // Every email field tied to the shared suggestions searches as you type.
             this.findAll('input[list="user-matches"]').forEach((email) => {
@@ -487,9 +490,9 @@
 
         async create(form) {
             const notice = UserAdmin.notice(form);
-            const data = { email: form.elements.email.value.trim(), password: form.elements.password.value, level: form.elements.level.value };
-            if (!data.email || !data.password) {
-                notice.show("Enter an email and a password.", "error");
+            const data = { email: form.elements.email.value.trim(), password: form.elements.password.value, country: form.elements.country.value, level: form.elements.level.value };
+            if (!data.email || !data.password || !data.country) {
+                notice.show("Enter an email, a password and a country.", "error");
                 return;
             }
             try {
@@ -571,6 +574,10 @@
             this.allowed = new Set((this.data.allowedCountries || "").split(",").filter(Boolean));
             this.form = this.find("form");
             this.country = this.form.elements.country;
+            // Allowed countries, then one entry for everyone else (shows the lock message).
+            Countries.options(this.country);
+            this.country.prepend(new Option("Country", "", true, true));
+            this.country.append(new Option("My country is not listed", "OTHER"));
             this.agree = this.form.elements.agree;
             this.join = this.form.querySelector("[type=submit]");
             this.lock = this.find("[data-country-lock]");
@@ -614,22 +621,17 @@
             this.confirmNote.textContent = foundName ? "We found " + foundName + ". Confirm this is your country." : "Confirm this is your country.";
         }
 
-        async guessCountry() {
-            try {
-                const data = await (await fetch("https://ipwho.is/")).json();
-                if (!data || !data.success || !data.country_code || this.country.value) {
-                    return;
-                }
-                const code = String(data.country_code).toUpperCase();
-                const known = Array.prototype.some.call(this.country.options, (option) => option.value === code);
-                this.fromLookup = true;
-                this.country.value = known ? code : "OTHER";
-                this.country.dispatchEvent(new Event("change"));
-                this.fromLookup = false;
-                this.confirmCountry(data.country || code);
-            } catch (error) {
-                // The lookup is only a convenience; the member picks the country.
+        // The server looked up the visitor's IP country; the member still confirms it.
+        guessCountry() {
+            const code = (this.data.ipCountry || "").toUpperCase();
+            if (!code || this.country.value) {
+                return;
             }
+            this.fromLookup = true;
+            this.country.value = this.allowed.has(code) ? code : "OTHER";
+            this.country.dispatchEvent(new Event("change"));
+            this.fromLookup = false;
+            this.confirmCountry(Countries.label(code));
         }
 
         async submit() {

@@ -1,5 +1,6 @@
 #include "memberaccount.h"
 #include "class/eliteseat.h"
+#include "class/paddle.h"
 #include "class/pageview.h"
 #include "class/points.h"
 #include "class/tuser.h"
@@ -15,10 +16,6 @@ namespace bj = boost::json;
 using std::string;
 
 namespace {
-string day(i64 unixTime) {
-	return QDateTime::fromSecsSinceEpoch(unixTime).toString("d MMM yyyy").toStdString();
-}
-
 string euros(double amount) {
 	const auto cents = static_cast<i64>(amount * 100.0 + (amount < 0 ? -0.5 : 0.5));
 	return F("€{}.{:02}", thousands(cents / 100), cents % 100);
@@ -41,8 +38,14 @@ void MemberAccount::describe(PageView& page, const TUser& user) {
 	    .set("MEMBER_UNTIL", user.getSubscriptionValidUntil() ? day(static_cast<i64>(user.getSubscriptionValidUntil())) : string())
 	    .set("POINTS", thousands(Points::balance(user.getId())))
 	    .set("SEATS_HELD", seats)
-	    .set("SEATS_TEXT", seats == 1 ? string("1 Elite Seat") : F("{} Elite Seats", thousands(seats)))
 	    .set("TWOFA_ON", user.isEnabled2Fa());
+	prices(page);
+}
+
+void MemberAccount::prices(PageView& page) {
+	page.set("MEMBERSHIP_MIN", PaddleClient::range(PaddleClient::Kind::membership).minCents / 100)
+	    .set("SEAT_PRICE", thousands(EliteSeat::priceEuros))
+	    .set("SEAT_BONUS", EliteSeat::bonusPoints);
 }
 
 bj::array MemberAccount::payments(u64 userId, unsigned limit) {

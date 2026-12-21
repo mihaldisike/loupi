@@ -1,24 +1,9 @@
 {{{DEFAULT_HEADER}}}
 {{{PANEL_OPEN}}}
 <h1>Users</h1>
-<p class="panel-lead">Create accounts and reset passwords. Only managers see this page.</p>
+<p class="panel-lead">Reset passwords. Only managers see this page; the top admin also creates accounts and changes countries.</p>
 
 <div data-club="user-admin">
-<section class="panel-card">
-    <form data-create novalidate>
-        <h2>Create a user</h2>
-        <label class="panel-field">Email<input type="email" name="email" autocomplete="off" required></label>
-        <label class="panel-field">Password<input type="password" name="password" autocomplete="new-password" required></label>
-        <label class="panel-field">Account type
-            <select name="level">
-                <option value="client">Client</option>
-                <option value="manager">Manager</option>
-            </select>
-        </label>
-        <p class="gpt-notice" data-notice role="status" hidden></p>
-        <div class="panel-actions"><button type="submit" class="button">Create user</button></div>
-    </form>
-</section>
 
 <section class="panel-card">
     <form data-reset novalidate>
@@ -30,7 +15,23 @@
         <div class="panel-actions"><button type="submit" class="button">Change password</button></div>
     </form>
 </section>
-{{#CAN_CHANGE_COUNTRY}}
+{{#TOP_ADMIN}}
+<section class="panel-card">
+    <form data-create novalidate>
+        <h2>Create a user</h2>
+        <label class="panel-field">Email<input type="email" name="email" autocomplete="off" required></label>
+        <label class="panel-field">Password<input type="password" name="password" autocomplete="new-password" required></label>
+        <label class="panel-field">Country<select name="country" data-countries="{{ALLOWED_COUNTRIES}}" required></select></label>
+        <label class="panel-field">Account type
+            <select name="level">
+                <option value="client">Client</option>
+                <option value="manager">Manager</option>
+            </select>
+        </label>
+        <p class="gpt-notice" data-notice role="status" hidden></p>
+        <div class="panel-actions"><button type="submit" class="button">Create user</button></div>
+    </form>
+</section>
 <section class="panel-card">
     <form data-country novalidate>
         <h2>Change a member's country</h2>
@@ -42,6 +43,6 @@
         <div class="panel-actions"><button type="submit" class="button">Change country</button></div>
     </form>
 </section>
-{{/CAN_CHANGE_COUNTRY}}
+{{/TOP_ADMIN}}
 </div>
 {{{PANEL_CLOSE}}}

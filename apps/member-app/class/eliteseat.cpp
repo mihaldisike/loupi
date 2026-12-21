@@ -124,8 +124,6 @@ void EliteSeat::describe(PageView& page, const TUser& user) {
 	const auto available = left();
 	const auto reason    = refusal(user, 1);
 	page.set("SEAT_TOTAL", thousands(total))
-	    .set("SEAT_PRICE", thousands(priceEuros))
-	    .set("SEAT_BONUS", bonusPoints)
 	    .set("SEAT_LEFT", thousands(available))
 	    .set("SEAT_OPEN", reason.empty())
 	    .set("SEAT_CLOSED", reason)
