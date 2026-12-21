@@ -18,7 +18,7 @@ BOOST_DESCRIBE_STRUCT(PaddleConf, (), (clientToken, environment, monthlyPriceId,
 
 BOOST_DESCRIBE_STRUCT(Http, (BeastConf), (basePath))
 
-BOOST_DESCRIBE_STRUCT(Devel, (), (sqlCache, cacheBusterOn,useTestSubscription, logStackTrace, testMODE, deleteByEmail, develUser, noAuditTrailOnLogin))
+BOOST_DESCRIBE_STRUCT(Devel, (), (sqlCache, cacheBusterOn, logStackTrace, testMODE, deleteByEmail, develUser, noAuditTrailOnLogin))
 
 BOOST_DESCRIBE_STRUCT(DBMaintainance, (), (checkCongruency, refreshDBSchema))
 

@@ -42,11 +42,9 @@ class Stripe {
 
 void enableSubscription(PMFCGI& status, Payload& payload);
 void checkSubscription(PMFCGI& status, Payload& payload);
-//void saveCustomer(PMFCGI& status, Payload& payload);
 void requestPayment(PMFCGI& status, Payload& payload);
 void activateSubscription(PMFCGI& status, Payload& payload);
 
-//void createCheckoutSession ();
 
 void stripeSubscriptionCheck();
 void paddleWebhook(PMFCGI& status, Payload& payload);

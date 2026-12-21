@@ -232,3 +232,15 @@ boost::json::object userData() {
 	json["TSM"] = getCacheBuster();
 	return json;
 }
+
+std::string thousands(i64 value) {
+	std::string digits = std::to_string(value < 0 ? 0 : value);
+	std::string out;
+	for (size_t i = 0; i < digits.size(); ++i) {
+		if (i > 0 && (digits.size() - i) % 3 == 0) {
+			out += ',';
+		}
+		out += digits[i];
+	}
+	return out;
+}

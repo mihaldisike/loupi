@@ -33,5 +33,7 @@ void checkDbSchema();
 void veryifyDBState();
 
 std::string getCacheBuster();
+// 100000 -> "100,000"; negatives clamp to 0.
+std::string thousands(i64 value);
 boost::json::object userData();
 #endif // HOME_ROY_PUBLIC_DITER_FUNCTION_H

@@ -398,20 +398,7 @@ void investors(PMFCGI& status, Payload& payload) {
 	if (!notice.empty()) {
 		body += "<p class=\"seat-note\">" + investorEscape(notice) + "</p>";
 	}
-	auto grouped = [](uint value) {
-		string raw = to_string(value);
-		string out;
-		int    count = 0;
-		for (int i = static_cast<int>(raw.size()) - 1; i >= 0; --i) {
-			if (count && count % 3 == 0) {
-				out.insert(out.begin(), ',');
-			}
-			out.insert(out.begin(), raw[static_cast<size_t>(i)]);
-			++count;
-		}
-		return out;
-	};
-	body += "<div class=\"seat-stats\"><div><b>" + grouped(sold) + "</b><span>Bought</span></div><div><b>" + grouped(left) + "</b><span>Left</span></div><div><b>€" + grouped(price) + "</b><span>Minimum per seat</span></div></div>";
+	body += "<div class=\"seat-stats\"><div><b>" + thousands(sold) + "</b><span>Bought</span></div><div><b>" + thousands(left) + "</b><span>Left</span></div><div><b>€" + thousands(price) + "</b><span>Minimum per seat</span></div></div>";
 	if (!mine.empty()) {
 		body += "<p class=\"seat-note\">You hold Elite Seat " + to_string(mine.rq<uint>("id")) + ". You can be consulted when an investment opportunity opens.</p>";
 	} else if (!dk().user->isSubscriptionActive()) {
@@ -633,8 +620,7 @@ void listeningLoop() {
 	b1.conf.routingSimple.insert({"ajax/cityList", ajax::cityList});
 	b1.conf.routingSimple.insert({"ajax/userList", ajax::userList});
 	b1.conf.routingSimple.insert({"ajax/getNextInvoiceTs", ajax::getNextInvoiceTs});
-	b1.conf.routingSimple.insert({"ajax/cancelSubscrition", ajax::cancelSubscrition});
-	b1.conf.routingSimple.insert({"ajax/cancelSubscription", ajax::cancelSubscrition});
+	b1.conf.routingSimple.insert({"ajax/cancelSubscription", ajax::cancelSubscription});
 
 	b1.conf.routingSimple.insert({"help", help});
 	b1.conf.routingSimple.insert({"userProfile", userProfile});

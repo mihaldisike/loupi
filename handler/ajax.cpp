@@ -86,7 +86,7 @@ void getNextInvoiceTs(PMFCGI& status, Payload& payload) {
 	payload.html = pretty_print(json);
 }
 
-void cancelSubscrition(PMFCGI& status, Payload& payload) {
+void cancelSubscription(PMFCGI& status, Payload& payload) {
 	(void)status;
 	Stripe     stripe;
 	auto       stripeSubscription = stripe.disableSubscription(dk().user.get());

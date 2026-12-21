@@ -9,7 +9,7 @@ void userList(PMFCGI& status, Payload& payload);
 void regionList(PMFCGI& status, Payload& payload);
 void cityList(PMFCGI& status, Payload& payload);
 void getNextInvoiceTs(PMFCGI& status, Payload& payload);
-void cancelSubscrition(PMFCGI& status, Payload& payload);
+void cancelSubscription(PMFCGI& status, Payload& payload);
 } // namespace ajax
 
 #endif // HOME_ROY_PUBLIC_DITER_HANDLER_AJAX_H
