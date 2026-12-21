@@ -1,6 +1,6 @@
 #pragma once
 
-#include "class/stripe.h"
+#include "class/membership.h"
 #include "rbk/number/intTypes.h"
 #include <boost/json/object.hpp>
 #include <boost/json/value.hpp>
@@ -68,12 +68,13 @@ class PaddleClient {
 	static Checkout createTransaction(const TUser& user, Kind kind, i64 amountCents, i64 quantity = 1);
 
 	// Membership state, kept on the user row.
-	static bool               manages(const TUser& user);
-	static StripeSubscription refresh(TUser& user, std::string& error);
+	static MembershipStatus refresh(TUser& user, std::string& error);
 	static void               writeSubscription(TUser& user, const boost::json::object& subscription);
 	static i64                unixTime(const boost::json::value* isoDate);
 
 	static void webhook(PMFCGI& status, Payload& payload);
+	// Keeps a copy of what Paddle sent, in log/paddle/ (unique per millisecond).
+	static void saveLog(const std::string& body, std::string_view name);
 
 	// Why the member's latest payment was refused (country lock); empty if it wasn't.
 	static std::string lastRefusal(u64 userId);

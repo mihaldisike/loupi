@@ -7,11 +7,10 @@
 #include "class/countryrequest.h"
 #include "rbk/thread/threadvector.h"
 #include "router.h"
-#include "test/test.h"
 #include <QCoreApplication>
 #include <rbk/misc/QCommandLineParserV2.h>
 #include "rbk/caching/apcu2.h"
-#include "class/stripe.h"
+#include "class/membership.h"
 #include <QLockFile>
 
 const QCoreApplication* applicationP = nullptr;
@@ -40,7 +39,6 @@ int main(int argc, char* argv[]) {
 	parser.addVersionOption();
 	parser.addOption({"ListenOn", "set to enable HTTP handler"});
 	parser.addOption({"configFile", "which config file to use", "config.json", "config.json"});
-	parser.addOption({"test", "run currently configured test"});
 	parser.addOption({"printConfig", "print a reference json for the config and exit"});
 
 	parser.process(application);
@@ -60,7 +58,7 @@ int main(int argc, char* argv[]) {
 	ThreadVector tv;
 
 	tv.emplace_back(std::thread(maintainance));
-	tv.emplace_back(std::thread(stripeSubscriptionCheck));
+	tv.emplace_back(std::thread(Membership::expiryWatch));
 	// Daily: delete country request documents past their retention period.
 	tv.emplace_back(std::thread([] {
 		while (true) {
@@ -71,10 +69,6 @@ int main(int argc, char* argv[]) {
 			sleep(86400);
 		}
 	}));
-
-	if (parser.isSet("test")) {
-		Test();
-	}
 
 	auto processLock = checkFileLock("loupiClub.lock");
 	(void)processLock;

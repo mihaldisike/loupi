@@ -7,7 +7,7 @@
 #include "rbk/mapExtensor/vectorV2.h"
 #include "rbk/misc/intTypes.h"
 #include "rbk/string/stringoso.h"
-#include "stripe.h"
+#include "membership.h"
 
 class SqlComposer;
 class sqlRow;
@@ -117,8 +117,8 @@ class TUser : public Cachable {
 	bool    verifyEmail(const QString& code);
 	void    setMailVerified();
 	void    set2FAEnabled();
-	void    setStripeCustomerId(std::string_view stripeCustomerId_);
-	void    setStripeSubscriptionStatus(StripeSubscription::Status status_);
+	void    setCustomerId(std::string_view stripeCustomerId_);
+	void    setMembershipStatus(MembershipStatus::Status status_);
 
 	/**
 	 * This will check if the user can access and use the platform
@@ -130,12 +130,11 @@ class TUser : public Cachable {
 
 	void setLogged(bool newLogged = true);
 
-	std::string getStripeCustomerId();
 	std::string storedCustomerId() const;
 	std::string storedSubscriptionId() const;
 
     void setSubscriptionValidUntil(const i64 &newSubscriptionValidUntil);
-	void setStripeSubscriptionId(std::string_view stripeSubscriptionId_);
+	void setSubscriptionId(std::string_view stripeSubscriptionId_);
 
 	struct GeoInfo {
 		u32         geoname_cid;
@@ -154,7 +153,6 @@ class TUser : public Cachable {
 
 	u64 getSubscriptionValidUntil() const;
 
-	std::string getStripeSubscriptionId();
 
       protected:
 	QString email;
@@ -177,7 +175,7 @@ class TUser : public Cachable {
 	u32                        geoname_cid_temporary    = 0;
     i64                        subscriptionValidUntil   = 0;
 	//u32                        stripeNextInvoice        = 0;
-	StripeSubscription::Status stripeSubscriptionStatus = StripeSubscription::Status::NA;
+	MembershipStatus::Status stripeSubscriptionStatus = MembershipStatus::Status::NA;
 	std::string                phone;
 	std::string                country;
 	std::string                name;

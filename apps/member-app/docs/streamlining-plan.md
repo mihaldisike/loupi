@@ -207,6 +207,20 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
 4. **Managers' "Country requests" panel page:** waiting requests, document viewer, approve or reject with a note.
 5. **Retention file** and the daily cleanup.
 
+## Phase 8: Clean builds and final cleanup (2026-12-21)
+
+1. **Clean builds:** since Boost 1.93, `rbk/BoostJson/extra.cpp` needs the charconv library. Install `libboost_charconv1_93_0-devel` (openSUSE OSS) and link `-lboost_charconv` from `loupi-club.pro` (rbk unchanged), then do a full clean rebuild.
+2. **Stripe removed:**
+   - no more calls to Stripe's API, and the `stripeKey` setting is gone;
+   - the `Stripe` class becomes `Membership` (Paddle only);
+   - `StripeSubscription` becomes `MembershipStatus`.
+
+   The DB column names stay as they are.
+3. **The `--test` mode and `test/` are removed** (their code deleted all users).
+4. **Leftovers:**
+   - the unused image `chrootibg.jpg` is deleted;
+   - a migration drops the unused `subscriptions` table and the unused `donation` value of `points_ledger.reason`.
+
 ---
 
 ## Verification

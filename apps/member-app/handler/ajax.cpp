@@ -3,7 +3,7 @@
 #include "class/countryrequest.h"
 #include "class/eliteseat.h"
 #include "class/paddle.h"
-#include "class/stripe.h"
+#include "class/membership.h"
 #include "config.h"
 #include "function.h"
 
@@ -60,30 +60,15 @@ void cityList(PMFCGI& status, Payload& payload) {
 
 void getNextInvoiceTs(PMFCGI& status, Payload& payload) {
 	(void)status;
-	Stripe     s;
-	auto       ts = s.getNextInvoiceTs(dk().user.get());
+	Membership m;
+	auto       ts = m.nextPaymentAt(*dk().user);
 	bj::object json;
-
 	if (ts) {
 		json["success"] = true;
-		json["ts"]      = ts;
-		//TODO salvare nel db il tz, opzionalmente editabile bla bla bla
-		//json["dateTime"] = QDateTime().fromSecsSinceEpoch(ts).toString("yyyy-MM-dd hh:mm:ss").toStdString();
-		/** per adesso facciamo la conversione nel browser
-		const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-		console.log(timeZone);
-
-		const timestamp = 1695210400000; //(in milliseconds !)
-		const localDate = new Date(timestamp);
-
-		const formattedDate = localDate.toLocaleString();
-
-		console.log(formattedDate);
-
-		*/
+		json["ts"]      = ts; // the browser shows it in the member's own time zone
 	} else {
 		json["success"] = false;
-		json["message"] = s.error.empty() ? s.state.toString() : s.error;
+		json["message"] = m.error.empty() ? m.state.toString() : m.error;
 	}
 
 	payload.html = pretty_print(json);
@@ -91,17 +76,15 @@ void getNextInvoiceTs(PMFCGI& status, Payload& payload) {
 
 void cancelSubscription(PMFCGI& status, Payload& payload) {
 	(void)status;
-	Stripe     stripe;
-	auto       stripeSubscription = stripe.disableSubscription(dk().user.get());
+	Membership m;
+	auto       result = m.cancel(*dk().user);
 	bj::object json;
-
-	if (stripeSubscription.status == StripeSubscription::Status::notActive) {
+	if (result.status == MembershipStatus::Status::notActive) {
 		json["success"] = true;
-		json["message"] = "Subscription cancelled. Access continues until the period you already paid for ends.";
+		json["message"] = "Membership cancelled. Access continues until the period you already paid for ends.";
 	} else {
-		json["success"]      = false;
-		json["message"]      = stripe.error.empty() ? "Error cancelling subscription" : stripe.error;
-		json["errorMessage"] = stripe.error;
+		json["success"] = false;
+		json["message"] = m.error.empty() ? "The membership could not be cancelled." : m.error;
 	}
 	payload.html = pretty_print(json);
 }

@@ -93,7 +93,6 @@ class Config {
 	// we can even change it as encrypted data sent around is not supposed to last long ?
 	std::string cryptKey;
 
-	std::string stripeKey;
 	PaddleConf  paddle;
 	// Org app the member panel links to.
 	std::string orgAppUrl;

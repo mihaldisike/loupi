@@ -11,6 +11,7 @@
 #include "rbk/BoostJson/extra.h"
 #include "rbk/HTTP/PMFCGI.h"
 #include "rbk/HTTP/Payload.h"
+#include "rbk/filesystem/filefunction.h"
 #include "rbk/fmtExtra/includeMe.h"
 #include "rbk/minCurl/mincurl.h"
 #include "rbk/minMysql/min_mysql.h"
@@ -236,7 +237,7 @@ void refuseMembership(TUser& user, const bj::object& data, const string& why) {
 	if (auto res = PaddleClient::call("POST", "/adjustments", bj::serialize(refund)); !res.ok) {
 		problems += " refund failed: " + res.error;
 	}
-	user.setStripeSubscriptionStatus(StripeSubscription::notActive);
+	user.setMembershipStatus(MembershipStatus::notActive);
 	recordPayment(user, data, false, "refused: " + why);
 	userAuditTrail(user.getId(), "", "", F("membership payment {} refused ({}){}", txn, why, problems), ErrorCode::invalidState);
 }
@@ -244,9 +245,9 @@ void refuseMembership(TUser& user, const bj::object& data, const string& why) {
 void extendMembership(TUser& user, const bj::object& data) {
 	auto sub = jsonText(data.if_contains("subscription_id"));
 	if (sub.rfind("sub_", 0) == 0) {
-		user.setStripeSubscriptionId(sub);
+		user.setSubscriptionId(sub);
 	}
-	user.setStripeSubscriptionStatus(StripeSubscription::active);
+	user.setMembershipStatus(MembershipStatus::active);
 	i64 until = 0;
 	if (auto period = objectAt(data, "billing_period")) {
 		until = PaddleClient::unixTime(period->if_contains("ends_at"));
@@ -442,11 +443,9 @@ PaddleClient::Checkout PaddleClient::createTransaction(const TUser& user, Kind k
 	return out;
 }
 
-bool PaddleClient::manages(const TUser& user) {
-	if (!conf().paddle.apiKey.empty()) {
-		return true;
-	}
-	return user.storedCustomerId().rfind("ctm_", 0) == 0;
+void PaddleClient::saveLog(const string& body, std::string_view name) {
+	const auto stamp = QDateTime::currentDateTime().toString(fileDateTimeFormat);
+	filePutContents(QByteArray::fromStdString(body), conf().path.log / "paddle" / F("{}_{}_{}.json", name, stamp, QDateTime::currentMSecsSinceEpoch() % 1000), true);
 }
 
 i64 PaddleClient::unixTime(const bj::value* isoDate) {
@@ -476,11 +475,11 @@ i64 PaddleClient::unixTime(const bj::value* isoDate) {
 void PaddleClient::writeSubscription(TUser& user, const bj::object& data) {
 	auto id = jsonText(data.if_contains("id"));
 	if (id.rfind("sub_", 0) == 0) {
-		user.setStripeSubscriptionId(id);
+		user.setSubscriptionId(id);
 	}
 	auto customer = jsonText(data.if_contains("customer_id"));
 	if (!customer.empty()) {
-		user.setStripeCustomerId(customer);
+		user.setCustomerId(customer);
 	}
 	auto status = jsonText(data.if_contains("status"));
 	i64  until  = 0;
@@ -492,30 +491,30 @@ void PaddleClient::writeSubscription(TUser& user, const bj::object& data) {
 	}
 	const bool later = until > static_cast<i64>(user.getSubscriptionValidUntil());
 	if (status == "active" || status == "trialing") {
-		user.setStripeSubscriptionStatus(StripeSubscription::active);
+		user.setMembershipStatus(MembershipStatus::active);
 		if (until > 0) {
 			user.setSubscriptionValidUntil(static_cast<u64>(until));
 		}
 		return;
 	}
 	if (status == "canceled" || status == "paused") {
-		user.setStripeSubscriptionStatus(StripeSubscription::notActive);
+		user.setMembershipStatus(MembershipStatus::notActive);
 	}
 	if (later) {
 		user.setSubscriptionValidUntil(static_cast<u64>(until));
 	}
 }
 
-StripeSubscription PaddleClient::refresh(TUser& user, string& error) {
+MembershipStatus PaddleClient::refresh(TUser& user, string& error) {
 	if (conf().paddle.apiKey.empty()) {
 		error = "Paddle API key is not set.";
 		if (user.isSubscriptionActive()) {
-			return StripeSubscription::active;
+			return MembershipStatus::active;
 		}
 		if (user.storedSubscriptionId().empty() && user.storedCustomerId().empty()) {
-			return StripeSubscription::userNotFound;
+			return MembershipStatus::userNotFound;
 		}
-		return StripeSubscription::notActive;
+		return MembershipStatus::notActive;
 	}
 	string sub = user.storedSubscriptionId();
 	Call   res;
@@ -529,7 +528,7 @@ StripeSubscription PaddleClient::refresh(TUser& user, string& error) {
 			auto found = call("GET", "/customers?email=" + email, {});
 			if (!found.ok) {
 				error = found.error;
-				return StripeSubscription::error;
+				return MembershipStatus::error;
 			}
 			if (found.json.is_object()) {
 				if (auto data = found.json.as_object().if_contains("data"); data && data->is_array()) {
@@ -545,23 +544,23 @@ StripeSubscription PaddleClient::refresh(TUser& user, string& error) {
 		}
 		if (customer.empty()) {
 			error = "No Paddle customer for this account.";
-			return StripeSubscription::userNotFound;
+			return MembershipStatus::userNotFound;
 		}
 		res = call("GET", "/subscriptions?customer_id=" + customer + "&order_by=id[DESC]&per_page=10", {});
 	}
 	if (!res.ok) {
 		error = res.error;
-		return StripeSubscription::error;
+		return MembershipStatus::error;
 	}
 	bj::object holder;
 	auto       subscription = pickSubscription(res.json, holder);
 	if (subscription == nullptr) {
 		error = "No Paddle subscription for this account.";
-		return StripeSubscription::subscriptionNotFound;
+		return MembershipStatus::subscriptionNotFound;
 	}
 	writeSubscription(user, *subscription);
 	auto status = jsonText(subscription->if_contains("status"));
-	return status == "active" || status == "trialing" ? StripeSubscription::active : StripeSubscription::notActive;
+	return status == "active" || status == "trialing" ? MembershipStatus::active : MembershipStatus::notActive;
 }
 
 void PaddleClient::apply(const string& event, const bj::object& data) {
@@ -581,7 +580,7 @@ void PaddleClient::apply(const string& event, const bj::object& data) {
 	}
 	const bool paid = event != "transaction.payment_failed";
 	if (auto customer = jsonText(data.if_contains("customer_id")); !customer.empty()) {
-		user.setStripeCustomerId(customer);
+		user.setCustomerId(customer);
 	}
 	const auto kind = kindOf(data);
 	const auto txnId = jsonText(data.if_contains("id"));
@@ -671,8 +670,7 @@ void PaddleClient::webhook(PMFCGI& status, Payload& payload) {
 		payload.html       = "invalid signature";
 		return;
 	}
-	Stripe s;
-	s.saveResponse(QByteArray::fromStdString(status.body), 0, "paddleWebhook");
+	saveLog(status.body, "webhook");
 	auto parsed = parseJson(status.body, false);
 	if (parsed.failed() || !parsed.json.is_object()) {
 		payload.statusCode = 400;

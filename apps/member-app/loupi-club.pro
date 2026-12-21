@@ -42,7 +42,7 @@ SOURCES += \
         class/paddle.cpp \
         class/panelfunction.cpp \
         class/points.cpp \
-        class/stripe.cpp \
+        class/membership.cpp \
         class/totp.cpp \
         class/tuser.cpp \
         class/useraudittrail.cpp \
@@ -51,9 +51,7 @@ SOURCES += \
         handler/ajax.cpp \
         mail/httphandler.cpp \
         main.cpp \
-        router.cpp \
-        test/test.cpp \
-        test/user.cpp
+        router.cpp
 
 HEADERS += \
     class/ErrorCode.h \
@@ -69,7 +67,7 @@ HEADERS += \
     class/paddle.h \
     class/panelfunction.h \
     class/points.h \
-    class/stripe.h \
+    class/membership.h \
     class/totp.h \
     class/tuser.h \
     class/useraudittrail.h \
@@ -79,9 +77,7 @@ HEADERS += \
     handler/ajax.h \
     mail/httphandler.h \
     misc/describe.h \
-    router.h \
-    test/test.h \
-    test/user.h
+    router.h
 
 DISTFILES += \
     local.pri
@@ -91,6 +87,9 @@ RESOURCES += \
 
 # Country/network lookups (class/geocountry), DB-IP Lite databases.
 LIBS += -lmaxminddb
+
+# Boost 1.93: rbk/BoostJson needs charconv (libboost_charconv1_93_0-devel).
+LIBS += -lboost_charconv
 
 INCLUDEPATH += $$PWD/cotp/src/
 

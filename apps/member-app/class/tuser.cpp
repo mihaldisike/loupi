@@ -1,5 +1,5 @@
 #include "tuser.h"
-#include "class/stripe.h"
+#include "class/membership.h"
 #include "class/useraudittrail.h"
 #include "config.h"
 #include "datakart.h"
@@ -590,7 +590,7 @@ void TUser::set2FAEnabled() {
 	mainDB->query(c.composeUpdate());
 }
 
-void TUser::setStripeCustomerId(string_view stripeCustomerId_) {
+void TUser::setCustomerId(string_view stripeCustomerId_) {
 	stripeCustomerId = string(stripeCustomerId_);
 
 	SqlComposer sql(mainDB);
@@ -600,7 +600,7 @@ void TUser::setStripeCustomerId(string_view stripeCustomerId_) {
 	mainDB->query(sql.composeUpdate());
 }
 
-void TUser::setStripeSubscriptionStatus(StripeSubscription::Status status_) {
+void TUser::setMembershipStatus(MembershipStatus::Status status_) {
 	if (stripeSubscriptionStatus != status_) {
 		stripeSubscriptionStatus = status_;
 		SqlComposer sql(mainDB);
@@ -670,18 +670,6 @@ void TUser::setLogged(bool newLogged) {
 	logged = newLogged;
 }
 
-std::string TUser::getStripeCustomerId() {
-	if (stripeCustomerId.empty()) {
-		Stripe s;
-		stripeCustomerId = s.stripeCustomerIdFetch(this);
-		if (stripeCustomerId.empty()) {
-			return {};
-		}
-		setStripeCustomerId(stripeCustomerId);
-	}
-	return stripeCustomerId;
-}
-
 std::string TUser::storedCustomerId() const {
 	return stripeCustomerId;
 }
@@ -700,7 +688,7 @@ void TUser::setSubscriptionValidUntil(const i64& newSubscriptionValidUntil) {
 	mainDB->query(sql.composeUpdate());
 }
 
-void TUser::setStripeSubscriptionId(std::string_view stripeSubscriptionId_) {
+void TUser::setSubscriptionId(std::string_view stripeSubscriptionId_) {
 	stripeSubscriptionId = stripeSubscriptionId_;
 	SqlComposer sql(mainDB);
 	sql.setTable("user");
@@ -739,10 +727,3 @@ u64 TUser::getSubscriptionValidUntil() const {
 	return subscriptionValidUntil;
 }
 
-std::string TUser::getStripeSubscriptionId() {
-	if (stripeSubscriptionId.empty()) {
-		Stripe s;
-		s.hasActiveSubscription(*this);
-	}
-	return stripeSubscriptionId;
-}

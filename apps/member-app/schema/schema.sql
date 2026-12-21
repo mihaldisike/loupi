@@ -97,7 +97,7 @@ CREATE TABLE `points_ledger` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` int(10) unsigned NOT NULL,
   `delta` int(11) NOT NULL,
-  `reason` enum('membership','donation','seat') CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `reason` enum('membership','seat') CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `ref` varchar(128) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `created_at` int(10) unsigned NOT NULL,
   PRIMARY KEY (`id`),

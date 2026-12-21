@@ -6,7 +6,7 @@
 #include "class/countryrequest.h"
 #include "class/eliteseat.h"
 #include "class/memberaccount.h"
-#include "class/stripe.h"
+#include "class/membership.h"
 #include "class/totp.h"
 #include "class/tuser.h"
 
@@ -553,8 +553,8 @@ bool common1(PMFCGI& status, Payload& payload) {
 void checkSubscription(PMFCGI& status, Payload& payload) {
 	(void)status;
 	userAuditTrail("user checking subscription status", ErrorCode::ok);
-	Stripe s;
-	auto   state = s.hasActiveSubscription(*dk().user.get());
+	Membership m;
+	auto       state = m.refresh(*dk().user);
 	const auto refused = state.isActive() ? std::string() : PaddleClient::lastRefusal(dk().user->getId());
 	PageView("checkSubscription", PageView::Chrome::gate)
 	    .set("SUBSCRIPTION_ACTIVE", state.isActive())

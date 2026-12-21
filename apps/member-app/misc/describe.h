@@ -22,7 +22,7 @@ BOOST_DESCRIBE_STRUCT(Devel, (), (sqlCache, cacheBusterOn, logStackTrace, testMO
 
 BOOST_DESCRIBE_STRUCT(DBMaintainance, (), (checkCongruency, refreshDBSchema))
 
-BOOST_DESCRIBE_STRUCT(Config, (), (dbConf, smtp, devel, pp, cryptKey, mainAdmin, userSessionTTL, spamConf, dbMaintainance, http, stripeKey, paddle, orgAppUrl))
+BOOST_DESCRIBE_STRUCT(Config, (), (dbConf, smtp, devel, pp, cryptKey, mainAdmin, userSessionTTL, spamConf, dbMaintainance, http, paddle, orgAppUrl))
 
 namespace boost {
 namespace json {

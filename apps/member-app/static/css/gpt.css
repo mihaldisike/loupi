@@ -1599,3 +1599,20 @@ html[data-theme="light"] a.role-switch {
     font-size: 15px;
     resize: none;
 }
+
+/* Licence credits (e.g. DB-IP on the register page): present, but quiet. */
+.gpt-auth .gpt-credit {
+    margin: 28px 0 0;
+    text-align: center;
+    font-size: 12px;
+}
+
+.gpt-auth .gpt-credit a,
+.gpt-auth .gpt-credit a:visited {
+    color: var(--panel-muted) !important;
+    text-decoration: none;
+}
+
+.gpt-auth .gpt-credit a:hover {
+    text-decoration: underline;
+}
