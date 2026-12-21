@@ -1,0 +1,14 @@
+packages:
+  - packages/*
+  - apps/*
+
+# 3 days. pnpm 12 reads this from the workspace file, in minutes.
+minimumReleaseAge: 4320
+
+# Install scripts are denied unless listed here.
+# This is the pnpm 12 name of the old onlyBuiltDependencies allowlist.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  "@tailwindcss/oxide": true

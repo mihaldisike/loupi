@@ -1,0 +1,20 @@
+node_modules/
+.next/
+.next-*/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.tmp
+packages/editor/vendor/puck/bundle/*
+!packages/editor/vendor/puck/bundle/index.d.ts
+.DS_Store
+content/loom-private/users.json
+content/loom-private/.session-secret
+content/loom-private/sites.json
+content/loom-private/sessions.json
+# written by the member app after every Elite Seat sale
+content/loom-private/elite-seats.json
+.claude/

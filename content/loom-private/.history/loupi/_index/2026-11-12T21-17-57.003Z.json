@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "siteId": "loupi",
+  "path": "",
+  "publishedAt": "2026-11-12T21:17:57.003Z",
+  "publishedBy": "editor",
+  "page": {
+    "schemaVersion": 1,
+    "title": "Loupi",
+    "description": "Membership and projects.",
+    "language": "en",
+    "updatedAt": "2026-11-12T21:17:41.288Z",
+    "updatedBy": "editor",
+    "content": {
+      "blocks": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "props": {
+            "title": "Loupi",
+            "subtitle": "One home for Club and Org, edited in the admin.",
+            "image": "",
+            "buttons": []
+          }
+        },
+        {
+          "id": "paths",
+          "type": "two-path-chooser",
+          "props": {
+            "leftTitle": "Club",
+            "leftText": "Membership and subscriptions, kept by the Club application.",
+            "leftImage": "",
+            "leftHref": "/club",
+            "rightTitle": "Org",
+            "rightText": "Public pages by country and project.",
+            "rightImage": "",
+            "rightHref": "http://127.0.0.1:3001/"
+          }
+        },
+        {
+          "id": "stats-note",
+          "type": "rich-text",
+          "props": {
+            "html": "<p>Club membership figures will show here when the Club data view is connected. This page does not invent those numbers.</p>"
+          }
+        }
+      ]
+    }
+  }
+}

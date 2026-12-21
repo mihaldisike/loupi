@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "title": "Why join us",
+  "description": "A membership opens the rest of the organisation.",
+  "language": "en",
+  "updatedAt": "2026-11-13T23:00:00.000Z",
+  "updatedBy": "editor",
+  "content": {
+    "blocks": [
+      {
+        "id": "join-hero",
+        "type": "hero",
+        "props": {
+          "eyebrow": "",
+          "title": "Why join us.",
+          "subtitle": "Membership opens the companies, and the work of the organisation.",
+          "image": "",
+          "buttons": [
+            { "label": "Pricing", "href": "/pricing" }
+          ]
+        }
+      }
+    ]
+  }
+}

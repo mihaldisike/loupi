@@ -1,0 +1,27 @@
+--- a/packages/core/components/AutoField/index.tsx
++++ b/packages/core/components/AutoField/index.tsx
+@@ -55,9 +55,14 @@
+ 
+ export { FieldLabel } from "./FieldLabel";
+ 
++function DisabledField(props: { field: { label?: string; type: string } }) {
++  const label = props.field.label || props.field.type;
++  return <p>{label} is disabled in Loom.</p>;
++}
++
+ const defaultFields = {
+   array: ArrayField,
+-  external: ExternalField,
++  external: DisabledField as unknown as typeof ExternalField,
+   object: ObjectField,
+   select: SelectField,
+   textarea: TextareaField,
+@@ -65,7 +70,7 @@
+   checkbox: CheckboxField,
+   text: DefaultField,
+   number: DefaultField,
+-  richtext: RichtextField,
++  richtext: DisabledField as unknown as typeof RichtextField,
+ };
+ 
+ type AutoFieldInternalProps<

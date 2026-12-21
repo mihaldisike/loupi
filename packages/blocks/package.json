@@ -1,0 +1,25 @@
+{
+  "name": "@loom/blocks",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Layout and content blocks shared by the editor preview and the public site.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@loom/core": "workspace:*",
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": ">=26.13.1 <27"
+  }
+}

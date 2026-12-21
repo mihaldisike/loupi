@@ -1,0 +1,124 @@
+{
+  "projects": [
+    {
+      "id": "apps",
+      "name": "Subscriber apps",
+      "summary": "Technology. Apps that subscribers actually use.",
+      "milestones": [
+        {
+          "id": "m3",
+          "name": "50 subscribers",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "banking",
+      "name": "Banking",
+      "summary": "Technology. A digitally smart banking app.",
+      "milestones": [
+        {
+          "id": "m4",
+          "name": "50 subscribers",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "internal",
+      "name": "Internal technology",
+      "summary": "Technology. Keeps every team on the best current systems.",
+      "milestones": [
+        {
+          "id": "m5",
+          "name": "50 subscribers",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "energy",
+      "name": "Renewable energy",
+      "summary": "Technology. Renewable energy methods, and the apps that run them.",
+      "milestones": [
+        {
+          "id": "m6",
+          "name": "50 subscribers",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "food",
+      "name": "Healthy food",
+      "summary": "Human. Food management, and the healthiest food a subscriber can be offered.",
+      "milestones": [
+        {
+          "id": "m2",
+          "name": "50 subscribers",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "life",
+      "name": "Save life",
+      "summary": "Human. Hospitals and clinics.",
+      "milestones": [
+        {
+          "id": "m7",
+          "name": "50 subscribers",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "housing",
+      "name": "Homes",
+      "summary": "Human. Homes for rent and homes for sale.",
+      "milestones": [
+        {
+          "id": "m8",
+          "name": "50 subscribers",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "insurance",
+      "name": "Insurance",
+      "summary": "Human. House, life, and car. Subscribers pay little or nothing. Everyone else pays the market price.",
+      "milestones": [
+        {
+          "id": "m9",
+          "name": "50 subscribers",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "cars",
+      "name": "Cars",
+      "summary": "Transport. Purchase, rental, and the mechanic service.",
+      "milestones": [
+        {
+          "id": "m10",
+          "name": "50 subscribers",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "id": "airline",
+      "name": "Airlines",
+      "summary": "Transport. Airlines and private jets. Subscribers pay less. Everyone else pays the market price.",
+      "milestones": [
+        {
+          "id": "m11",
+          "name": "50 subscribers",
+          "note": ""
+        }
+      ]
+    }
+  ]
+}

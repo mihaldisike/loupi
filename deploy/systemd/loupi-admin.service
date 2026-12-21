@@ -1,0 +1,19 @@
+[Unit]
+Description=Loupi editor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ike
+WorkingDirectory=/srv/www/loupi/apps/loupi-backend
+Environment=NODE_ENV=production
+Environment=LOOM_DIST_DIR=.next-admin
+Environment=PATH=/home/ike/.local/node-v26.13.1/bin:/usr/bin
+EnvironmentFile=/etc/loupi/loupi.env
+ExecStart=/home/ike/.local/node-v26.13.1/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3100
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

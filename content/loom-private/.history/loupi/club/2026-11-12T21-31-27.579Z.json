@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "siteId": "loupi",
+  "path": "club",
+  "publishedAt": "2026-11-12T21:31:27.579Z",
+  "publishedBy": "editor",
+  "page": {
+    "schemaVersion": 1,
+    "title": "Club",
+    "description": "The Club side of Loupi.",
+    "language": "en",
+    "updatedAt": "2026-11-12T12:00:00.000Z",
+    "updatedBy": "seed",
+    "content": {
+      "blocks": [
+        {
+          "id": "club-hero",
+          "type": "hero",
+          "props": {
+            "title": "Club",
+            "subtitle": "The public door to membership. The Club application itself stays separate.",
+            "image": "",
+            "buttons": []
+          }
+        },
+        {
+          "id": "club-text",
+          "type": "rich-text",
+          "props": {
+            "html": "<p>Subscriptions, members, and the day-to-day Club records live in the Club application. This page is the public introduction, and you can rearrange it in the admin editor.</p><h2>What you can do here</h2><ul><li>Read what Club is for.</li><li>Find a contact.</li><li>Leave the numbers to the Club app.</li></ul>"
+          }
+        },
+        {
+          "id": "club-faq",
+          "type": "faq",
+          "props": {
+            "items": [
+              {
+                "question": "Where is the Club application?",
+                "answer": "It is a separate app. This site only publishes the public pages."
+              },
+              {
+                "question": "Where are the projects?",
+                "answer": "On the Org site, under each country."
+              }
+            ]
+          }
+        },
+        {
+          "id": "club-contact",
+          "type": "contact",
+          "props": {
+            "heading": "Club desk",
+            "address": "Ask the Club application for a member's own record.",
+            "email": "club@loupi.local",
+            "phone": ""
+          }
+        },
+        {
+          "id": "club-cta",
+          "type": "cta",
+          "props": {
+            "title": "Back to the front door",
+            "text": "Club and Org both start from the Loupi home page.",
+            "label": "Loupi home",
+            "href": "/"
+          }
+        }
+      ]
+    }
+  }
+}

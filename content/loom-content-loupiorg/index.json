@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "title": "Loupi Org",
+  "description": "Technology, Human, and Transport. The club is the membership under this organisation.",
+  "language": "en",
+  "updatedAt": "2026-11-13T23:00:00.000Z",
+  "updatedBy": "editor",
+  "content": {
+    "blocks": [
+      {
+        "id": "org-hero",
+        "type": "hero",
+        "props": {
+          "eyebrow": "",
+          "title": "Loupi Org",
+          "subtitle": "Technology, Human, and Transport. The club is the membership under this organisation.",
+          "image": "/media/hall.jpg",
+          "buttons": [
+            { "label": "Projects", "href": "/projects" }
+          ]
+        }
+      },
+      {
+        "id": "org-programmes",
+        "type": "card-grid",
+        "props": {
+          "cards": [
+            {
+              "title": "Technology",
+              "text": "Apps, banking, the systems every team uses, and renewable energy. Oversight decides the products worldwide.",
+              "href": "/projects",
+              "image": "/media/catalog/apps.jpg"
+            },
+            {
+              "title": "Human",
+              "text": "Food, hospitals, homes, and insurance. Subscribers pay little or nothing for insurance.",
+              "href": "/projects",
+              "image": "/media/catalog/food.jpg"
+            },
+            {
+              "title": "Transport",
+              "text": "Cars, mechanics, airlines, and private jets. Subscribers pay less. Everyone else pays the market price.",
+              "href": "/projects",
+              "image": "/media/catalog/cars.jpg"
+            }
+          ]
+        }
+      },
+      {
+        "id": "org-now",
+        "type": "story-list",
+        "props": {
+          "heading": "How a country opens",
+          "viewAllLabel": "",
+          "viewAllHref": "",
+          "items": [
+            {
+              "title": "One by one",
+              "kicker": "Countries",
+              "meta": "A country is allowed when it is ready.",
+              "href": "/projects"
+            },
+            {
+              "title": "One provider, until a country has its own",
+              "kicker": "Jurisdiction",
+              "meta": "The countries that still share a provider company.",
+              "href": "/projects"
+            },
+            {
+              "title": "Membership stays with the club",
+              "kicker": "People",
+              "meta": "€5 or €10, the same membership.",
+              "href": "http://loupi.local/pricing"
+            }
+          ]
+        }
+      },
+      {
+        "id": "org-links",
+        "type": "link-columns",
+        "props": {
+          "links": [
+            { "group": "Organisation", "label": "Home", "href": "/" },
+            { "group": "Organisation", "label": "Projects", "href": "/projects" },
+            { "group": "Club", "label": "The club", "href": "http://loupi.local/" },
+            { "group": "Club", "label": "Why join us", "href": "http://loupi.local/join" }
+          ]
+        }
+      }
+    ]
+  }
+}

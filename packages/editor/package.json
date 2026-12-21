@@ -1,0 +1,26 @@
+{
+  "name": "@loom/editor",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Drag-and-drop page editor. The only package that imports Puck.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@loom/blocks": "workspace:*",
+    "@loom/core": "workspace:*",
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": ">=26.13.1 <27"
+  }
+}

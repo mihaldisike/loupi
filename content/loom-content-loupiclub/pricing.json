@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "title": "Pricing",
+  "description": "€5 or €10, the same membership. Pay what you are willing to pay to see the project grow. If the amount is more than 1% of your salary, do not sign up.",
+  "language": "en",
+  "updatedAt": "2026-11-14T00:10:00.000Z",
+  "updatedBy": "editor",
+  "content": {
+    "blocks": [
+      {
+        "id": "price-hero",
+        "type": "hero",
+        "props": {
+          "eyebrow": "",
+          "title": "Pricing.",
+          "subtitle": "€5 or €10. The same membership, at the moment.",
+          "image": "",
+          "buttons": [
+            { "label": "Why join us", "href": "/join" }
+          ]
+        }
+      },
+      {
+        "id": "price-tabs",
+        "type": "price-tabs",
+        "props": {
+          "detail": "There is no difference. Pay what you are willing to pay to see the project grow, as a club member.",
+          "features": "The same access, worldwide\nThe fee comes back only if you never used a club service",
+          "tabs": [
+            { "label": "€5", "price": "€5" },
+            { "label": "€10", "price": "€10" }
+          ],
+          "actionLabel": "Join the club",
+          "actionHref": "http://app.loupiclub.local/register",
+          "warning": "If the amount is more than 1% of your salary, do not sign up.",
+          "seatNote": "There are 100,000 Elite Seats at €1,000 each, with 300 bonus points per seat. You have to be a member to buy one.",
+          "donateLabel": "Donate",
+          "donateHref": "http://app.loupiclub.local/enableSubscription"
+        }
+      }
+    ]
+  }
+}

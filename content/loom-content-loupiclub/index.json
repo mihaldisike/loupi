@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "title": "Loupi Club",
+  "description": "The membership under the organisation.",
+  "language": "en",
+  "updatedAt": "2026-11-13T08:20:00.000Z",
+  "updatedBy": "editor",
+  "content": {
+    "blocks": [
+      {
+        "id": "club-hero",
+        "type": "hero",
+        "props": {
+          "eyebrow": "",
+          "title": "The Loupi Club.",
+          "subtitle": "The membership under the organisation.",
+          "image": "/media/street.jpg",
+          "buttons": [
+            { "label": "Why join us", "href": "/join" },
+            { "label": "Pricing", "href": "/pricing" }
+          ]
+        }
+      },
+      {
+        "id": "club-stats",
+        "type": "stats",
+        "props": {
+          "items": [
+            { "value": "0", "label": "Subscribers" },
+            { "value": "One by one", "label": "Countries allowed" },
+            { "value": "Never used", "label": "Only then, the fee returns" }
+          ]
+        }
+      }
+    ]
+  }
+}
