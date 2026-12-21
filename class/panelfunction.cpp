@@ -22,7 +22,7 @@ struct NavItem {
 const NavItem menu[] = {
     {"Home", "/index", {"index", "", "org"}, R"(<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>)"},
     {"Membership", "/subs", {"subs", "enableSubscription", "checkSubscription"}, R"(<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>)"},
-    {"Elite Seats", "/enableSubscription#elite-seat", {}, R"(<path d="M4 10h16v3H4z"/><path d="M6 13v5M18 13v5M8 10V7h8v3"/>)"},
+    {"Elite Seats", "/eliteSeats", {"eliteSeats"}, R"(<path d="M4 10h16v3H4z"/><path d="M6 13v5M18 13v5M8 10V7h8v3"/>)"},
     {"Payments", "/userBilling", {"userBilling"}, R"(<path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h4"/>)"},
     {"Account", "/userProfile", {"userProfile", "verify2FA"}, R"(<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"/>)"},
     {"Help", "/help", {"help"}, R"(<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>)"},

@@ -770,14 +770,33 @@ html[data-theme="light"] .gpt-auth #jointthek:disabled {
     }
 }
 
-/* Choice cards (payment fees). */
+/* Choice cards and the amount picker (club.js AmountPicker), used on the
+   sign-in pages (.gpt-auth) and in the member panel (.panel). */
+:root {
+    --pick-bg: #1c1c1c;
+    --pick-line: #3a3a3a;
+    --pick-hover: #241a16;
+    --pick-on: #2a1a13;
+}
+
+html[data-theme="light"] {
+    --pick-bg: #fff;
+    --pick-line: #e6e6e3;
+    --pick-hover: #fdf3ee;
+    --pick-on: #fbe7dd;
+}
+
 .gpt-plans {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
 }
 
-.gpt-auth .gpt-plan {
+.gpt-plans-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+:is(.gpt-auth, .panel) .gpt-plan {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -787,29 +806,39 @@ html[data-theme="light"] .gpt-auth #jointthek:disabled {
     width: 100%;
     margin: 0;
     padding: 18px 12px;
-    border: 1px solid #3a3a3a;
+    border: 1px solid var(--pick-line);
     border-radius: 18px;
-    background: #1c1c1c;
-    color: #ececec;
+    background: var(--pick-bg);
+    color: var(--panel-text);
     font-family: "Alegreya Sans", "Alegreya", sans-serif;
     cursor: pointer;
     transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
 }
 
-.gpt-auth .gpt-plan:hover:not(:disabled),
-.gpt-auth .gpt-plan:focus-visible {
-    border-color: #D85A30;
-    background: #241a16;
+:is(.gpt-auth, .panel) .gpt-plans-3 .gpt-plan {
+    min-height: 88px;
+}
+
+:is(.gpt-auth, .panel) .gpt-plan:hover:not(:disabled),
+:is(.gpt-auth, .panel) .gpt-plan:focus-visible {
+    border-color: var(--panel-accent);
+    background: var(--pick-hover);
     outline: none;
 }
 
-.gpt-auth .gpt-plan:active:not(:disabled) {
+:is(.gpt-auth, .panel) .gpt-plan:active:not(:disabled) {
     transform: scale(0.98);
 }
 
-.gpt-auth .gpt-plan:disabled {
+:is(.gpt-auth, .panel) .gpt-plan:disabled {
     cursor: not-allowed;
     opacity: 0.45;
+}
+
+:is(.gpt-auth, .panel) .gpt-plan[aria-pressed="true"] {
+    border-color: var(--panel-accent);
+    background: var(--pick-on);
+    box-shadow: inset 0 0 0 1px var(--panel-accent);
 }
 
 .gpt-plan-price {
@@ -818,31 +847,17 @@ html[data-theme="light"] .gpt-auth #jointthek:disabled {
     color: inherit;
 }
 
-.gpt-plan-note {
-    font-size: 15px;
-    color: #9b9b9b;
-}
-
-/* Amount picker (club.js AmountPicker): three presets plus a custom field. */
-.gpt-plans-3 {
-    grid-template-columns: repeat(3, 1fr);
-}
-
-.gpt-auth .gpt-plans-3 .gpt-plan {
-    min-height: 88px;
-}
-
-.gpt-auth .gpt-plans-3 .gpt-plan-price {
+.gpt-plans-3 .gpt-plan-price {
     font-size: 28px;
 }
 
-.gpt-auth .gpt-plan[aria-pressed="true"] {
-    border-color: #D85A30;
-    background: #2a1a13;
-    box-shadow: inset 0 0 0 1px #D85A30;
+.gpt-plan-note {
+    font-size: 15px;
+    color: var(--panel-muted);
 }
 
-.gpt-auth .gpt-amount {
+:is(.gpt-auth, .panel) .gpt-amount {
+    display: block;
     margin: 16px 0 0;
     text-align: left;
 }
@@ -851,7 +866,7 @@ html[data-theme="light"] .gpt-auth #jointthek:disabled {
     margin: 6px 0 0;
 }
 
-.gpt-auth .gpt-pay .button {
+:is(.gpt-auth, .panel) .gpt-pay .button {
     width: 100%;
     margin-top: 16px;
 }
@@ -888,26 +903,8 @@ html[data-theme="light"] .gpt-auth #jointthek:disabled {
 }
 
 /* Light theme for the components above. */
-html[data-theme="light"] .gpt-auth .gpt-plan {
-    background: #fff;
-    border-color: #e6e6e3;
-    color: #171717;
-}
-
-html[data-theme="light"] .gpt-auth .gpt-plan:hover:not(:disabled),
-html[data-theme="light"] .gpt-auth .gpt-plan:focus-visible {
-    background: #fdf3ee;
-    border-color: #D85A30;
-}
-
-html[data-theme="light"] .gpt-auth .gpt-plan[aria-pressed="true"] {
-    background: #fbe7dd;
-    border-color: #D85A30;
-}
-
 html[data-theme="light"] .gpt-auth .gpt-lead,
 html[data-theme="light"] .gpt-auth .gpt-fine,
-html[data-theme="light"] .gpt-plan-note,
 html[data-theme="light"] .gpt-section p,
 html[data-theme="light"] .gpt-auth .gpt-section .paddle-note {
     color: #5c5c5c !important;
@@ -1306,7 +1303,8 @@ html[data-theme="light"] .panel-icon .icon-moon {
     cursor: not-allowed;
 }
 
-.panel-field {
+.panel-field,
+.panel .gpt-amount {
     display: block;
     margin: 0 0 14px;
     color: var(--panel-muted);
@@ -1314,7 +1312,8 @@ html[data-theme="light"] .panel-icon .icon-moon {
 }
 
 .panel-field input,
-.panel-field select {
+.panel-field select,
+.panel .gpt-amount input {
     display: block;
     width: 100%;
     box-sizing: border-box;
@@ -1329,7 +1328,8 @@ html[data-theme="light"] .panel-icon .icon-moon {
 }
 
 .panel-field input:focus,
-.panel-field select:focus {
+.panel-field select:focus,
+.panel .gpt-amount input:focus {
     outline: none;
     border-color: var(--panel-accent);
 }

@@ -11,6 +11,7 @@
 class TUser;
 class PMFCGI;
 class Payload;
+class PageView;
 
 /**
  * Everything that talks to Paddle Billing: API calls, server-created
@@ -58,6 +59,9 @@ class PaddleClient {
 	static std::string_view        toString(Kind kind);
 	static std::optional<Kind>     kindFrom(std::string_view text);
 	static bool                    ready(); // client token and API key are set
+
+	// PADDLE_CLIENT_TOKEN, PADDLE_ENV, PADDLE_READY for a page with a checkout.
+	static void describe(PageView& page);
 
 	static Call     call(const std::string& method, const std::string& path, const std::string& body);
 	// amountCents is the unit price; seats are the only kind sold in quantity.

@@ -122,14 +122,11 @@ bool EliteSeat::writeSnapshot() {
 
 void EliteSeat::describe(PageView& page, const TUser& user) {
 	const auto available = left();
-	const auto held      = heldBy(user.getId());
 	const auto reason    = refusal(user, 1);
 	page.set("SEAT_TOTAL", thousands(total))
 	    .set("SEAT_PRICE", thousands(priceEuros))
 	    .set("SEAT_BONUS", bonusPoints)
 	    .set("SEAT_LEFT", thousands(available))
-	    .set("SEAT_HELD", held > 0)
-	    .set("SEAT_HELD_TEXT", held == 1 ? string("You hold 1 Elite Seat.") : F("You hold {} Elite Seats.", held))
 	    .set("SEAT_OPEN", reason.empty())
 	    .set("SEAT_CLOSED", reason)
 	    .set("SEAT_MAX", std::min(maxPerOrder, available))

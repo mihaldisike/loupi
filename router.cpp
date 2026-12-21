@@ -2,6 +2,7 @@
 #include "class/adminfunction.h"
 #include "class/datakart.h"
 #include "class/pageview.h"
+#include "class/eliteseat.h"
 #include "class/memberaccount.h"
 #include "class/stripe.h"
 #include "class/totp.h"
@@ -327,6 +328,14 @@ void userBilling(PMFCGI& status, Payload& payload) {
 	    .render(payload);
 }
 
+void eliteSeats(PMFCGI& status, Payload& payload) {
+	(void)status;
+	auto page = memberPage("eliteSeats");
+	EliteSeat::describe(page, *dk().user);
+	PaddleClient::describe(page);
+	page.render(payload);
+}
+
 void help(PMFCGI& status, Payload& payload) {
 	(void)status;
 	memberPage("help").render(payload);
@@ -519,6 +528,7 @@ void listeningLoop() {
 	b1.conf.routingSimple.insert({"ajax/paddleTransaction", ajax::paddleTransaction});
 
 	b1.conf.routingSimple.insert({"help", help});
+	b1.conf.routingSimple.insert({"eliteSeats", eliteSeats});
 	b1.conf.routingSimple.insert({"userProfile", userProfile});
 	b1.conf.routingSimple.insert({"userBilling", userBilling});
 	/* b1.conf.routingSimple.insert({"ajax/saveSubscription", saveSubscription});*/

@@ -36,6 +36,6 @@ class EliteSeat {
 	// Rewrites the public seat count file from the DB.
 	static bool writeSnapshot();
 
-	// SEAT_* values shared by every page that shows Elite Seats.
+	// SEAT_* values for the Elite Seats page (seats held come from MemberAccount).
 	static void describe(PageView& page, const TUser& user);
 };

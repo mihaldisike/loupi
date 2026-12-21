@@ -1,6 +1,5 @@
 #include "stripe.h"
 #include "class/datakart.h"
-#include "class/eliteseat.h"
 #include "class/pageview.h"
 #include "class/paddle.h"
 #include "class/tuser.h"
@@ -42,12 +41,9 @@ void enableSubscription(PMFCGI& status, Payload& payload) {
 	PageView page("enableSubscription", PageView::Chrome::gate);
 	page.set("SUBSCRIBED", subscriber)
 	    .set("USER_EMAIL", dk().user->getEmail().toStdString())
-	    .set("PADDLE_CLIENT_TOKEN", conf().paddle.clientToken)
-	    .set("PADDLE_ENV", conf().paddle.environment)
-	    .set("PADDLE_READY", PaddleClient::ready())
 	    .set("MEMBERSHIP_MIN", PaddleClient::range(PaddleClient::Kind::membership).minCents / 100)
 	    .set("AMOUNT_PRESETS", "5,10,100");
-	EliteSeat::describe(page, *dk().user);
+	PaddleClient::describe(page);
 	page.render(payload);
 }
 

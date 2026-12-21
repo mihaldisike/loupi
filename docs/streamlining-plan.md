@@ -99,6 +99,7 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
 5. **No more page scripts:** the `club.js` controllers `membership`, `user-admin`, `registration` and `two-factor` replace them. jQuery, select2 and `interface.js` are deleted.
 6. **Stylesheets deleted:** `interface.css`, `default-main.css` (56k lines), `userpanel.css`, `billing.css`, `help-support.css` and `verify.css`.
 7. **Register page:** the terms pop-up is now a `<dialog>`, which fixes the empty-box bug. The allowed-country list comes from the server.
+9. **Elite Seats have their own panel page** (`/eliteSeats`, menu "Elite Seats"). The payment page is membership only. `PaddleClient::describe()` fills the checkout values for both pages, and the picker styles are shared through colour variables.
 8. **Donations removed completely**, at your request: the page section, the Paddle `donation` kind, the points reason and `paddle.donationProductId`. The live `points_ledger.reason` column still allows the value `donation`; nothing writes it.
 
 ---

@@ -1,6 +1,7 @@
 #include "paddle.h"
 #include "class/ErrorCode.h"
 #include "class/eliteseat.h"
+#include "class/pageview.h"
 #include "class/points.h"
 #include "class/tuser.h"
 #include "class/useraudittrail.h"
@@ -281,6 +282,12 @@ std::optional<PaddleClient::Kind> PaddleClient::kindFrom(std::string_view text) 
 
 bool PaddleClient::ready() {
 	return !conf().paddle.clientToken.empty() && !conf().paddle.apiKey.empty();
+}
+
+void PaddleClient::describe(PageView& page) {
+	page.set("PADDLE_CLIENT_TOKEN", conf().paddle.clientToken)
+	    .set("PADDLE_ENV", conf().paddle.environment)
+	    .set("PADDLE_READY", ready());
 }
 
 PaddleClient::Call PaddleClient::call(const string& method, const string& path, const string& body) {
