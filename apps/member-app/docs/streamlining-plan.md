@@ -163,7 +163,21 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
 - a migration for the trigger;
 - a monthly refresh of the country database (systemd timer).
 
-## Phase 7: Country change requests with document proof (proposed 2026-12-21)
+## Phase 7: Country change requests with document proof (built 2026-12-21)
+
+**Built:**
+- **`CountryRequest` class** (`class/countryrequest.*`).
+- **Member:** the "Country" card on Account, using the `club.js` `country-request` controller.
+- **Managers:** the "Requests" page at `/users/countryRequests`, using the `country-review` controller.
+- **Upload in pieces:** the `ajax/countryRequest/*` routes.
+- **Retention:** a daily cleanup thread, reading `geo/document-retention.txt` (all "keep" for now).
+- **Tested end to end** with two test accounts:
+  - a fake PDF was refused;
+  - an 8 MB photo went through in 202 pieces;
+  - a second open request was refused;
+  - the document was served only to the manager, byte-identical;
+  - approval changed the country through the lock;
+  - a reject without a note was refused, and the note shows to the member.
 
 **Goal:** a member's country changes only when the member asks, shows a document, and a manager checks it.
 

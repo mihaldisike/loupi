@@ -61,6 +61,28 @@
         }
     }
 
+    // Country codes shown as names, e.g. "IT" -> "Italy (IT)".
+    class Countries {
+        static label(code) {
+            try {
+                return new Intl.DisplayNames(["en"], { type: "region" }).of(code) + " (" + code + ")";
+            } catch (error) {
+                return code;
+            }
+        }
+
+        // Every [data-country-name="IT"] shows the name.
+        static fill(root) {
+            root.querySelectorAll("[data-country-name]").forEach((el) => (el.textContent = Countries.label(el.dataset.countryName)));
+        }
+
+        // A select from data-countries="CA,CI,..." (minus data-skip).
+        static options(select) {
+            const codes = (select.dataset.countries || "").split(",").filter((code) => code && code !== select.dataset.skip);
+            select.replaceChildren(...codes.map((code) => new Option(Countries.label(code), code)));
+        }
+    }
+
     // Base for every page controller: root element, helpers, busy state.
     class Controller {
         constructor(root) {
@@ -442,9 +464,7 @@
 
             const country = this.find("[data-country]");
             if (country) {
-                const select = country.elements.country;
-                const names = global.Intl && Intl.DisplayNames ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
-                select.replaceChildren(...select.dataset.countries.split(",").map((code) => new Option(names ? names.of(code) + " (" + code + ")" : code, code)));
+                Countries.options(country.elements.country);
                 country.addEventListener("submit", (event) => {
                     event.preventDefault();
                     this.changeCountry(country);
@@ -674,6 +694,127 @@
         }
     }
 
+    // Account page: ask for a country change with a document. Photos are shrunk in
+    // the browser; the file goes up in pieces because the server takes 64 KB per request.
+    class CountryRequestForm extends Controller {
+        constructor(root) {
+            super(root);
+            this.form = this.find("[data-request]");
+            if (!this.form) {
+                return; // a request is already waiting
+            }
+            this.maxBytes = Number(this.data.maxMb || 8) * 1024 * 1024;
+            Countries.options(this.form.elements.country);
+            this.form.addEventListener("submit", (event) => {
+                event.preventDefault();
+                this.send();
+            });
+        }
+
+        // Photos become a JPEG of at most 1600 px; PDFs go as they are.
+        async prepare(file) {
+            if (file.type === "application/pdf") {
+                return file;
+            }
+            const image = await createImageBitmap(file);
+            const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(image.width * scale);
+            canvas.height = Math.round(image.height * scale);
+            canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+            const shrunk = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+            return shrunk && shrunk.size < file.size ? shrunk : file;
+        }
+
+        static base64(buffer) {
+            const bytes = new Uint8Array(buffer);
+            let text = "";
+            for (let i = 0; i < bytes.length; i += 0x8000) {
+                text += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+            }
+            return btoa(text);
+        }
+
+        async send() {
+            const f = this.form.elements;
+            const file = f.document.files[0];
+            if (f.reason.value.trim().length < 10) {
+                this.notice.show("Tell us why in at least 10 characters.", "error");
+                return;
+            }
+            if (!file || !["image/jpeg", "image/png", "application/pdf"].includes(file.type)) {
+                this.notice.show("Attach a photo (JPEG or PNG) or a PDF.", "error");
+                return;
+            }
+            const button = this.form.querySelector("[type=submit]");
+            const idle = button.textContent;
+            button.disabled = true;
+            try {
+                button.textContent = "Preparing…";
+                const blob = await this.prepare(file);
+                if (blob.size > this.maxBytes) {
+                    throw new Error("The document is larger than " + this.data.maxMb + " MB.");
+                }
+                const start = await Api.json("/ajax/countryRequest/start", {
+                    country: f.country.value,
+                    reason: f.reason.value.trim(),
+                    name: file.name,
+                    type: blob.type || file.type,
+                    size: blob.size
+                });
+                if (!start.ok) {
+                    throw new Error(start.error);
+                }
+                for (let offset = 0; offset < blob.size; offset += start.pieceBytes) {
+                    button.textContent = "Sending " + Math.round((offset / blob.size) * 100) + "%";
+                    const piece = await blob.slice(offset, offset + start.pieceBytes).arrayBuffer();
+                    const sent = await Api.json("/ajax/countryRequest/piece", { id: start.id, offset, data: CountryRequestForm.base64(piece) });
+                    if (!sent.ok) {
+                        throw new Error(sent.error);
+                    }
+                }
+                const done = await Api.json("/ajax/countryRequest/finish", { id: start.id });
+                if (!done.ok) {
+                    throw new Error(done.error);
+                }
+                this.notice.show("Request sent. A manager will check your document.", "ok");
+                setTimeout(() => global.location.reload(), 1500);
+            } catch (error) {
+                this.notice.show(error.message || "The request could not be sent. Try again.", "error");
+                button.disabled = false;
+            } finally {
+                button.textContent = idle;
+            }
+        }
+    }
+
+    // Managers: approve or reject country change requests.
+    class CountryReview extends Controller {
+        constructor(root) {
+            super(root);
+            this.findAll("[data-request]").forEach((card) => {
+                const notice = new Notice(card.querySelector("[data-notice]"));
+                card.querySelectorAll("[data-decide]").forEach((button) => {
+                    const step = button.dataset.decide === "approve" ? new ConfirmStep(button, "Click again to approve") : null;
+                    button.addEventListener("click", () => (!step || step.ask()) && this.decide(card, button, notice));
+                });
+            });
+        }
+
+        async decide(card, button, notice) {
+            const data = { id: card.dataset.request, decision: button.dataset.decide, note: card.querySelector("[name=note]").value.trim() };
+            try {
+                const reply = await this.busy(button, "Saving…", () => Api.form("/users/countryRequests/decide", data));
+                notice.show(reply.message, reply.error ? "error" : "ok");
+                if (!reply.error) {
+                    card.querySelectorAll("button, input").forEach((el) => (el.disabled = true));
+                }
+            } catch (error) {
+                notice.show(error.message, "error");
+            }
+        }
+    }
+
     const controllers = {
         "paddle-checkout": PaddleCheckout,
         "email-verification": EmailVerification,
@@ -681,10 +822,13 @@
         membership: Membership,
         "user-admin": UserAdmin,
         registration: Registration,
-        "two-factor": TwoFactor
+        "two-factor": TwoFactor,
+        "country-request": CountryRequestForm,
+        "country-review": CountryReview
     };
 
     function boot() {
+        Countries.fill(document);
         document.querySelectorAll("[data-club]").forEach((el) => {
             const Type = controllers[el.dataset.club];
             if (Type) {
@@ -693,7 +837,7 @@
         });
     }
 
-    global.Club = { Notice, Api, Controller, AmountPicker, controllers, boot };
+    global.Club = { Notice, Api, Controller, AmountPicker, Countries, controllers, boot };
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", boot);

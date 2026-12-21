@@ -73,6 +73,12 @@ string CountryLock::change(const TUser& admin, u64 userId, const string& country
 	if (reason.size() < 10) {
 		return "Give a reason of at least 10 characters.";
 	}
+	write(userId, country);
+	admin.auditTrail(F("changed the country of user {} to {} (emergency): {}", userId, country, reason), ErrorCode::ok);
+	return {};
+}
+
+void CountryLock::write(u64 userId, const string& country) {
 	// The trigger only lets this through with the session flag set, in this same connection.
 	mainDB->query("SET @loupi_country_change = 1");
 	SqlComposer sql(mainDB);
@@ -86,6 +92,4 @@ string CountryLock::change(const TUser& admin, u64 userId, const string& country
 		throw;
 	}
 	mainDB->query("SET @loupi_country_change = NULL");
-	admin.auditTrail(F("changed the country of user {} to {}: {}", userId, country, reason), ErrorCode::ok);
-	return {};
 }

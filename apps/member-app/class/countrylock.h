@@ -14,7 +14,8 @@ class TUser;
  *   - which countries may join            allowed()
  *   - sign-up: IP country and network     signupRefusal()
  *   - first payment: billing country      paymentRefusal()
- *   - the only way to change it           change()  (top admin, with a reason)
+ *   - changing it                         CountryRequest (member asks, a manager decides),
+ *                                         or change() in an emergency (top admin, with a reason)
  *
  * The database backs the lock: a trigger on user.country refuses any update
  * that doesn't come through change() (schema/migrations/2026-12-country-lock.sql).
@@ -31,6 +32,10 @@ class CountryLock {
 	// Why a first payment with this billing country must be refused; empty when fine.
 	static std::string paymentRefusal(const TUser& user, const std::string& billingCountry);
 
-	// Top admin only. Returns an error message, empty on success.
+	// Emergency change: top admin only. Returns an error message, empty on success.
 	static std::string change(const TUser& admin, u64 userId, const std::string& country, const std::string& reason);
+
+	// The one write past the database lock; callers have already decided it is allowed
+	// (change() above, or an approved CountryRequest).
+	static void write(u64 userId, const std::string& country);
 };

@@ -26,6 +26,7 @@ const NavItem menu[] = {
     {"Payments", "/userBilling", {"userBilling"}, R"(<path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h4"/>)"},
     {"Account", "/userProfile", {"userProfile", "verify2FA"}, R"(<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"/>)"},
     {"Help", "/help", {"help"}, R"(<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>)"},
+    {"Requests", "/users/countryRequests", {"users/countryRequests"}, R"(<path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/>)", true},
     {"Users", "/users/manage", {"users/manage"}, R"(<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><path d="M16 5a3 3 0 0 1 0 6M18 14c2 .6 3 2.2 3 5"/>)", true},
 };
 

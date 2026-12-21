@@ -4,6 +4,7 @@
 #include "rbk/filesystem/filefunction.h"
 #include "rbk/minMysql/min_mysql.h"
 #include "rbk/misc/QDebugHandler.h"
+#include "class/countryrequest.h"
 #include "rbk/thread/threadvector.h"
 #include "router.h"
 #include "test/test.h"
@@ -60,6 +61,16 @@ int main(int argc, char* argv[]) {
 
 	tv.emplace_back(std::thread(maintainance));
 	tv.emplace_back(std::thread(stripeSubscriptionCheck));
+	// Daily: delete country request documents past their retention period.
+	tv.emplace_back(std::thread([] {
+		while (true) {
+			try {
+				CountryRequest::cleanup();
+			} catch (...) {
+			}
+			sleep(86400);
+		}
+	}));
 
 	if (parser.isSet("test")) {
 		Test();

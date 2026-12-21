@@ -3,6 +3,7 @@
 #include "class/datakart.h"
 #include "class/pageview.h"
 #include "class/countrylock.h"
+#include "class/countryrequest.h"
 #include "class/eliteseat.h"
 #include "class/memberaccount.h"
 #include "class/stripe.h"
@@ -96,16 +97,22 @@ void login(PMFCGI& status, Payload& payload) {
 	page.render(payload);
 }
 
-void manageUsers(PMFCGI& status, Payload& payload) {
+// Managers' pages: anyone else is logged out and sent to the login page.
+bool managersOnly(Payload& payload, const char* what) {
+	if (dk().user->can(Action::manageUser)) {
+		return true;
+	}
+	dk().user->auditTrail(F("tried to access {}", what), ErrorCode::privilegeError);
+	dk().user->logout();
+	payload.setStandardHeaders();
+	payload.redirect("/login");
+	return false;
+}
 
-	if (!dk().user->can(Action::manageUser)) {
-		dk().user->auditTrail("tried to access user management", ErrorCode::privilegeError);
-		dk().user->logout();
-		payload.setStandardHeaders();
-		payload.redirect("/login");
+void manageUsers(PMFCGI& status, Payload& payload) {
+	if (!managersOnly(payload, "user management")) {
 		return;
 	}
-
 	(void)status;
 	PageView("users", PageView::Chrome::panel)
 	    .set("ALLOWED_COUNTRIES", CountryLock::allowedList())
@@ -325,7 +332,48 @@ void updateUserPassword(PMFCGI& status, Payload& payload) {
 
 void userProfile(PMFCGI& status, Payload& payload) {
 	(void)status;
-	memberPage("userProfile", userData()).render(payload);
+	auto page = memberPage("userProfile", userData());
+	CountryRequest::describe(page, *dk().user);
+	page.render(payload);
+}
+
+void countryRequests(PMFCGI& status, Payload& payload) {
+	(void)status;
+	if (!managersOnly(payload, "country change requests")) {
+		return;
+	}
+	auto waiting = CountryRequest::pending();
+	memberPage("countryRequests").set("HAS_REQUESTS", !waiting.empty()).set("REQUESTS", std::move(waiting)).render(payload);
+}
+
+// Form fields id, decision (approve|reject), note.
+void decideCountryRequest(PMFCGI& status, Payload& payload) {
+	const auto id      = status.post.rq<uint>("id");
+	const auto approve = status.post.rq("decision").trimmed() == "approve";
+	const auto note    = status.post.rq("note").trimmed().toStdString();
+	bj::object res;
+	if (auto error = CountryRequest::decide(*dk().user, id, approve, note); !error.empty()) {
+		res["error"]   = true;
+		res["message"] = error;
+	} else {
+		res["message"] = approve ? "Approved: the member's country is changed." : "Rejected.";
+	}
+	payload.html = boost::json::serialize(res);
+}
+
+// The proof document of a request, for managers only, shown in the browser.
+void countryRequestDocument(PMFCGI& status, Payload& payload) {
+	auto doc = CountryRequest::document(*dk().user, status.get.rq<uint>("id"));
+	if (!doc) {
+		payload.statusCode = 404;
+		payload.html       = "Document not found.";
+		return;
+	}
+	payload.mime = doc->type;
+	payload.headers.insert({"Content-Disposition", "inline"});
+	payload.headers.insert({"Cache-Control", "no-store"});
+	payload.headers.insert({"X-Content-Type-Options", "nosniff"});
+	payload.file = PayloadFile{doc->path, {}};
 }
 
 void userBilling(PMFCGI& status, Payload& payload) {
@@ -564,6 +612,12 @@ void listeningLoop() {
 	b1.conf.routingSimple.insert({"users/userRegistration", userRegistration});
 	b1.conf.routingSimple.insert({"users/updateUserPassword", updateUserPassword});
 	b1.conf.routingSimple.insert({"users/changeCountry", changeUserCountry});
+	b1.conf.routingSimple.insert({"users/countryRequests", countryRequests});
+	b1.conf.routingSimple.insert({"users/countryRequests/decide", decideCountryRequest});
+	b1.conf.routingSimple.insert({"users/countryRequests/document", countryRequestDocument});
+	b1.conf.routingSimple.insert({"ajax/countryRequest/start", ajax::countryRequestStart});
+	b1.conf.routingSimple.insert({"ajax/countryRequest/piece", ajax::countryRequestPiece});
+	b1.conf.routingSimple.insert({"ajax/countryRequest/finish", ajax::countryRequestFinish});
 
 
 	// b1.conf.routingSimple.insert({"washing", washing});

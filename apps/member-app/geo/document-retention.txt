@@ -1,0 +1,15 @@
+# How long proof documents of a country change request are kept after the
+# decision, per country (the member's country after the decision).
+# "keep" = never delete; a number = days. Fill in what each country's law
+# requires (ask your lawyer or accountant); the daily cleanup applies it.
+CA keep
+CI keep
+FR keep
+GB keep
+GH keep
+DE keep
+IN keep
+IT keep
+LT keep
+ES keep
+US keep

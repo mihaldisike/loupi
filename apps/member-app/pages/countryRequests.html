@@ -1,0 +1,30 @@
+{{{DEFAULT_HEADER}}}
+{{{PANEL_OPEN}}}
+<h1>Country requests</h1>
+<p class="panel-lead">Members asking to change country. Open the document, check it shows where they live now, then approve or reject.</p>
+
+<div data-club="country-review">
+{{#HAS_REQUESTS}}
+{{#REQUESTS}}
+<section class="panel-card" data-request="{{ID}}">
+    <h2>{{NAME}} <small class="panel-empty">· {{EMAIL}}</small></h2>
+    <dl class="panel-facts">
+        <dt>Change</dt><dd><span data-country-name="{{FROM}}">{{FROM}}</span> → <span data-country-name="{{TO}}">{{TO}}</span></dd>
+        <dt>Asked on</dt><dd>{{DATE}}</dd>
+        <dt>Reason</dt><dd>{{REASON}}</dd>
+        <dt>Document</dt><dd><a href="/users/countryRequests/document?id={{ID}}" target="_blank" rel="noopener">{{DOC_NAME}}</a> ({{DOC_KB}} KB)</dd>
+    </dl>
+    <label class="panel-field">Note to the member (needed to reject)<input type="text" name="note" maxlength="1000"></label>
+    <p class="gpt-notice" data-notice role="status" hidden></p>
+    <div class="panel-actions">
+        <button type="button" class="button" data-decide="approve">Approve</button>
+        <button type="button" class="button ghost" data-decide="reject">Reject</button>
+    </div>
+</section>
+{{/REQUESTS}}
+{{/HAS_REQUESTS}}
+{{^HAS_REQUESTS}}
+<section class="panel-card"><p class="panel-empty">No requests waiting.</p></section>
+{{/HAS_REQUESTS}}
+</div>
+{{{PANEL_CLOSE}}}

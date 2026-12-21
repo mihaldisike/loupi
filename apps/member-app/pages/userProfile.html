@@ -28,4 +28,26 @@
     <div class="panel-actions"><a class="button" href="/verify2FA">Turn on two-factor sign-in</a></div>
 {{/TWOFA_ON}}
 </section>
+<section class="panel-card" data-club="country-request" data-max-mb="{{REQUEST_MAX_MB}}">
+    <h2>Country</h2>
+    <p>You live in <strong data-country-name="{{COUNTRY}}">{{COUNTRY}}</strong>. Your country is locked. To change it, send a request with a document that shows where you live now, such as a utility bill, a residence permit or a bank statement. A manager checks it.</p>
+{{#REQUEST_WAITING}}
+    <p class="gpt-notice" data-tone="info">Your request to change to <span data-country-name="{{REQUEST_TO}}">{{REQUEST_TO}}</span>, sent on {{REQUEST_DATE}}, is waiting for a manager.</p>
+{{/REQUEST_WAITING}}
+{{^REQUEST_WAITING}}
+{{#REQUEST_APPROVED}}
+    <p class="gpt-notice" data-tone="ok">Your request of {{REQUEST_DATE}} was approved.</p>
+{{/REQUEST_APPROVED}}
+{{#REQUEST_REJECTED}}
+    <p class="gpt-notice" data-tone="error">Your request of {{REQUEST_DATE}} was not approved{{#REQUEST_NOTE}}: {{REQUEST_NOTE}}{{/REQUEST_NOTE}}</p>
+{{/REQUEST_REJECTED}}
+    <form data-request novalidate>
+        <label class="panel-field">New country<select name="country" data-countries="{{ALLOWED_COUNTRIES}}" data-skip="{{COUNTRY}}" required></select></label>
+        <label class="panel-field">Why you are changing country<input type="text" name="reason" minlength="10" maxlength="1000" required></label>
+        <label class="panel-field">Document (photo or PDF, up to {{REQUEST_MAX_MB}} MB)<input type="file" name="document" accept="image/jpeg,image/png,application/pdf" required></label>
+        <p class="gpt-notice" data-notice role="status" hidden></p>
+        <div class="panel-actions"><button type="submit" class="button">Send request</button></div>
+    </form>
+{{/REQUEST_WAITING}}
+</section>
 {{{PANEL_CLOSE}}}

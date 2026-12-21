@@ -1,5 +1,6 @@
 #include "ajax.h"
 #include "class/datakart.h"
+#include "class/countryrequest.h"
 #include "class/eliteseat.h"
 #include "class/paddle.h"
 #include "class/stripe.h"
@@ -155,6 +156,61 @@ void paddleTransaction(PMFCGI& status, Payload& payload) {
 	out["ok"]            = true;
 	out["transactionId"] = checkout.transactionId;
 	payload.html         = bj::serialize(out);
+}
+
+namespace {
+// Body of a country request call, or nullptr after answering the error.
+const bj::object* requestBody(PMFCGI& status, Payload& payload, bj::value& holder) {
+	auto parsed = parseJson(status.body, false);
+	if (parsed.failed() || !parsed.json.is_object()) {
+		payload.html = R"({"ok":false,"error":"The request was not readable."})";
+		return nullptr;
+	}
+	holder = std::move(parsed.json);
+	return &holder.as_object();
+}
+
+i64 numberOf(const bj::object& body, std::string_view key) {
+	auto v = body.if_contains(key);
+	return v == nullptr ? -1 : v->is_int64() ? v->as_int64() : v->is_uint64() ? static_cast<i64>(v->as_uint64()) : -1;
+}
+
+void answer(Payload& payload, const string& error, bj::object extra = {}) {
+	extra["ok"] = error.empty();
+	if (!error.empty()) {
+		extra["error"] = error;
+	}
+	payload.html = bj::serialize(extra);
+}
+} // namespace
+
+void countryRequestStart(PMFCGI& status, Payload& payload) {
+	bj::value holder;
+	auto      body = requestBody(status, payload, holder);
+	if (body == nullptr) {
+		return;
+	}
+	auto started = CountryRequest::start(*dk().user, jsonText(body->if_contains("country")), jsonText(body->if_contains("reason")),
+	                                     jsonText(body->if_contains("name")), jsonText(body->if_contains("type")), numberOf(*body, "size"));
+	answer(payload, started.error, {{"id", started.id}, {"pieceBytes", CountryRequest::pieceBytes}});
+}
+
+void countryRequestPiece(PMFCGI& status, Payload& payload) {
+	bj::value holder;
+	auto      body = requestBody(status, payload, holder);
+	if (body == nullptr) {
+		return;
+	}
+	answer(payload, CountryRequest::addPiece(*dk().user, static_cast<u64>(numberOf(*body, "id")), numberOf(*body, "offset"), jsonText(body->if_contains("data"))));
+}
+
+void countryRequestFinish(PMFCGI& status, Payload& payload) {
+	bj::value holder;
+	auto      body = requestBody(status, payload, holder);
+	if (body == nullptr) {
+		return;
+	}
+	answer(payload, CountryRequest::finish(*dk().user, static_cast<u64>(numberOf(*body, "id"))));
 }
 
 } // namespace ajax
