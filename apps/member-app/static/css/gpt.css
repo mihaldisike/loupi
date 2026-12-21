@@ -413,28 +413,17 @@ html:has(.gpt-auth) {
     }
 
     .gate-visual {
-        display: block;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         position: relative;
         min-height: 100dvh;
         overflow: hidden;
-        background: #000;
+        background: var(--wall);
     }
 
-    .gate-visual img {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center;
-    }
-
-    .gate-visual::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0) 30%, #000 100%);
-        pointer-events: none;
+    .gate-visual .door {
+        width: min(300px, 34%);
     }
 
     .gate-visual p {
@@ -443,7 +432,7 @@ html:has(.gpt-auth) {
         bottom: 36px;
         z-index: 1;
         margin: 0;
-        color: #f4efe8;
+        color: var(--wall-ink);
         font-size: 13px;
         font-weight: 400;
         letter-spacing: 0.22em;
@@ -583,9 +572,6 @@ html[data-theme="light"] .gate-pane {
     background: #f6f6f4;
 }
 
-html[data-theme="light"] .gate-visual::after {
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0) 36%, #f6f6f4 100%);
-}
 
 html[data-theme="light"] .gpt-auth h1,
 html[data-theme="light"] .gpt-auth .main-header,
@@ -1598,4 +1584,141 @@ html[data-theme="light"] a.role-switch {
     font-family: ui-monospace, monospace;
     font-size: 15px;
     resize: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * The club door: a classic white and gold door (img/door-leaf.svg) in a
+ * gold-lined frame, on a plain wall. Used beside the sign-in forms and on the
+ * entrance screen after login, where it swings open onto the garden.
+ * ------------------------------------------------------------------------- */
+:root {
+    --wall: #161513;
+    --wall-ink: #cfc7b8;
+    --door-frame: #f4f1ea;
+    --door-gold: #c9a24a;
+}
+
+html[data-theme="light"] {
+    --wall: #ece6da;
+    --wall-ink: #6f675a;
+}
+
+.door {
+    position: relative;
+    aspect-ratio: 330 / 670;
+    padding: 15px 15px 0;
+    box-sizing: border-box;
+    background: var(--door-frame);
+    border-radius: 3px 3px 0 0;
+    box-shadow:
+        inset 0 0 0 2px var(--door-gold),
+        inset 0 0 0 7px var(--door-frame),
+        inset 0 0 0 8px var(--door-gold),
+        0 40px 70px -35px rgba(0, 0, 0, 0.55);
+    perspective: 1600px;
+}
+
+/* What lies behind the door; the entrance screen fills it with the garden. */
+.door-opening,
+.door-leaf {
+    position: absolute;
+    inset: 15px 15px 0;
+}
+
+.door-opening {
+    background: #2a2a24;
+}
+
+.door-leaf {
+    background: url("../img/door-leaf.svg") center / 100% 100% no-repeat;
+    transform-origin: left center;
+    box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.08);
+    transition: transform 1.5s cubic-bezier(0.55, 0, 0.25, 1);
+}
+
+.door.is-open .door-leaf {
+    transform: rotateY(-108deg);
+}
+
+/* Entrance screen (pages/entrance.html): door opens, then the garden fills the screen. */
+.entrance-body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--wall);
+    font-family: "Alegreya Sans", "Alegreya", sans-serif;
+}
+
+.entrance,
+.entrance-garden,
+.entrance-wall {
+    position: fixed;
+    inset: 0;
+}
+
+.entrance-garden,
+.entrance .door-opening {
+    background: url("../img/garden.jpg") center / cover no-repeat fixed;
+}
+
+.entrance-wall {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    background: var(--wall);
+    transition: opacity 1.1s ease, transform 1.6s cubic-bezier(0.5, 0, 0.2, 1);
+    transform-origin: 50% 55%;
+}
+
+.entrance .door {
+    width: min(240px, 46vw);
+}
+
+.entrance-welcome {
+    margin: 0;
+    color: var(--wall-ink);
+    font-size: 15px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+
+/* Through the door: the wall gives way to the whole garden. */
+.entrance.is-through .entrance-wall {
+    opacity: 0;
+    transform: scale(2.4);
+}
+
+/* No theme switch on the entrance; the corner belongs to the Enter link. */
+.entrance-body .corner-dock {
+    display: none;
+}
+
+.entrance-skip {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 2;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.82);
+    color: #171717;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.entrance.is-leaving {
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .door-leaf,
+    .entrance-wall {
+        transition: opacity 0.6s ease;
+    }
+
+    .entrance.is-through .entrance-wall {
+        transform: none;
+    }
 }

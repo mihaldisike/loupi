@@ -1,0 +1,16 @@
+{{{DEFAULT_HEADER}}}
+<link href="{{BASE_PATH}}css/gpt.css?v={{ASSET_VERSION}}" rel="stylesheet" />
+<link rel="preload" as="image" href="{{BASE_PATH}}img/garden.jpg">
+</head>
+<body class="entrance-body">
+<main class="entrance" data-club="entrance" data-next="{{NEXT}}" data-garden="{{BASE_PATH}}img/garden.jpg">
+    <div class="entrance-garden" role="img" aria-label="A sunlit orange grove"></div>
+    <div class="entrance-wall">
+        <div class="door"><div class="door-opening"></div><div class="door-leaf"></div></div>
+        <p class="entrance-welcome">Welcome{{#USER_NAME}}, {{USER_NAME}}{{/USER_NAME}}</p>
+    </div>
+    <a class="entrance-skip" href="{{NEXT}}">Enter</a>
+</main>
+<script src="{{BASE_PATH}}js/club.js?v={{ASSET_VERSION}}"></script>
+</body>
+</html>
