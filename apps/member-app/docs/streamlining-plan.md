@@ -163,6 +163,36 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
 - a migration for the trigger;
 - a monthly refresh of the country database (systemd timer).
 
+## Phase 7: Country change requests with document proof (proposed 2026-12-21)
+
+**Goal:** a member's country changes only when the member asks, shows a document, and a manager checks it.
+
+**Decisions:**
+- **Members request it** from the Account page: new country (from the allowed list), a reason, and one document (photo or PDF) as proof of residence. One open request at a time.
+- **Any manager decides:** anyone who can manage users approves or rejects, with a note. Approval changes the country through the database lock path. Every step goes to the audit trail.
+- **The top admin's direct change card stays** for emergencies, with a required reason.
+- **Uploads stay within the server's 64 KB request limit,** with no change to the shared rbk library:
+  - photos are shrunk in the browser (longest side 1600 px, JPEG);
+  - the file is sent in pieces under 64 KB each and joined on the server;
+  - PDFs work the same way, up to 8 MB.
+- **Documents are stored outside the web folder** (`data/country-proofs/`, not in git) and are served only to managers, through a checked route.
+- **Retention:** each country keeps documents as long as its law requires.
+  - The periods live in `geo/document-retention.txt`.
+  - Every country is set to **keep** until the legal periods are supplied (not decided by Claude).
+  - A daily cleanup deletes documents whose period has passed; the decision record stays.
+
+**Build:**
+1. **Migration:** a `country_change_request` table (member, from/to country, reason, document name/type/size/path, status pending/approved/rejected, decided by/at, note) plus grants. Needs your admin SQL run.
+2. **`CountryRequest` class:**
+   - create a request, then take the document pieces and finish it;
+   - list the requests that are waiting;
+   - approve or reject;
+   - serve the document to managers;
+   - run the retention cleanup.
+3. **Account page card:** current country (locked), the open request's status, or the request form (`club.js` controller with in-browser shrinking and piece-by-piece upload).
+4. **Managers' "Country requests" panel page:** waiting requests, document viewer, approve or reject with a note.
+5. **Retention file** and the daily cleanup.
+
 ---
 
 ## Verification
