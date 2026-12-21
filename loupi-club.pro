@@ -35,6 +35,7 @@ SOURCES += \
         class/geoname.cpp \
         class/pageview.cpp \
         class/panelfunction.cpp \
+        class/points.cpp \
         class/stripe.cpp \
         class/totp.cpp \
         class/tuser.cpp \
@@ -55,6 +56,7 @@ HEADERS += \
     class/geoname.h \
     class/pageview.h \
     class/panelfunction.h \
+    class/points.h \
     class/stripe.h \
     class/totp.h \
     class/tuser.h \

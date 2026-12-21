@@ -94,3 +94,48 @@ CREATE TABLE `user_has_product` (
   `user_id` int(11) NOT NULL,
   `product_id` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+
+CREATE TABLE `payments` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `userId` int(11) unsigned NOT NULL,
+  `paymentId` varchar(255) NOT NULL,
+  `amount` float NOT NULL,
+  `ts` int(10) unsigned NOT NULL,
+  `status` enum('failed','complete') NOT NULL,
+  `response` longtext NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `userId` (`userId`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+
+CREATE TABLE `cache` (
+  `keyName` varchar(190) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `value` mediumtext NOT NULL,
+  `createdAt` int(10) unsigned NOT NULL,
+  `expireAt` bigint(20) unsigned NOT NULL,
+  PRIMARY KEY (`keyName`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+
+-- One row per Elite Seat; a member may hold several (see class/eliteseat).
+CREATE TABLE `investor_seat` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` int(10) unsigned NOT NULL,
+  `amount_eur` int(10) unsigned NOT NULL DEFAULT 1000,
+  `paddle_txn` varchar(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '',
+  `bought_at` int(10) unsigned NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`),
+  KEY `paddle_txn` (`paddle_txn`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+
+-- Append-only points ledger (class/points). `ref` makes webhook replays idempotent.
+CREATE TABLE `points_ledger` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` int(10) unsigned NOT NULL,
+  `delta` int(11) NOT NULL,
+  `reason` enum('membership','donation','seat') CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `ref` varchar(128) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `created_at` int(10) unsigned NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `ref` (`ref`),
+  KEY `user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
