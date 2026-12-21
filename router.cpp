@@ -10,6 +10,7 @@
 #include "class/useraudittrail.h"
 #include "config.h"
 #include "class/paddle.h"
+#include "class/points.h"
 #include "function.h"
 #include "handler/ajax.h"
 #include "mail/httphandler.h"
@@ -120,25 +121,8 @@ void index(PMFCGI& status, Payload& payload) {
 	    .set("COGS_ICON", cogsIcon())
 	    .set("PLUS_ICON", plusIcon())
 	    .set("MAIL_ICON", mailIcon())
-	    .set("DIGI_LOGO", digiLogo())
-	    .set("TEPO_LOGO", tepoLogo())
-	    .set("HEPO_LOGO", hepoLogo())
 	    .set("WHITE_LOGO", whiteLogo())
 	    .set("USER_", whiteLogo())
-	    .render(payload);
-}
-
-void showCompany(PMFCGI& status, Payload& payload, const char* name, const char* note) {
-	payload.setStandardHeaders();
-	if (!dk().user->usageOk(true)) {
-		return;
-	}
-
-	(void)status;
-	PageView("company", PageView::Chrome::panel)
-	    .set("COMPANY_NAME", name)
-	    .set("COMPANY_NOTE", note)
-	    .set("ORG_APP_URL", conf().orgAppUrl)
 	    .render(payload);
 }
 
@@ -150,18 +134,6 @@ void subs(PMFCGI& status, Payload& payload) {
 
 	(void)status;
 	PageView("subs", PageView::Chrome::panel).render(payload);
-}
-
-void digittheK(PMFCGI& status, Payload& payload) {
-	showCompany(status, payload, "Digi", "Digital solutions by the Loupi Club.");
-}
-
-void tepo(PMFCGI& status, Payload& payload) {
-	showCompany(status, payload, "Tepo", "Transport everywhere possible.");
-}
-
-void hepo(PMFCGI& status, Payload& payload) {
-	showCompany(status, payload, "Hepo", "Homes everywhere possible.");
 }
 
 void prePhase1(PMFCGI& status, Payload& payload) {
@@ -337,80 +309,12 @@ void updateUserPassword(PMFCGI& status, Payload& payload) {
 
 void userProfile(PMFCGI& status, Payload& payload) {
 	(void)status;
-	PageView("userProfile", userData(), PageView::Chrome::panel).render(payload);
+	PageView("userProfile", userData(), PageView::Chrome::panel).set("POINTS", thousands(Points::balance(dk().user->getId()))).render(payload);
 }
 
 void userBilling(PMFCGI& status, Payload& payload) {
 	(void)status;
 	PageView("userBilling", PageView::Chrome::panel).render(payload);
-}
-
-string investorEscape(const string& in) {
-	string out;
-	for (unsigned char ch : in) {
-		if (ch == '&') {
-			out += "&amp;";
-		} else if (ch == '<') {
-			out += "&lt;";
-		} else if (ch == '>') {
-			out += "&gt;";
-		} else if (ch == '"') {
-			out += "&quot;";
-		} else {
-			out += static_cast<char>(ch);
-		}
-	}
-	return out;
-}
-
-void investors(PMFCGI& status, Payload& payload) {
-	payload.setStandardHeaders();
-	if (!dk().user || !dk().user->usageOk(true)) {
-		return;
-	}
-	const uint cap   = 100000;
-	const uint price = 1000;
-	string     notice;
-	auto       mine = mainDB->queryCacheLine2(F("SELECT id FROM investor_seat WHERE user_id = {}", dk().user->getId()), 0, false);
-	if (auto op = status.post.get("op"); op && op.val->trimmed() == "buy" && mine.empty()) {
-		if (!dk().user->isSubscriptionActive()) {
-			notice = "A subscription is required before an Elite Seat can be bought.";
-		} else {
-			auto soldRow = mainDB->queryCacheLine2("SELECT COUNT(*) AS c FROM investor_seat", 0, false);
-			auto sold    = soldRow.empty() ? 0 : soldRow.rq<uint>("c");
-			if (sold >= cap) {
-				notice = "All 100,000 Elite Seats have been bought.";
-			} else {
-				SqlComposer seat(mainDB);
-				seat.setTable("investor_seat");
-				seat.push("user_id", dk().user->getId());
-				seat.push("amount_eur", price);
-				seat.push("bought_at", static_cast<u64>(QDateTime::currentSecsSinceEpoch()));
-				mainDB->query(seat.composeInsert());
-				mine   = mainDB->queryCacheLine2(F("SELECT id FROM investor_seat WHERE user_id = {}", dk().user->getId()), 0, false);
-				notice = "Your Elite Seat is bought. You can be consulted when an investment opportunity opens.";
-			}
-		}
-	}
-	auto soldRow = mainDB->queryCacheLine2("SELECT COUNT(*) AS c FROM investor_seat", 0, false);
-	auto sold    = soldRow.empty() ? 0 : soldRow.rq<uint>("c");
-	auto left    = sold >= cap ? 0 : cap - sold;
-	string body  = "<p class=\"seat-note\">There are 100,000 Elite Seats. The minimum is €1,000 per seat. You have to be a subscriber to buy one. An Elite Seat gives you the chance to be consulted for an investment opportunity.</p>";
-	if (!notice.empty()) {
-		body += "<p class=\"seat-note\">" + investorEscape(notice) + "</p>";
-	}
-	body += "<div class=\"seat-stats\"><div><b>" + thousands(sold) + "</b><span>Bought</span></div><div><b>" + thousands(left) + "</b><span>Left</span></div><div><b>€" + thousands(price) + "</b><span>Minimum per seat</span></div></div>";
-	if (!mine.empty()) {
-		body += "<p class=\"seat-note\">You hold Elite Seat " + to_string(mine.rq<uint>("id")) + ". You can be consulted when an investment opportunity opens.</p>";
-	} else if (!dk().user->isSubscriptionActive()) {
-		body += "<p class=\"seat-note\"><a href=\"/subs\">Subscribe first</a>. An Elite Seat can be bought after the subscription is active.</p>";
-	} else if (left == 0) {
-		body += "<p class=\"seat-note\">All 100,000 Elite Seats have been bought.</p>";
-	} else {
-		body += R"(<form method="post" action="/investors"><input type="hidden" name="op" value="buy"><button class="seat-buy" type="submit">Buy an Elite Seat from €1,000</button></form>)";
-	}
-	(void)status;
-	PageView("investors", PageView::Chrome::panel).set("BODY", body).render(payload);
 }
 
 void help(PMFCGI& status, Payload& payload) {
@@ -498,8 +402,6 @@ void code(PMFCGI& status, Payload& payload) {
 void link(PMFCGI& status, Payload& payload) {
 
 	PageView page("default", PageView::Chrome::gate);
-	page.set("DIGI_LOGO", digiLogo());
-
 	std::string email;
 	//better to not allow a clear email to go around, so we encrypt it with the system wide PP
 	{
@@ -608,10 +510,6 @@ void listeningLoop() {
 	b1.conf.routingSimple.insert({"index", index});
 	b1.conf.routingSimple.insert({"org", index});
 	b1.conf.routingSimple.insert({"subs", subs});
-	b1.conf.routingSimple.insert({"investors", investors});
-	b1.conf.routingSimple.insert({"digittheK", digittheK});
-	b1.conf.routingSimple.insert({"tepo", tepo});
-	b1.conf.routingSimple.insert({"hepo", hepo});
 	b1.conf.routingSimple.insert({"login", login});
 	b1.conf.routingSimple.insert({"register", _register});
 	b1.conf.routingSimple.insert({"userPending", userPending});

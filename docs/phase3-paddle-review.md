@@ -46,7 +46,7 @@ Status: built and tested locally on branch `streamline-signup-flow`. **Not live.
 
 ## To set up in the Paddle sandbox
 
-1. **Catalog > Products.** Create two products: "Loupi Club membership" and "Donation". Choose a tax category for each. Copy their `pro_…` ids into `paddle.membershipProductId` and `paddle.donationProductId`.
+1. **Catalog > Products.** Create three products: "Loupi Club membership", "Donation" and "Elite Seat". Choose a tax category for each. Copy their `pro_…` ids into `paddle.membershipProductId`, `paddle.donationProductId` and `paddle.seatProductId`.
 2. **Developer tools > Authentication.**
    - Copy a **client-side token** into `paddle.clientToken`.
    - Create an **API key** with read/write on transactions and subscriptions and read on customers, and put it in `paddle.apiKey`.
@@ -66,6 +66,6 @@ Status: built and tested locally on branch `streamline-signup-flow`. **Not live.
 2. **Email prefill.** Opening checkout by transaction id doesn't prefill the member's email unless Paddle already knows them as a customer. On a member's first payment, Paddle asks for the email.
 3. **Changing the amount later.** An active member can't change their monthly amount yet. They'd have to cancel and subscribe again. This could be a later feature.
 4. **Upper limit.** Custom amounts are capped at €1,000,000 to catch typing mistakes. You can change this in `PaddleClient::range()`.
-5. **Elite Seats are still unpaid.** The Elite Seat block on this page still records a seat without payment; Phase 4 replaces it with a paid checkout. **Don't go live with Phase 3 alone.** Ship it together with Phase 4, or hide the seat block first.
+5. **Elite Seats (done in Phase 4).** Seats are now bought through Paddle with `kind: "seat"`. Create a third product, "Elite Seat", and put its id in `paddle.seatProductId`. Webhook tests passed: 2 seats gave 2 rows and +600 points, a replay added nothing, and the public count updated.
 6. **Webhook body logs** go to `build/log/paddle/` and are named to the second. Two events in the same second overwrite each other's log file. This was already the case and doesn't affect processing.
 7. **Going live** means `environment: "production"` plus the production product ids, token, API key and webhook secret.

@@ -387,7 +387,6 @@ ErrorCode TUser::fromJson(const boost::json::object& json) {
 
 void TUser::deleteUser() {
 	mainDB->query(F("DELETE FROM payments WHERE userId = {}", id));
-	mainDB->query(F("DELETE FROM user_has_product WHERE user_id = {}", id));
 	mainDB->query(F("DELETE FROM user WHERE id = {}", id));
 
 	userAuditTrail(getId(), F("user {} deleted", email), ErrorCode::ok);
@@ -648,7 +647,7 @@ bool TUser::usageOk(bool redirect) const {
 	}
 
 	if (static_cast<int>(getDuty()) >= 7 && !isSubscriptionActive()) {
-		if (path == "subs" || path == "enableSubscription" || path == "checkSubscription" || path == "investors") {
+		if (path == "subs" || path == "enableSubscription" || path == "checkSubscription") {
 			return true;
 		}
 		dk().payload->redirect("/subs");

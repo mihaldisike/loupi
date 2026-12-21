@@ -9,25 +9,6 @@
 
 
 
-/* project interested */
-.tepo  {
-    /*color: white !important;
-    background-color: #228b22;*/
-    fill: #228b22;
-}
-
-.hepo {/*
-    color: white !important;
-    background-color: #417d86;*/
-    fill: #417d86;
-}
-
-.digi {/*
-    color: white !important;
-    background-color: #0047ab;*/
-    fill: #0047ab;
-}
-
 .white {/*
     color: white !important;
     background-color: #0047ab;*/
@@ -59,9 +40,6 @@
     --body-primary: #000;
     --accent: #D85A30;
     --accent-ink: #111;
-    --tepo-color: #e07a3d;
-    --hepo-color: #f5f5f5;
-    --digi-color: #111;
 }
 
 .light-mode {

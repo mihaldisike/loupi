@@ -6,7 +6,7 @@ Branch `streamline-signup-flow` gave the sign-up pages the shared design (`PageV
 - **Dead code:** many dead pages and unused stylesheets remain.
 - **Seats disagree:** Elite Seats are counted in two stores that don't sync, and neither one takes payment:
   - a JSON file, written by `class/stripe.cpp`, which the public site reads;
-  - the DB table `investor_seat`, used by `router.cpp:365-426`. The `loupi_club` DB user has no grant on it, and the table isn't in `schema/schema.sql`.
+  - a DB seat table (now `elite_seat`), used by `router.cpp:365-426`. The `loupi_club` DB user has no grant on it, and the table isn't in `schema/schema.sql`.
 - **Paddle not live:** the config is empty and only fixed monthly/yearly prices exist. Any paid transaction extends the subscription (`stripe.cpp:304-329`), so a one-time payment would wrongly grant membership time.
 - **No points:** there is no points system.
 
@@ -14,7 +14,7 @@ Branch `streamline-signup-flow` gave the sign-up pages the shared design (`PageV
 - **Membership** is monthly, and the member chooses the amount: €5, €10, €100 or their own (minimum €5). They get 1 point per €1 on every paid month.
 - **Donation** is one-time, with a free amount. It earns 1 point per €1 and grants no membership time.
 - **Elite Seat** costs €1,000 each and gives 300 bonus points. A member may buy several. Payment goes through a real Paddle checkout, and the seat is recorded only after the webhook confirms it.
-- **Source of truth** is the DB. The app rewrites `investor-spaces.json` after each change, so the public site keeps working unchanged.
+- **Source of truth** is the DB. The app rewrites the public seat file (`elite-seats.json`) after each change, so the public site keeps working unchanged.
 - **Order:** cleanup first.
 - **Plan copy** is saved to `/srv/www/loupiclub/docs/streamlining-plan.md`.
 - **Standing rule:** OOP, no duplicated code; extend the shared classes and helpers.
@@ -42,7 +42,7 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
 ## Phase 2: Points and DB foundation
 1. **New schema** in `schema/schema.sql`, also as a migration file `schema/migrations/2026-12-points-seats.sql`:
    - `points_ledger(id, user_id, delta, reason ENUM('membership','donation','seat'), ref VARCHAR UNIQUE, created_at)`. `ref` holds the Paddle transaction id plus the line, which makes webhook retries idempotent.
-   - `investor_seat(id, user_id, amount_eur, paddle_txn, bought_at)`, one row per seat.
+   - the seat table `(id, user_id, amount_eur, paddle_txn, bought_at)`, one row per seat (renamed `elite_seat` in Phase 4).
    - The `payments` table, which the code already uses but the schema file is missing.
 2. **DB grants (your step):** run the migration and grant SELECT/INSERT on the new tables to `loupi_club@localhost` as DB root. I'll give you the exact SQL.
 3. **New `Points` class** (`class/points.h/.cpp`):
@@ -67,21 +67,28 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
    - The subscribe page (`enableSubscription.html`) gets an amount picker: €5, €10, €100 or a custom amount.
    - A donation block reuses the same picker component, defined in `gpt.css` and `club.js`.
 
-## Phase 4: Elite Seats unified
-1. **New `EliteSeat` class** (`class/eliteseat.h/.cpp`) as the single owner of seat logic. It holds the constants: total 100,000, €1,000, 300 points.
-   - `sold()` and `left()` read the DB.
-   - `mine(userId)` returns that member's seats.
-   - `recordPaid(userId, qty, txn)` inserts one row per seat, awards 300 points per seat, then calls `writeSnapshot()`.
-2. **`writeSnapshot()`** rewrites `investor-spaces.json` in the same `{total, priceEuros, holders[]}` shape, using the existing tmp-file-and-rename write from `saveInvestorSpaces`. The public `investor.ts` doesn't change.
-3. **Remove the old seat code:**
-   - the JSON seat code and the `op=buy_space` no-payment path in `stripe.cpp:436-611`;
-   - the inline SQL and constants in the `/investors` handler (`router.cpp:365-426`). The handler calls `EliteSeat` instead.
-4. **One-off import:** copy any existing JSON holders into the DB (the file currently has none, so this is a no-op check).
-5. **`/investors` page:** quantity selector, then Paddle checkout. It shows the member's seats and points.
+## Phase 4: Elite Seats paid, and dead references removed (done)
+1. **`EliteSeat` class** (`class/eliteseat.h/.cpp`) owns all seat logic.
+   - Rules: 100,000 seats, €1,000 each, 300 bonus points per seat, members only, up to 10 per order.
+   - `recordPaid()` writes the seat rows and the points in one DB transaction, gated by the unique points ref.
+   - `writeSnapshot()` rewrites `elite-seats.json` for the public site.
+   - `describe()` fills the seat values that pages show.
+2. **Checkout:** seats are bought in the "Elite Seat" section of the payment page through Paddle (`kind: "seat"`, `paddle.seatProductId`). The panel menu links there. Seats are recorded only from the paid webhook.
+3. **Pages and routes removed:** `/investors` and `/digittheK`, `/tepo`, `/hepo` with the company page. The unpaid buy paths and the old JSON seat code are gone too.
+4. **Investment wording removed:** no investment wording is left in either app. The DB table is now `elite_seat`, and the public site reads `elite-seats.ts` / `elite-seats.json` through the block field `seatNote`.
+5. **Digi, Tepo and Hepo removed everywhere:**
+   - member home cards, menu, logos and styles;
+   - the billing mock-up;
+   - public site copy;
+   - the product catalog and its pictures;
+   - the Org site's product data;
+   - the DB tables `user_has_product`, `product` and `project`.
+6. **Profile:** shows the member's points balance.
+7. **Migration:** `schema/migrations/2026-12-elite-seat-and-cleanup.sql`.
 
 ## Phase 5: Member panel redesign
-1. **Pages:** bring `index`, `userProfile`, `userBilling`, `help`, `subs` and `investors` onto the shared `gpt.css` dark/light components used by the sign-up pages.
-   - Remove the per-page duplicate `<link>`s. `index.html:3-4` uses relative paths, and help, subs and investors load interface.css a second time.
+1. **Pages:** bring `index`, `userProfile`, `userBilling`, `help` and `subs` onto the shared `gpt.css` dark/light components used by the sign-up pages.
+   - Remove the per-page duplicate `<link>`s. `index.html:3-4` uses relative paths, and help and subs load interface.css a second time.
    - Merge `userpanel.css` and `billing.css` into `gpt.css` components where they overlap.
 2. **Shared chrome:** `Chrome::panel` in `PageView` provides the header. Page behaviour goes into `club.js` controllers (`data-club="..."`).
 3. **New panel content:**
@@ -98,9 +105,9 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
   curl -s -o /dev/null -w '%{http_code}' http://app.loupiclub.local/<route>
   ```
   Cancel subscription still works from `userProfile`.
-- **Phase 2:** the migration applies, and the `investor_seat` permission error is gone from `log/`. Calling `Points::award` twice with the same `ref` adds the points only once.
+- **Phase 2:** the migration applies, and the seat-table permission error is gone from `log/`. Calling `Points::award` twice with the same `ref` adds the points only once.
 - **Phase 3 (Paddle sandbox, end to end):** €5, €10, €100 and custom memberships, plus a donation, each go checkout → webhook (logged in `log/paddle`) → `/checkSubscription` → the correct points.
   - A donation must not extend membership.
   - A replayed webhook must not award points twice.
-- **Phase 4:** a sandbox purchase of 2 seats creates 2 `investor_seat` rows and +600 points. `investor-spaces.json` updates, and the public club site's seat counter reflects it. Restart `loupi-club.service` if it caches.
+- **Phase 4:** a sandbox purchase of 2 seats creates 2 `elite_seat` rows and +600 points. `elite-seats.json` updates, and the public club site's seat counter reflects it. Restart `loupi-club.service` if it caches.
 - **Phase 5:** check each panel page in the in-app browser, in light and dark mode and at phone width. No console errors, and no 404 requests for CSS or JS files.

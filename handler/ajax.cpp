@@ -1,5 +1,6 @@
 #include "ajax.h"
 #include "class/datakart.h"
+#include "class/eliteseat.h"
 #include "class/paddle.h"
 #include "class/stripe.h"
 #include "config.h"
@@ -111,24 +112,43 @@ void paddleTransaction(PMFCGI& status, Payload& payload) {
 		out["error"] = std::move(error);
 		payload.html = bj::serialize(out);
 	};
+	auto wholeNumber = [](const bj::value* v) -> i64 {
+		if (v == nullptr) {
+			return 0;
+		}
+		if (v->is_int64()) {
+			return v->as_int64();
+		}
+		return v->is_uint64() && v->as_uint64() <= 1'000'000 ? static_cast<i64>(v->as_uint64()) : 0;
+	};
 	auto parsed = parseJson(status.body, false);
 	if (parsed.failed() || !parsed.json.is_object()) {
 		return reply("The request was not readable.");
 	}
 	const auto& req  = parsed.json.as_object();
 	auto        kind = PaddleClient::kindFrom(jsonText(req.if_contains("kind")));
-	auto        amt  = req.if_contains("amount");
-	if (!kind || amt == nullptr || !(amt->is_int64() || amt->is_uint64())) {
-		return reply("Choose an amount in whole euros.");
+	if (!kind) {
+		return reply("Choose what you want to pay for.");
 	}
-	if (*kind == PaddleClient::Kind::membership && dk().user->isSubscriptionActive()) {
-		return reply("Your membership is already active.");
+	const auto& user = *dk().user;
+
+	PaddleClient::Checkout checkout;
+	if (*kind == PaddleClient::Kind::seat) {
+		const i64 quantity = wholeNumber(req.if_contains("quantity"));
+		if (auto why = EliteSeat::refusal(user, quantity); !why.empty()) {
+			return reply(why);
+		}
+		checkout = PaddleClient::createTransaction(user, *kind, EliteSeat::priceEuros * 100, quantity);
+	} else {
+		if (*kind == PaddleClient::Kind::membership && user.isSubscriptionActive()) {
+			return reply("Your membership is already active.");
+		}
+		const i64 euros = wholeNumber(req.if_contains("amount"));
+		if (euros <= 0 || euros > 1'000'000) {
+			return reply("Choose an amount in whole euros.");
+		}
+		checkout = PaddleClient::createTransaction(user, *kind, euros * 100);
 	}
-	const i64 euros = amt->is_int64() ? amt->as_int64() : static_cast<i64>(amt->as_uint64());
-	if (euros <= 0 || euros > 1'000'000) {
-		return reply("Choose an amount in whole euros.");
-	}
-	auto checkout = PaddleClient::createTransaction(*dk().user, *kind, euros * 100);
 	if (!checkout.ok) {
 		return reply(checkout.error);
 	}

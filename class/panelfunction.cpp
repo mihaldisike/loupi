@@ -63,32 +63,12 @@ std::string panelHeader() {
                                 Organization
                             </a>
                             <a href="/subs">Subscriptions</a>
-                            <!--                            <a class="equi" href="/equittheK">
-                                                            {{{WHITE_LOGO}}}
-                                                            Equi
-                                                            <span class="notification-number updates">3</span>
-                                                        </a>
-                                                        <a class="digi" href="/digittheK">
-                                                            {{{DIGI_LOGO}}}
-                                                            Digi
-                                                            <span class="notification-number updates">3</span>
-                                                        </a>
-                                                        <a class="tepo" href="/tepottheK">
-                                                            {{{TEPO_LOGO}}}
-                                                            Tepo
-                                                            <span class="notification-number updates">3</span>
-                                                        </a>
-                                                        <a class="hepo" href="/hepottheK">
-                                                            {{{HEPO_LOGO}}}
-                                                            Hepo
-                                                            <span class="notification-number updates">3</span>
-                                                        </a>-->
                         </div>
                     </div>
                     <div class="side-wrapper">
                         <div class="side-title">Elite Seat</div>
                         <div class="side-menu">
-                            <a class="{{INVESTOR_ON}}" href="/investors">
+                            <a href="/enableSubscription#elite-seat">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 10h16v3H4z"/><path d="M6 13v5M18 13v5M8 10V7h8v3"/></svg>
                                 Elite Seats
                             </a>
@@ -145,13 +125,10 @@ std::string panelHeader() {
 	};
 
 	bj::object json;
-	json["DIGI_LOGO"]     = digiLogo();
-	json["TEPO_LOGO"]     = tepoLogo();
 	json["WHITE_LOGO"]    = whiteLogo();
 	json["ORG_APP_URL"]   = conf().orgAppUrl;
-	json["ORG_ON"]        = mark({"index", "", "org", "digittheK", "tepo", "hepo"});
+	json["ORG_ON"]        = mark({"index", "", "org"});
 	json["SUBS_ON"]       = mark({"subs", "enableSubscription", "checkSubscription", "userBilling"});
-	json["INVESTOR_ON"]   = mark({"investors"});
 	json["PLUS_ICON"]     = plusIcon();
 	json["WEBWINDOW"]     = webwindow();
 	json["MAIL_ICON"]     = mailIcon();
@@ -190,18 +167,6 @@ std::string mailIcon() {
 				<path d="M22,5V9L12,13,2,9V5A1,1,0,0,1,3,4H21A1,1,0,0,1,22,5ZM2,11.154V19a1,1,0,0,0,1,1H21a1,1,0,0,0,1-1V11.154l-10,4Z"/>
 </svg>
 )";
-}
-
-std::string digiLogo() {
-	return {};
-}
-
-std::string tepoLogo() {
-	return {};
-}
-
-std::string hepoLogo() {
-	return {};
 }
 
 std::string whiteLogo() {
@@ -267,30 +232,4 @@ std::string addManageUserPlus() {
 )";
 	}
 	return "";
-}
-
-std::string digiProducts() {
-
-	//foreach products make query and display details
-	return R"EOD(
-
-        <div class="content-section">
-            <div class="content-section-title">Services Available</div>
-            <ul>
-                <li class="product">
-                    <div class="products">
-                        {{{DIGI_LOGO}}}
-                        {{{Project_Name}}}Project Name
-                    </div>
-                    <span class="status">
-                        <span class="status-circle green"></span>
-                        {{{Project_Short_Description}}}Subscribed</span>
-                    <div class="button-wrapper">
-                        <a href="{{{webpage}}}"><button class="content-button open">Visit Webpage</button></a>
-                    </div>
-                </li>
-            </ul>
-        </div>
-
-)EOD";
 }

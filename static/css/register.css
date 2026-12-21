@@ -401,27 +401,6 @@ p {
     background: #ccc;
     border-radius: 5px;
 }
-a#digimodal {
-    width: fit-content;
-    padding: 10px 15px;
-    background: #ccc;
-    border-radius: 5px;
-    cursor: pointer;
-}
-
-#jointthek.greenlight {
-    background: #1E5DA5;
-    color : white;
-    border-radius: 5px;
-    text-decoration: none;
-}
-a#digimodal.greenlight {
-    background: #1E5DA5;
-    color : white;
-    border-radius: 5px;
-    text-decoration: none;
-    cursor: pointer;
-}
 
 .projects-title h3 {
     width: fit-content;

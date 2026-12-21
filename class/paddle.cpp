@@ -1,5 +1,6 @@
 #include "paddle.h"
 #include "class/ErrorCode.h"
+#include "class/eliteseat.h"
 #include "class/points.h"
 #include "class/tuser.h"
 #include "class/useraudittrail.h"
@@ -71,13 +72,17 @@ const bj::object* objectAt(const bj::object& parent, std::string_view key) {
 	return value && value->is_object() ? &value->as_object() : nullptr;
 }
 
-// The amount the member chose: unit price x quantity of each item, before tax.
-i64 chosenCents(const bj::object& transaction) {
-	auto items = transaction.if_contains("items");
+struct Ordered {
+	i64 cents    = 0; // unit price x quantity, before tax: the amount the member chose
+	i64 quantity = 0;
+};
+
+Ordered ordered(const bj::object& transaction) {
+	Ordered out;
+	auto    items = transaction.if_contains("items");
 	if (items == nullptr || !items->is_array()) {
-		return 0;
+		return out;
 	}
-	i64 total = 0;
 	for (const auto& item : items->as_array()) {
 		if (!item.is_object()) {
 			continue;
@@ -89,9 +94,11 @@ i64 chosenCents(const bj::object& transaction) {
 			continue;
 		}
 		auto qty = std::strtoll(jsonText(line.if_contains("quantity")).c_str(), nullptr, 10);
-		total += cents(unit->if_contains("amount")) * (qty > 0 ? qty : 1);
+		qty      = qty > 0 ? qty : 1;
+		out.cents += cents(unit->if_contains("amount")) * qty;
+		out.quantity += qty;
 	}
-	return total;
+	return out;
 }
 
 string customField(const bj::object& data, std::string_view key) {
@@ -190,11 +197,27 @@ void extendMembership(TUser& user, const bj::object& data) {
 }
 
 Points::Reason reasonOf(PaddleClient::Kind kind) {
-	return kind == PaddleClient::Kind::donation ? Points::Reason::donation : Points::Reason::membership;
+	switch (kind) {
+	case PaddleClient::Kind::donation:
+		return Points::Reason::donation;
+	case PaddleClient::Kind::seat:
+		return Points::Reason::seat;
+	case PaddleClient::Kind::membership:
+		break;
+	}
+	return Points::Reason::membership;
 }
 
 const string& productId(PaddleClient::Kind kind) {
-	return kind == PaddleClient::Kind::donation ? conf().paddle.donationProductId : conf().paddle.membershipProductId;
+	switch (kind) {
+	case PaddleClient::Kind::donation:
+		return conf().paddle.donationProductId;
+	case PaddleClient::Kind::seat:
+		return conf().paddle.seatProductId;
+	case PaddleClient::Kind::membership:
+		break;
+	}
+	return conf().paddle.membershipProductId;
 }
 
 const bj::object* pickSubscription(const bj::value& json, bj::object& holder) {
@@ -230,12 +253,28 @@ const bj::object* pickSubscription(const bj::value& json, bj::object& holder) {
 } // namespace
 
 PaddleClient::Range PaddleClient::range(Kind kind) {
+	switch (kind) {
+	case Kind::seat:
+		return {EliteSeat::priceEuros * 100, EliteSeat::priceEuros * 100};
+	case Kind::donation:
+		return {100, 1'000'000};
+	case Kind::membership:
+		break;
+	}
 	// Upper bound guards against typos (an extra zero); raise it if needed.
-	return kind == Kind::membership ? Range{500, 1'000'000} : Range{100, 1'000'000};
+	return {500, 1'000'000};
 }
 
 std::string_view PaddleClient::toString(Kind kind) {
-	return kind == Kind::donation ? "donation" : "membership";
+	switch (kind) {
+	case Kind::donation:
+		return "donation";
+	case Kind::seat:
+		return "seat";
+	case Kind::membership:
+		break;
+	}
+	return "membership";
 }
 
 std::optional<PaddleClient::Kind> PaddleClient::kindFrom(std::string_view text) {
@@ -244,6 +283,9 @@ std::optional<PaddleClient::Kind> PaddleClient::kindFrom(std::string_view text) 
 	}
 	if (text == "donation") {
 		return Kind::donation;
+	}
+	if (text == "seat") {
+		return Kind::seat;
 	}
 	return std::nullopt;
 }
@@ -284,7 +326,7 @@ PaddleClient::Call PaddleClient::call(const string& method, const string& path, 
 	return out;
 }
 
-PaddleClient::Checkout PaddleClient::createTransaction(const TUser& user, Kind kind, i64 amountCents) {
+PaddleClient::Checkout PaddleClient::createTransaction(const TUser& user, Kind kind, i64 amountCents, i64 quantity) {
 	Checkout out;
 	if (!ready() || productId(kind).empty()) {
 		out.error = "Online payment isn't open yet. Please check back soon.";
@@ -294,6 +336,10 @@ PaddleClient::Checkout PaddleClient::createTransaction(const TUser& user, Kind k
 	const auto limits = range(kind);
 	if (amountCents < limits.minCents || amountCents > limits.maxCents || amountCents % 100 != 0) {
 		out.error = F("Choose a whole-euro amount from €{} to €{}.", limits.minCents / 100, thousands(limits.maxCents / 100));
+		return out;
+	}
+	if (quantity < 1 || (kind != Kind::seat && quantity != 1)) {
+		out.error = "Choose how many you want.";
 		return out;
 	}
 	const auto euros = amountCents / 100;
@@ -306,13 +352,17 @@ PaddleClient::Checkout PaddleClient::createTransaction(const TUser& user, Kind k
 		price["description"]   = F("Loupi Club membership, €{} a month", euros);
 		price["name"]          = F("Membership €{}/month", euros);
 		price["billing_cycle"] = bj::object{{"interval", "month"}, {"frequency", 1}};
+	} else if (kind == Kind::seat) {
+		price["description"] = F("Elite Seat in the Loupi Club, €{}", thousands(euros));
+		price["name"]        = "Elite Seat";
+		price["quantity"]    = bj::object{{"minimum", 1}, {"maximum", EliteSeat::maxPerOrder}};
 	} else {
 		price["description"] = F("Donation to the Loupi Club, €{}", euros);
 		price["name"]        = F("Donation €{}", euros);
 	}
 
 	bj::object body;
-	body["items"]           = bj::array{bj::object{{"quantity", 1}, {"price", std::move(price)}}};
+	body["items"]           = bj::array{bj::object{{"quantity", quantity}, {"price", std::move(price)}}};
 	body["currency_code"]   = "EUR";
 	body["collection_mode"] = "automatic";
 	body["custom_data"]     = bj::object{{"club", "loupi"}, {"userId", std::to_string(user.getId())}, {"kind", toString(kind)}};
@@ -486,10 +536,15 @@ void PaddleClient::apply(const string& event, const bj::object& data) {
 
 	// transaction.paid and transaction.completed both arrive; the ref makes the second a no-op.
 	auto txn = jsonText(data.if_contains("id"));
-	if (paid && kind && txn.rfind("txn_", 0) == 0) {
-		const i64 points = chosenCents(data) / 100 * pointsPerEuro;
-		Points::award(user.getId(), points, reasonOf(*kind), txn + ":" + string(toString(*kind)));
+	if (!paid || !kind || txn.rfind("txn_", 0) != 0) {
+		return;
 	}
+	const auto order = ordered(data);
+	if (*kind == Kind::seat) {
+		EliteSeat::recordPaid(user.getId(), order.quantity, txn); // seats + bonus points
+		return;
+	}
+	Points::award(user.getId(), order.cents / 100 * pointsPerEuro, reasonOf(*kind), txn + ":" + string(toString(*kind)));
 }
 
 bool PaddleClient::signatureOk(const PMFCGI& status) {

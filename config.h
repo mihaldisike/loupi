@@ -60,6 +60,7 @@ struct PaddleConf {
 	// Products from Paddle > Catalog. Prices are built per order (member-chosen amount).
 	std::string membershipProductId;
 	std::string donationProductId;
+	std::string seatProductId;
 	// Server key from Paddle > Developer tools > Authentication. Never sent to the browser.
 	std::string apiKey;
 	// Verifies the Paddle-Signature header on the webhook.
@@ -92,7 +93,7 @@ class Config {
 
 	std::string stripeKey;
 	PaddleConf  paddle;
-	// Member app that shares the club's company switcher.
+	// Org app the member panel links to.
 	std::string orgAppUrl;
 
 	u32 userSessionTTL = 3600 * 24 * 31; //31 days

@@ -14,41 +14,6 @@
             <div class="info-visa"><strong>Exp date </strong> <br> 05/22</div>
         </div>
 
-        <div class="subscription-list">
-            <span class="heading"> Projects Subscribed </span>
-            <div class="subscription-single">
-                <span class="product-name">Equi</span>
-                <span class="product-price">$25,00</span>
-            </div>
-            <div class="subscription-single">
-                <span class="product-name">Digi</span>
-                <span class="product-price">Free</span>
-            </div>
-        </div>
-
-        <div class="column-circle">
-            <div class="col-chart">
-                <div class="chart-container">
-                    <div class="chart" id="chart"></div>
-                    <div class="center-text" id="totalAmount">$0</div>
-                </div>
-            </div>
-
-            <div class="col-chart-details">
-
-                <span class="chart-title">Finances Overview</span>
-
-                <div class="chart-data">
-                    <div class="product">diamoni - Hepo</div>
-                    <div class="amount">$300</div>
-                </div>
-                <div class="chart-data">
-                    <div class="product">diamoni - Hepo</div>
-                    <div class="amount">$300</div>
-                </div>
-            </div>
-
-        </div>
     </div>
 
 </div>
@@ -173,44 +138,4 @@
 
     });
 
-</script>
-
-<script>
-    // Project amounts
-    const amounts = [2592, 1296, 1296, 150];
-
-    // Calculate the total amount
-    const totalAmount = amounts.reduce((acc, amount) => acc + amount, 0);
-
-    // Set the total amount in the center
-    document.getElementById('totalAmount').textContent = `$${totalAmount.toLocaleString()}`;
-
-    // Calculate the degrees for each category
-    let currentAngle = 0;
-    const segments = amounts.map(amount => {
-        const segmentAngle = (amount / totalAmount) * 360;
-        const segment = {
-            color: '',
-            start: currentAngle,
-            end: currentAngle + segmentAngle
-        };
-        currentAngle += segmentAngle;
-        return segment;
-    });
-
-    // Define colors for each segment
-    const colors = ['#85c1e9', '#af7ac5', '#eb984e', '#f1948a'];
-
-    // Apply the colors to the segments
-    segments.forEach((segment, index) => {
-        segment.color = colors[index];
-    });
-
-    // Generate the conic-gradient CSS value
-    const conicGradient = segments.map(segment =>
-            `${segment.color} ${segment.start}deg ${segment.end}deg`
-    ).join(', ');
-
-    // Apply the gradient to the chart
-    document.getElementById('chart').style.background = `conic-gradient(${conicGradient})`;
 </script>

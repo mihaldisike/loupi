@@ -17,8 +17,8 @@ class Payload;
  *
  *   PageView("userPending", PageView::Chrome::gate).render(payload);
  *
- *   PageView page("company", PageView::Chrome::panel);
- *   page.set("COMPANY_NAME", name).render(payload);
+ *   PageView page("userProfile", PageView::Chrome::panel);
+ *   page.set("POINTS", points).render(payload);
  */
 class PageView {
       public:

@@ -23,13 +23,15 @@ class Payload;
  *   // browser: Paddle.Checkout.open({ transactionId: co.transactionId })
  *
  * The webhook tells purchases apart by custom_data.kind, so a donation never
- * extends membership, and every paid transaction awards points once.
+ * extends membership, seats are recorded only once paid, and every paid
+ * transaction awards points once.
  */
 class PaddleClient {
       public:
 	enum class Kind {
 		membership, // recurring monthly, member-chosen amount
-		donation    // one-time, member-chosen amount
+		donation,   // one-time, member-chosen amount
+		seat        // one-time, EliteSeat::priceEuros x quantity
 	};
 
 	// Whole-euro limits for a member-chosen amount, in cents.
@@ -59,7 +61,8 @@ class PaddleClient {
 	static bool                    ready(); // client token and API key are set
 
 	static Call     call(const std::string& method, const std::string& path, const std::string& body);
-	static Checkout createTransaction(const TUser& user, Kind kind, i64 amountCents);
+	// amountCents is the unit price; seats are the only kind sold in quantity.
+	static Checkout createTransaction(const TUser& user, Kind kind, i64 amountCents, i64 quantity = 1);
 
 	// Membership state, kept on the user row.
 	static bool               manages(const TUser& user);

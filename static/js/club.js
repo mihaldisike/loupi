@@ -84,29 +84,38 @@
         }
     }
 
-    // Amount chooser built from data-* on a [data-amount-picker] placeholder:
-    // preset buttons (data-presets="5,10,100") plus a whole-euro custom field.
+    // Whole-number chooser built from data-* on a [data-amount-picker] placeholder:
+    // preset buttons (data-presets="5,10,100") plus a custom field.
+    //   data-min / data-max   allowed range (max optional)
+    //   data-prefix           shown before each preset, "€" by default ("" for counts)
+    //   data-note             fixed note under each preset, or
+    //   data-each             unit price: the note shows the preset's total in euros
     class AmountPicker {
         constructor(el) {
             this.min = Number(el.dataset.min || 1);
+            this.max = el.dataset.max ? Number(el.dataset.max) : Infinity;
             this.value = null;
+            const prefix = el.dataset.prefix === undefined ? "€" : el.dataset.prefix;
+            this.prefix = prefix;
+            const each = Number(String(el.dataset.each || "").replace(/,/g, ""));
+            const noteFor = (n) => (each > 0 ? "€" + (n * each).toLocaleString("en-GB") : el.dataset.note || "");
 
             const group = document.createElement("div");
             group.className = "gpt-plans gpt-plans-3";
             group.setAttribute("role", "group");
             group.setAttribute("aria-label", el.dataset.label || "Amount");
-            this.presets = (el.dataset.presets || "").split(",").map(Number).filter((n) => n > 0).map((euros) => {
+            this.presets = (el.dataset.presets || "").split(",").map(Number).filter((n) => n > 0 && n <= this.max).map((n) => {
                 const button = document.createElement("button");
                 button.type = "button";
                 button.className = "gpt-plan";
-                button.dataset.amount = String(euros);
+                button.dataset.amount = String(n);
                 button.setAttribute("aria-pressed", "false");
                 const price = document.createElement("span");
                 price.className = "gpt-plan-price";
-                price.textContent = "€" + euros;
+                price.textContent = prefix + n;
                 const note = document.createElement("span");
                 note.className = "gpt-plan-note";
-                note.textContent = el.dataset.note || "";
+                note.textContent = noteFor(n);
                 button.append(price, note);
                 button.addEventListener("click", () => this.choose(button));
                 group.append(button);
@@ -117,7 +126,10 @@
             label.className = "gpt-amount";
             label.textContent = el.dataset.customLabel || "Other amount";
             this.custom = document.createElement("input");
-            Object.assign(this.custom, { type: "number", min: String(this.min), step: "1", inputMode: "numeric", placeholder: "€" });
+            Object.assign(this.custom, { type: "number", min: String(this.min), step: "1", inputMode: "numeric", placeholder: prefix || "#" });
+            if (Number.isFinite(this.max)) {
+                this.custom.max = String(this.max);
+            }
             this.custom.addEventListener("input", () => this.choose(null));
             label.append(this.custom);
 
@@ -137,7 +149,15 @@
         }
 
         valid(amount) {
-            return Number.isInteger(amount) && amount >= this.min;
+            return Number.isInteger(amount) && amount >= this.min && amount <= this.max;
+        }
+
+        // What to tell the member when valid() fails.
+        rule() {
+            const unit = this.prefix === "" ? "" : "€";
+            return Number.isFinite(this.max)
+                ? "Choose a whole number from " + unit + this.min + " to " + unit + this.max + "."
+                : "Choose an amount of at least " + unit + this.min + ", in whole euros.";
         }
 
         disable() {
@@ -160,6 +180,8 @@
                 // Each form reports next to its own button.
                 const order = {
                     kind: form.dataset.pay,
+                    field: form.dataset.field || "amount",
+                    thanks: form.dataset.thanks || "Thank you.",
                     picker: new AmountPicker(form.querySelector("[data-amount-picker]")),
                     submit: form.querySelector("[type=submit]"),
                     notice: new Notice(form.querySelector("[data-notice]"))
@@ -202,12 +224,12 @@
         async pay(order) {
             const amount = order.picker.amount();
             if (!order.picker.valid(amount)) {
-                order.notice.show("Choose an amount of at least €" + order.picker.min + ", in whole euros.", "error");
+                order.notice.show(order.picker.rule(), "error");
                 return;
             }
             order.notice.hide();
             try {
-                const reply = await this.busy(order.submit, "Opening…", () => Api.json("/ajax/paddleTransaction", { kind: order.kind, amount }));
+                const reply = await this.busy(order.submit, "Opening…", () => Api.json("/ajax/paddleTransaction", { kind: order.kind, [order.field]: amount }));
                 if (!reply.ok) {
                     throw new Error(reply.error || "Payment couldn't start. Please try again.");
                 }
@@ -225,7 +247,7 @@
                 return;
             }
             global.Paddle.Checkout.close();
-            this.order.notice.show("Thank you for your donation. Your points will appear in your account shortly.", "ok");
+            this.order.notice.show(this.order.thanks, "ok");
         }
     }
 

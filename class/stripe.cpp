@@ -1,5 +1,6 @@
 #include "stripe.h"
 #include "class/datakart.h"
+#include "class/eliteseat.h"
 #include "class/pageview.h"
 #include "class/paddle.h"
 #include "class/tuser.h"
@@ -26,152 +27,9 @@
 using namespace std;
 extern DB* mainDB;
 
-namespace {
-
-const int investorTotal = 100000;
-const int investorPrice = 1000;
-const char* investorFile = "/srv/www/loupi/content/loom-private/investor-spaces.json";
-
-string htmlEscape(string_view in) {
-	string out;
-	for (char ch : in) {
-		switch (ch) {
-		case '&':
-			out += "&amp;";
-			break;
-		case '<':
-			out += "&lt;";
-			break;
-		case '>':
-			out += "&gt;";
-			break;
-		default:
-			out += ch;
-			break;
-		}
-	}
-	return out;
-}
-
-struct InvestorBook {
-	bj::array holders;
-	int       left = investorTotal;
-};
-
-InvestorBook loadInvestorSpaces() {
-	InvestorBook book;
-	ifstream     in(investorFile);
-	if (!in) {
-		return book;
-	}
-	string raw((istreambuf_iterator<char>(in)), istreambuf_iterator<char>());
-	bj::value value;
-	try {
-		value = bj::parse(raw);
-	} catch (const std::exception&) {
-		return book;
-	}
-	if (!value.is_object()) {
-		return book;
-	}
-	if (auto holders = value.as_object().if_contains("holders"); holders && holders->is_array()) {
-		book.holders = holders->as_array();
-	}
-	int sold = static_cast<int>(book.holders.size());
-	if (sold > investorTotal) {
-		sold = investorTotal;
-	}
-	book.left = investorTotal - sold;
-	return book;
-}
-
-string investorNote(const InvestorBook& book) {
-	return "There are " + thousands(investorTotal) + " Elite Seats. The minimum is €" + thousands(investorPrice) + " per seat. You have to be a subscriber to buy one. " + thousands(book.left) + " seats left.";
-}
-
-bool saveInvestorSpaces(const bj::array& holders) {
-	string json = "{\n  \"total\": " + to_string(investorTotal) + ",\n  \"priceEuros\": " + to_string(investorPrice) + ",\n  \"holders\": [\n";
-	bool   first = true;
-	for (auto& holder : holders) {
-		if (!holder.is_object()) {
-			continue;
-		}
-		auto id = jsonText(holder.as_object().if_contains("userId"));
-		auto at = jsonText(holder.as_object().if_contains("at"));
-		if (id.empty() || at.empty()) {
-			continue;
-		}
-		if (!first) {
-			json += ",\n";
-		}
-		first = false;
-		json += "    {\"userId\": " + id + ", \"at\": \"" + at + "\"}";
-	}
-	json += "\n  ]\n}\n";
-	string   temp = string(investorFile) + ".tmp";
-	ofstream file(temp, ios::trunc);
-	if (!file) {
-		return false;
-	}
-	file << json;
-	file.close();
-	if (std::rename(temp.c_str(), investorFile) != 0) {
-		std::remove(temp.c_str());
-		return false;
-	}
-	return true;
-}
-
-bool recordInvestorSpace(u64 userId, string& error) {
-	auto book = loadInvestorSpaces();
-	if (book.left <= 0) {
-		error = "No Elite Seats left.";
-		return false;
-	}
-	bj::object holder;
-	holder["userId"] = userId;
-	holder["at"]     = QDateTime::currentDateTimeUtc().toString(Qt::ISODate).toStdString();
-	book.holders.push_back(bj::value(holder));
-	if (!saveInvestorSpaces(book.holders)) {
-		error = "The space list could not be saved.";
-		return false;
-	}
-	return true;
-}
-
-string investorBuy(bool subscriber, int left, const string& error) {
-	string html;
-	if (!error.empty()) {
-		html += "<p class=\"paddle-note\">" + htmlEscape(error) + "</p>";
-	}
-	if (!subscriber || left <= 0) {
-		return html;
-	}
-	html += "<form method=\"post\" action=\"/enableSubscription\">";
-	html += "<input type=\"hidden\" name=\"op\" value=\"buy_space\">";
-	html += "<button type=\"submit\" class=\"fade-button button\">Buy an Elite Seat — from €1,000</button>";
-	html += "</form>";
-	return html;
-}
-
-} // namespace
-
 void enableSubscription(PMFCGI& status, Payload& payload) {
+	(void)status;
 	payload.setStandardHeaders();
-	string buyError;
-	if (auto op = status.post.get("op"); op && op.val->trimmed() == "buy_space") {
-		if (!dk().user->isSubscriptionActive()) {
-			buyError = "You have to be a subscriber to buy an Elite Seat.";
-		} else {
-			string saved;
-			if (recordInvestorSpace(dk().user->getId(), saved)) {
-				payload.redirect("/enableSubscription");
-				return;
-			}
-			buyError = saved;
-		}
-	}
-	auto book       = loadInvestorSpaces();
 	bool subscriber = dk().user->isSubscriptionActive();
 	if (!subscriber && dk().user->getStripeCustomerId().empty()) {
 		Stripe s;
@@ -181,19 +39,17 @@ void enableSubscription(PMFCGI& status, Payload& payload) {
 		userAuditTrail("subscriber opened the payment page", ErrorCode::ok);
 	}
 
-	PageView("enableSubscription", PageView::Chrome::gate)
-	    .set("SUBSCRIBED", subscriber)
+	PageView page("enableSubscription", PageView::Chrome::gate);
+	page.set("SUBSCRIBED", subscriber)
 	    .set("USER_EMAIL", dk().user->getEmail().toStdString())
-	    .set("USER_ID", std::to_string(dk().user->getId()))
 	    .set("PADDLE_CLIENT_TOKEN", conf().paddle.clientToken)
 	    .set("PADDLE_ENV", conf().paddle.environment)
 	    .set("PADDLE_READY", PaddleClient::ready())
 	    .set("MEMBERSHIP_MIN", PaddleClient::range(PaddleClient::Kind::membership).minCents / 100)
 	    .set("DONATION_MIN", PaddleClient::range(PaddleClient::Kind::donation).minCents / 100)
-	    .set("AMOUNT_PRESETS", "5,10,100")
-	    .set("INVESTOR_NOTE", investorNote(book))
-	    .set("INVESTOR_BUY", investorBuy(subscriber, book.left, buyError))
-	    .render(payload);
+	    .set("AMOUNT_PRESETS", "5,10,100");
+	EliteSeat::describe(page, *dk().user);
+	page.render(payload);
 }
 
 string Stripe::stripeCustomerIdFetch(const TUser* user) {
