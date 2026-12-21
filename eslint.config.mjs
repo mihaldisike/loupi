@@ -9,6 +9,7 @@ export default tseslint.config(
       "**/dist/**",
       "content/**",
       "packages/editor/vendor/**",
+      "apps/member-app/**",
     ],
   },
   ...tseslint.configs.recommended,

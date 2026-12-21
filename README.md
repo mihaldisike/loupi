@@ -14,7 +14,7 @@ The live names are nginx. It forwards them to three production processes that sy
 | Org | http://loupiorg.local | `loupi-org` on 127.0.0.1:3001 |
 | Editor | http://loupibuilder.local | `loupi-admin` on 127.0.0.1:3100 |
 
-Nginx config: `deploy/nginx/loupi.conf`. Service files: `deploy/systemd/`. Shared settings, including the publish token, live in `/etc/loupi/loupi.env`. The C++ applications stay in their own projects and are reached at `http://app.loupiclub.local` and `http://app.loupiorg.local`.
+Nginx config: `deploy/nginx/loupi.conf`. Service files: `deploy/systemd/`. Shared settings, including the publish token, live in `/etc/loupi/loupi.env`. The club member app (C++/Qt) lives in `apps/member-app` and is served at `http://app.loupiclub.local`; `/srv/www/loupiclub` is a link to it, so its service and nginx paths are unchanged. Build it with `make -j$(nproc)` in `apps/member-app/build` (it needs the rbk library at `/srv/www/diter/rbk`). The org app is a separate project at `http://app.loupiorg.local`.
 
 `pnpm dev` is only for working on the code. It uses the same ports, so stop the three services first.
 
