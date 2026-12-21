@@ -1657,7 +1657,8 @@ html[data-theme="light"] {
 
 .entrance-garden,
 .entrance .door-opening {
-    background: url("../img/garden.jpg") center / cover no-repeat fixed;
+    /* Anchored left so narrow screens keep the sea view. */
+    background: url("../img/garden.jpg") 22% center / cover no-repeat fixed;
 }
 
 .entrance-wall {
