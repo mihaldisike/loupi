@@ -169,11 +169,6 @@
                 ? "Choose a whole number from " + unit + this.min + " to " + unit + this.max + "."
                 : "Choose an amount of at least " + unit + this.min + ", in whole euros.";
         }
-
-        disable() {
-            this.presets.forEach((b) => (b.disabled = true));
-            this.custom.disabled = true;
-        }
     }
 
     // Payment page: each [data-pay] form asks the server for a Paddle
@@ -197,7 +192,7 @@
                     notice: new Notice(form.querySelector("[data-notice]"))
                 };
                 if (!ready) {
-                    order.picker.disable();
+                    // Choosing an amount stays possible; only paying waits.
                     order.submit.disabled = true;
                     order.notice.show("Online payment isn't open yet. Please check back soon.", "info");
                     return;

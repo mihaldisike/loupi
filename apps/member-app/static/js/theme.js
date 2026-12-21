@@ -2,9 +2,8 @@
  * Light / dark theme for every page. Loaded in <head> (default_header.html)
  * so the right theme is applied before first paint.
  *
- * - One saved choice: localStorage "loupi-theme".
- * - Sets both markers the stylesheets use: html[data-theme] (gpt.css) and
- *   html.light-mode (interface.css).
+ * - Light unless the visitor saved "dark" (localStorage "loupi-theme").
+ * - Sets html[data-theme] (gpt.css) and html.light-mode.
  * - Any element with data-theme-toggle switches the theme. Pages without one
  *   (the sign-up pages) get a floating toggle in the corner dock.
  * - Floating buttons (theme toggle, .role-switch) share one .corner-dock so
@@ -25,9 +24,9 @@
     class Theme {
         static saved() {
             try {
-                return localStorage.getItem(KEY) === "light" ? "light" : "dark";
+                return localStorage.getItem(KEY) === "dark" ? "dark" : "light";
             } catch (e) {
-                return "dark";
+                return "light";
             }
         }
 
