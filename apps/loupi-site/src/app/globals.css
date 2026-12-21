@@ -75,14 +75,6 @@ body {
   color: var(--rich);
 }
 
-.loom-access-heading {
-  margin: 3.5rem 0 0;
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-}
-
 .loom-band {
   margin-top: 2.25rem;
   padding-top: 1.1rem;
@@ -253,4 +245,215 @@ body {
     min-height: 28rem;
     padding: 5rem 1.25rem 1.75rem;
   }
+}
+
+/* Section page order builder: pick one of each, the goal adds up, Core shows the combined reach. */
+.loom-builder {
+  --section: var(--loom-accent);
+  --section-line: var(--line);
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2.25rem;
+}
+
+@media (min-width: 900px) {
+  .loom-builder {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: start;
+  }
+
+  .loom-goal {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+
+.loom-builder-picks {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.loom-choice-group {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.loom-choice-group legend {
+  display: grid;
+  gap: 0.2rem;
+  margin-bottom: 0.9rem;
+  padding: 0;
+}
+
+.loom-choice-title {
+  font-size: 1.6rem;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+
+.loom-choice-text {
+  color: var(--muted);
+}
+
+.loom-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.loom-choice {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+  background: var(--card);
+  padding: 1.1rem 0.75rem 1rem;
+  cursor: pointer;
+  text-align: center;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.loom-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loom-choice:has(input:checked) {
+  border: 2px solid var(--section-line);
+  background: color-mix(in srgb, var(--section) 14%, var(--card));
+  padding: calc(1.1rem - 1px) calc(0.75rem - 1px) calc(1rem - 1px);
+}
+
+.loom-choice:has(input:focus-visible) {
+  outline: 2px solid var(--section);
+  outline-offset: 2px;
+}
+
+.loom-choice-icon {
+  color: color-mix(in srgb, var(--section) 75%, var(--ink));
+}
+
+.loom-choice-icon svg {
+  width: 3rem;
+  height: 3rem;
+}
+
+.loom-choice strong {
+  font-size: 1.1rem;
+  font-weight: 560;
+}
+
+.loom-choice-points {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.loom-goal {
+  display: grid;
+  gap: 0.75rem;
+  border: 2px solid var(--section-line);
+  border-radius: 1.4rem;
+  background: color-mix(in srgb, var(--section) 8%, var(--card));
+  padding: 1.25rem;
+}
+
+.loom-goal-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.loom-goal-total {
+  margin: 0;
+  font-size: 2.1rem;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.loom-goal-lines {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+}
+
+.loom-goal-lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.loom-goal-hint,
+.loom-core-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.loom-core {
+  display: grid;
+  gap: 0.6rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.9rem;
+}
+
+.loom-core-bar {
+  height: 0.55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.loom-core-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #b8923a;
+  transition: width 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.loom-core-perks {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loom-core-perks li {
+  display: grid;
+  gap: 0.1rem;
+  border-left: 2px solid var(--line);
+  padding-left: 0.7rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.loom-core-perks li[data-reached] {
+  border-left-color: #b8923a;
+  color: var(--ink);
+}
+
+.loom-core-points {
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.loom-goal .loom-pill {
+  justify-content: center;
 }

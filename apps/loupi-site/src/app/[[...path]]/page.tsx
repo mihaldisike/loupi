@@ -2,7 +2,10 @@ import { assertPagePath, LoomError, type SiteConfig } from "@loom/core";
 import { LoupiMark, mapBlocks, ProductIcon, RenderBlocks, sectionBlockTypes, slideLinks, usesBlock, type BlockRenderContext, type SlideLink } from "@loom/blocks";
 import {
   applicationOrigin,
+  clubSections,
+  corePerks,
   createLoupiLoom,
+  findSection,
   eliteSeatNote,
   groupProducts,
   readCatalog,
@@ -10,12 +13,14 @@ import {
   readVariables,
   resolveRequestedSite,
   splitSummary,
+  type ClubSection,
   type Project,
   type SectionGroup,
 } from "@loupi/shared";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache, type CSSProperties, type ReactNode } from "react";
+import { GoalBuilder } from "../../goal-builder";
 import { SlideNav } from "../../slide-nav";
 
 export const dynamic = "force-dynamic";
@@ -61,14 +66,20 @@ const loadPage = cache(async (props: PageProps) => {
   return { ...request, page: record?.document ?? null, pages };
 });
 
-function isProjectsPage(request: PageRequest): boolean {
-  return request.site.id === "loupiorg" && request.pagePath === "projects";
+/** Org pages built from data rather than content files: the Projects list and one page per section. */
+function orgPage(request: PageRequest): { kind: "projects" } | { kind: "section"; section: ClubSection } | null {
+  if (request.site.id !== "loupiorg") return null;
+  if (request.pagePath === "projects") return { kind: "projects" };
+  const section = findSection(request.pagePath);
+  return section ? { kind: "section", section } : null;
 }
 
 export async function generateMetadata(props: PageProps) {
   try {
     const request = await readRequest(props);
-    if (isProjectsPage(request)) return { title: "Projects", description: "Every project of Loupi Org." };
+    const built = orgPage(request);
+    if (built?.kind === "projects") return { title: "Projects", description: "Every project of Loupi Org." };
+    if (built?.kind === "section") return { title: built.section.name, description: built.section.text };
     const { site, page } = await loadPage(props);
     if (!page) return { title: "Not found" };
     if (site.id === "loupiorg") return { title: "Loupi Org", description: "The public site of Loupi Org." };
@@ -86,8 +97,6 @@ function pageHref(path: string, siteQuery?: string): string {
 
 function menuLabel(path: string, title: string): string {
   if (path === "") return "Home";
-  if (path === "join") return "Why join us";
-  if (path === "pricing") return "Pricing";
   if (path === "projects") return "Projects";
   return title;
 }
@@ -119,8 +128,10 @@ function SiteChrome({
     if (right.path === "") return 1;
     return left.title.localeCompare(right.title);
   });
-  if (site.id === "loupiorg" && !menu.some((item) => item.path === "projects")) {
-    menu.push({ path: "projects", title: "Projects" });
+  if (site.id === "loupiorg") {
+    for (const item of [{ path: "projects", title: "Projects" }, ...clubSections.map((section) => ({ path: section.key, title: section.name }))]) {
+      if (!menu.some((existing) => existing.path === item.path)) menu.push(item);
+    }
   }
   const appOrigin = applicationOrigin(site.id);
   const barAction = site.id === "loupiclub"
@@ -210,30 +221,15 @@ function sectionProps(products: readonly Project[]) {
   return { sections: sections.map(payload), core: payload(core) };
 }
 
-function Catalog({
-  projects,
-  showMilestones,
-  mode,
-}: {
-  projects: readonly Project[];
-  showMilestones: boolean;
-  mode: "club" | "org";
-}) {
+function Catalog({ projects, showMilestones }: { projects: readonly Project[]; showMilestones: boolean }) {
   const { sections, core, spare } = groupProducts(projects);
   const bands = [...sections, core, ...(spare.length > 0 ? [{ section: { ...core.section, name: "Also on the list", text: "" }, products: spare }] : [])];
   return (
     <>
-      {mode === "club" ? (
-        <>
-          <p className="loom-lead">An active subscription opens the rest of the organisation.</p>
-          <h2 className="loom-access-heading">The organisation</h2>
-        </>
-      ) : (
-        <p className="loom-lead">Three projects, Technology, Life, and Camper, each running its own products with direct partners, on top of the core products everyone needs.</p>
-      )}
+      <p className="loom-lead">Three projects, Technology, Life, and Camper, each running its own products with direct partners, on top of the core products everyone needs.</p>
       {bands.map(({ section, products }) => (
         <section key={section.name} className="loom-band" style={{ borderTopColor: section.color }}>
-          <h2>{section.name}</h2>
+          <h2>{findSection(section.key) ? <a href={`/${section.key}`}>{section.name}</a> : section.name}</h2>
           {section.text ? <p className="loom-band-text">{section.text}</p> : null}
           <div className="loom-entries">
             {products.map((project) => (
@@ -246,6 +242,40 @@ function Catalog({
   );
 }
 
+function SectionPage({ section, products }: { section: ClubSection; products: readonly Project[] }) {
+  const listed = groupProducts(products).sections.find((group) => group.section.key === section.key)?.products ?? [];
+  const club = applicationOrigin("loupiclub");
+  const groups = (section.choices ?? []).map((group) => ({
+    key: group.key,
+    name: group.name,
+    text: group.text,
+    options: group.options.map((option) => ({ key: option.key, name: option.name, points: option.points, icon: <ProductIcon id={option.icon} /> })),
+  }));
+  return (
+    <div className="loom-project-page">
+      <h1>{section.name}</h1>
+      <p className="loom-lead">{section.text}</p>
+      {groups.length > 0 ? (
+        <GoalBuilder
+          sectionName={section.name}
+          sectionStyle={{ "--section": section.color, "--section-line": section.line } as CSSProperties}
+          groups={groups}
+          perks={[...corePerks]}
+          joinHref={club ? `${club}/register` : null}
+        />
+      ) : null}
+      <section className="loom-band" style={{ borderTopColor: section.color }}>
+        <h2>Products</h2>
+        <div className="loom-entries">
+          {listed.map((product) => (
+            <Entry key={product.id} id={product.id} name={product.name} text={splitSummary(product.summary).text} />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function PageFrame({
   site,
   pagePath,
@@ -253,13 +283,11 @@ function PageFrame({
   pages,
   siteQuery,
   orgProducts,
-  showCatalog,
   placeValues,
   seatNote,
 }: Awaited<ReturnType<typeof loadPage>> & {
   page: NonNullable<Awaited<ReturnType<typeof loadPage>>["page"]>;
   orgProducts: readonly Project[] | null;
-  showCatalog: boolean;
   placeValues: Record<string, string>;
   seatNote: string | null;
 }) {
@@ -285,7 +313,6 @@ function PageFrame({
           placeValues,
         }}
       />
-      {showCatalog && orgProducts ? <Catalog projects={orgProducts} showMilestones={false} mode="club" /> : null}
     </SiteChrome>
   );
 }
@@ -293,15 +320,20 @@ function PageFrame({
 export default async function PublicPage(props: PageProps) {
   try {
     const request = await readRequest(props);
-    if (isProjectsPage(request)) {
+    const built = orgPage(request);
+    if (built) {
       const loom = createLoupiLoom({ readOnly: true });
       const [catalog, pages] = await Promise.all([readCatalog(request.site.id), loom.listPublished(request.site.id)]);
       return (
-        <SiteChrome site={request.site} pagePath="projects" pages={pages} siteQuery={request.siteQuery} language={request.site.defaultLanguage}>
-          <div className="loom-project-page">
-            <h1>Projects</h1>
-            <Catalog projects={catalog.projects} showMilestones mode="org" />
-          </div>
+        <SiteChrome site={request.site} pagePath={request.pagePath} pages={pages} siteQuery={request.siteQuery} language={request.site.defaultLanguage}>
+          {built.kind === "projects" ? (
+            <div className="loom-project-page">
+              <h1>Projects</h1>
+              <Catalog projects={catalog.projects} showMilestones />
+            </div>
+          ) : (
+            <SectionPage section={built.section} products={catalog.projects} />
+          )}
         </SiteChrome>
       );
     }
@@ -309,9 +341,8 @@ export default async function PublicPage(props: PageProps) {
     if (!loaded.page) notFound();
     const blocks = loaded.page.content.blocks;
     const seatNote = usesBlock(blocks, "price-tabs") ? eliteSeatNote(await readEliteSeats()) : null;
-    const showCatalog = loaded.site.id === "loupiclub" && loaded.pagePath === "join";
     const [catalog, variables, cookieStore] = await Promise.all([
-      showCatalog || sectionBlockTypes.some((type) => usesBlock(blocks, type)) ? readCatalog("loupiorg") : Promise.resolve(null),
+      sectionBlockTypes.some((type) => usesBlock(blocks, type)) ? readCatalog("loupiorg") : Promise.resolve(null),
       readVariables(loaded.site.id),
       cookies(),
     ]);
@@ -323,7 +354,7 @@ export default async function PublicPage(props: PageProps) {
         if (match) placeValues[item.key] = match.text;
       }
     }
-    return <PageFrame {...loaded} page={loaded.page} orgProducts={catalog?.projects ?? null} showCatalog={showCatalog} placeValues={placeValues} seatNote={seatNote} />;
+    return <PageFrame {...loaded} page={loaded.page} orgProducts={catalog?.projects ?? null} placeValues={placeValues} seatNote={seatNote} />;
   } catch (error) {
     if (error instanceof LoomError) notFound();
     throw error;

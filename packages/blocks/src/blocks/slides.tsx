@@ -243,7 +243,7 @@ export const fillMeters: BlockDefinition = {
     },
   },
   defaultProps: { unit: "points", items: [] },
-  /** With injected `sections`, names, colours and products come from them; `items` keep the example fill by position. */
+  /** With injected `sections`, names, colours and product icons (inside the tank) come from them; `items` keep the example fill by position. */
   render(props, _slots, context) {
     const examples = asRecords(props.items);
     const sections = asRecords(props.sections);
@@ -251,7 +251,7 @@ export const fillMeters: BlockDefinition = {
       sections.length > 0
         ? sections.map((section, index) => ({
             ...section,
-            text: productsOf(section).map((product) => recordString(product, "name")).join(", "),
+            text: "",
             points: examples[index]?.points ?? 0,
             goal: examples[index]?.goal ?? 100,
           }))
@@ -266,11 +266,21 @@ export const fillMeters: BlockDefinition = {
           const fill = `${Math.round((points / goal) * 100)}%`;
           return (
             <figure key={`${recordString(item, "name")}-${index}`} className="loom-meter" {...reveal(index + 3, sectionStyle(item))}>
-              <div className="loom-meter-glass" role="img" aria-label={`${points} of ${goal} ${unit}`}>
+              <div className="loom-meter-glass" role="group" aria-label={`${points} of ${goal} ${unit}`}>
                 <span className="loom-meter-fill" style={{ "--fill": fill } as CSSProperties} />
                 <span className="loom-meter-goal">
                   {goal.toLocaleString("en")} {unit}
                 </span>
+                {productsOf(item).length > 0 ? (
+                  <ul className="loom-meter-products">
+                    {productsOf(item).map((product, productIndex) => (
+                      <li key={`${recordString(product, "name")}-${productIndex}`} title={recordString(product, "name")}>
+                        <ProductIcon id={recordString(product, "icon")} />
+                        <span className="sr-only">{recordString(product, "name")}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
               <figcaption>
                 <strong style={headingStyle(context)}>{recordString(item, "name")}</strong>
