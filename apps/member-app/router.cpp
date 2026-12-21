@@ -164,7 +164,7 @@ bool whitelistedResources(PMFCGI& status, Payload& payload) {
 	}
 	{
 		//we can also whitelist entire folder
-		static const vector<QString> folders = {"js/", "css/", "img/", "stripe/"};
+		static const vector<QString> folders = {"js/", "css/", "img/"};
 		for (auto& folder : folders) {
 			if (status.url.path.startsWith(folder)) {
 				return true;
