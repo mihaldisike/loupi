@@ -1,6 +1,7 @@
 import type { JsonValue } from "@loom/core";
 import { headingStyle, pill } from "../chrome";
 import { Hint } from "../hint";
+import { TabSwitch, tabGroup } from "../tabs";
 import type { BlockDefinition } from "../types";
 import { asRecords, asString, recordString, safeHref, safeImageSrc } from "../value";
 
@@ -276,22 +277,12 @@ export const priceTabs: BlockDefinition = {
     const donateLabel = asString(props.donateLabel);
     const donateHref = safeHref(asString(props.donateHref));
     if (tabs.length === 0) return context.editing ? <Hint>Add an amount. Each tab is the same membership.</Hint> : null;
-    const group = `price-${tabs.map((tab) => recordString(tab, "price")).join("-").toLowerCase().replace(/[^a-z0-9]+/g, "")}`;
+    const prices = tabs.map((tab) => recordString(tab, "price"));
     return (
-      <section className="loom-price">
-        <div className="loom-price-switch" role="tablist" aria-label="Amount">
-          {tabs.map((tab, index) => {
-            const id = `${group}-${index}`;
-            return (
-              <span key={id}>
-                <input id={id} data-tab={String(index)} type="radio" name={group} defaultChecked={index === 0} />
-                <label htmlFor={id}>{recordString(tab, "label") || recordString(tab, "price")}</label>
-              </span>
-            );
-          })}
-        </div>
+      <section className="loom-price loom-tabbed">
+        <TabSwitch group={tabGroup("price", prices)} label="Amount" labels={tabs.map((tab, index) => recordString(tab, "label") || (prices[index] ?? ""))} />
         {tabs.map((tab, index) => (
-          <article key={`${group}-panel-${index}`} className="loom-price-card" data-panel={String(index)}>
+          <article key={`panel-${index}`} className="loom-price-card" data-panel={String(index)}>
             <p className="loom-price-amount" style={headingStyle(context)}>
               {recordString(tab, "price")}
             </p>

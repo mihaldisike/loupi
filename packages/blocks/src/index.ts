@@ -1,5 +1,6 @@
 export { blockTypes, blocks, getBlock } from "./registry";
-export { isCountryPath, treeUsesPageList } from "./pages";
+export { isCountryPath, mapBlocks, treeUsesPageList, usesBlock } from "./pages";
+export { slideLinks, type SlideLink } from "./blocks/slides";
 export { getPageTemplate, pageTemplates, type PageTemplate } from "./templates";
 export { LoupiMark } from "./mark";
 export { RenderBlocks } from "./render";

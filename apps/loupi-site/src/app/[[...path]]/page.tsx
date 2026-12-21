@@ -1,9 +1,10 @@
 import { assertPagePath, LoomError, type SiteConfig } from "@loom/core";
-import { LoupiMark, RenderBlocks, type BlockRenderContext } from "@loom/blocks";
+import { LoupiMark, mapBlocks, RenderBlocks, slideLinks, usesBlock, type BlockRenderContext, type SlideLink } from "@loom/blocks";
 import { applicationOrigin, createLoupiLoom, eliteSeatNote, readCatalog, readEliteSeats, readVariables, resolveRequestedSite, type Project } from "@loupi/shared";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache, type CSSProperties, type ReactNode } from "react";
+import { SlideNav } from "../../slide-nav";
 
 export const dynamic = "force-dynamic";
 
@@ -85,6 +86,7 @@ function SiteChrome({
   pages,
   siteQuery,
   language,
+  slides = [],
   children,
 }: {
   site: SiteConfig;
@@ -92,6 +94,7 @@ function SiteChrome({
   pages: readonly { path: string; title: string }[];
   siteQuery?: string;
   language: string;
+  slides?: readonly SlideLink[];
   children: ReactNode;
 }) {
   const theme = themeOf(site);
@@ -112,18 +115,24 @@ function SiteChrome({
     ? { href: `${appOrigin}/register`, label: "Join the club" }
     : appOrigin ? { href: appOrigin, label: "Open the app" } : null;
   return (
-    <article lang={language} style={style} className="loom-page min-h-dvh">
+    <article lang={language} style={style} className="loom-page min-h-dvh" data-site={site.id}>
       <header className="loom-bar sticky top-0 z-10">
         <div className="loom-bar-row">
           <a href={pageHref("", siteQuery)} className="loom-brand" aria-label="Home">
-            <LoupiMark />
+            <LoupiMark color={theme.accent} />
           </a>
-          <nav className="loom-menu" aria-label="Menu">
-            {menu.map((item) => (
-              <a key={item.path} href={pageHref(item.path, siteQuery)} aria-current={item.path === pagePath ? "page" : undefined}>
-                {menuLabel(item.path, item.title)}
-              </a>
-            ))}
+          <nav className="loom-menu" aria-label="Menu" data-slides={slides.length > 0 ? "" : undefined}>
+            {slides.length > 0
+              ? slides.map((slide) => (
+                  <a key={slide.id} href={`#${slide.id}`}>
+                    {slide.label}
+                  </a>
+                ))
+              : menu.map((item) => (
+                  <a key={item.path} href={pageHref(item.path, siteQuery)} aria-current={item.path === pagePath ? "page" : undefined}>
+                    {menuLabel(item.path, item.title)}
+                  </a>
+                ))}
           </nav>
           <div className="loom-bar-end">
             {barAction ? (
@@ -134,7 +143,14 @@ function SiteChrome({
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-6 pb-24">{children}</main>
+      {slides.length > 0 ? (
+        <main className="loom-slider">
+          {children}
+          <SlideNav slides={slides} />
+        </main>
+      ) : (
+        <main className="mx-auto max-w-6xl px-6 pb-24">{children}</main>
+      )}
     </article>
   );
 }
@@ -215,6 +231,25 @@ function milestoneDetail(project: Project, showMilestones: boolean): ReactNode {
   );
 }
 
+/** The organisation's projects, each with the products filed under it, plus any product not filed yet. */
+function groupCatalog(products: readonly Project[]) {
+  const used = new Set<string>();
+  const groups = programmes.map((programme) => {
+    const listed = products.filter((product) => sameName(splitSummary(product.summary).kicker, programme.name));
+    for (const product of listed) used.add(product.id);
+    return { programme, listed };
+  });
+  return { groups, spare: products.filter((product) => !used.has(product.id)) };
+}
+
+/** Direct partners for the partners block: each project with its products. */
+function directPartners(products: readonly Project[]) {
+  return groupCatalog(products).groups.map(({ programme, listed }) => ({
+    name: programme.name,
+    products: listed.map((product) => ({ name: product.name, image: catalogPicture(product.id) })),
+  }));
+}
+
 function Catalog({
   projects,
   showMilestones,
@@ -224,16 +259,7 @@ function Catalog({
   showMilestones: boolean;
   mode: "club" | "org";
 }) {
-  const usedProjects = new Set<string>();
-  const programmeBlocks = programmes.map((programme) => {
-    const listed = projects.filter((project) => {
-      const summary = splitSummary(project.summary);
-      return sameName(summary.kicker, programme.name);
-    });
-    for (const project of listed) usedProjects.add(project.id);
-    return { programme, listed };
-  });
-  const spareProjects = projects.filter((project) => !usedProjects.has(project.id));
+  const { groups: programmeBlocks, spare: spareProjects } = groupCatalog(projects);
   return (
     <>
       {mode === "club" ? (
@@ -242,7 +268,7 @@ function Catalog({
           <h2 className="loom-access-heading">The organisation</h2>
         </>
       ) : (
-        <p className="loom-lead">Technology, Human, and Transport. Names are working titles until the Greek names are chosen.</p>
+        <p className="loom-lead">Three projects, each running its own products with direct partners. Names are working titles until the Greek names are chosen.</p>
       )}
       {programmeBlocks.map(({ programme, listed }) => (
         <section key={programme.name} className="loom-band">
@@ -277,21 +303,26 @@ function PageFrame({
   page,
   pages,
   siteQuery,
-  catalog,
+  orgProducts,
+  showCatalog,
   placeValues,
   seatNote,
 }: Awaited<ReturnType<typeof loadPage>> & {
   page: NonNullable<Awaited<ReturnType<typeof loadPage>>["page"]>;
-  catalog: { projects: readonly Project[] } | null;
+  orgProducts: readonly Project[] | null;
+  showCatalog: boolean;
   placeValues: Record<string, string>;
   seatNote: string | null;
 }) {
   const theme = themeOf(site);
-  const blocks = seatNote
-    ? page.content.blocks.map((block) => (block.type === "price-tabs" ? { ...block, props: { ...block.props, seatNote } } : block))
-    : page.content.blocks;
+  const direct = orgProducts ? directPartners(orgProducts) : null;
+  const blocks = mapBlocks(page.content.blocks, (block) => {
+    if (seatNote && block.type === "price-tabs") return { ...block, props: { ...block.props, seatNote } };
+    if (direct && block.type === "partners") return { ...block, props: { ...block.props, direct } };
+    return block;
+  });
   return (
-    <SiteChrome site={site} pagePath={pagePath} pages={pages} siteQuery={siteQuery} language={page.language}>
+    <SiteChrome site={site} pagePath={pagePath} pages={pages} siteQuery={siteQuery} language={page.language} slides={slideLinks(blocks)}>
       <RenderBlocks
         blocks={blocks}
         context={{
@@ -303,7 +334,7 @@ function PageFrame({
           placeValues,
         }}
       />
-      {catalog ? <Catalog projects={catalog.projects} showMilestones={false} mode="club" /> : null}
+      {showCatalog && orgProducts ? <Catalog projects={orgProducts} showMilestones={false} mode="club" /> : null}
     </SiteChrome>
   );
 }
@@ -325,11 +356,11 @@ export default async function PublicPage(props: PageProps) {
     }
     const loaded = await loadPage(props);
     if (!loaded.page) notFound();
-    const seatNote = loaded.page.content.blocks.some((block) => block.type === "price-tabs")
-      ? eliteSeatNote(await readEliteSeats())
-      : null;
+    const blocks = loaded.page.content.blocks;
+    const seatNote = usesBlock(blocks, "price-tabs") ? eliteSeatNote(await readEliteSeats()) : null;
+    const showCatalog = loaded.site.id === "loupiclub" && loaded.pagePath === "join";
     const [catalog, variables, cookieStore] = await Promise.all([
-      loaded.site.id === "loupiclub" && loaded.pagePath === "join" ? readCatalog("loupiorg") : Promise.resolve(null),
+      showCatalog || usesBlock(blocks, "partners") ? readCatalog("loupiorg") : Promise.resolve(null),
       readVariables(loaded.site.id),
       cookies(),
     ]);
@@ -341,7 +372,7 @@ export default async function PublicPage(props: PageProps) {
         if (match) placeValues[item.key] = match.text;
       }
     }
-    return <PageFrame {...loaded} page={loaded.page} catalog={catalog} placeValues={placeValues} seatNote={seatNote} />;
+    return <PageFrame {...loaded} page={loaded.page} orgProducts={catalog?.projects ?? null} showCatalog={showCatalog} placeValues={placeValues} seatNote={seatNote} />;
   } catch (error) {
     if (error instanceof LoomError) notFound();
     throw error;

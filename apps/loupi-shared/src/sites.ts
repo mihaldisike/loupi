@@ -28,7 +28,7 @@ export const sites: readonly SiteConfig[] = [
       colors: {
         background: "#ffffff",
         foreground: "#0d0d0d",
-        accent: "#d75a33",
+        accent: "#b8923a",
       },
       logo: "",
       fonts: {

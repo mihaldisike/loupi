@@ -442,7 +442,7 @@
   margin: 2.5rem auto 0;
 }
 
-.loom-price-switch {
+.loom-switch {
   display: flex;
   justify-content: center;
   gap: 0.25rem;
@@ -454,7 +454,7 @@
   background: var(--card);
 }
 
-.loom-price-switch input {
+.loom-switch input {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -462,7 +462,7 @@
   clip: rect(0 0 0 0);
 }
 
-.loom-price-switch label {
+.loom-switch label {
   display: inline-flex;
   min-width: 4.5rem;
   justify-content: center;
@@ -472,14 +472,13 @@
   font-weight: 560;
 }
 
-.loom-price-switch input:checked + label,
-.loom-price-switch input:focus-visible + label {
+.loom-switch input:checked + label,
+.loom-switch input:focus-visible + label {
   background: var(--button);
   color: var(--button-ink);
 }
 
 .loom-price-card {
-  display: none;
   border: 1px solid var(--line);
   border-radius: 1.6rem;
   background: var(--card);
@@ -522,10 +521,14 @@
   color: var(--ink);
 }
 
-.loom-price:has([data-tab="0"]:checked) [data-panel="0"],
-.loom-price:has([data-tab="1"]:checked) [data-panel="1"],
-.loom-price:has([data-tab="2"]:checked) [data-panel="2"],
-.loom-price:has([data-tab="3"]:checked) [data-panel="3"] {
+.loom-tabbed [data-panel] {
+  display: none;
+}
+
+.loom-tabbed:has([data-tab="0"]:checked) [data-panel="0"],
+.loom-tabbed:has([data-tab="1"]:checked) [data-panel="1"],
+.loom-tabbed:has([data-tab="2"]:checked) [data-panel="2"],
+.loom-tabbed:has([data-tab="3"]:checked) [data-panel="3"] {
   display: block;
 }
 
@@ -993,5 +996,496 @@
 @media (max-width: 767px) {
   .loom-feature-media {
     grid-template-columns: 1fr;
+  }
+}
+
+/* One-page slider. A page whose blocks are all slides renders inside .loom-slider. */
+html:has(.loom-slider) {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: var(--loom-bar-height, 4rem);
+}
+
+.loom-slider {
+  --loom-bar-height: 4rem;
+}
+
+.loom-slide {
+  position: relative;
+  display: grid;
+  min-height: calc(100svh - var(--loom-bar-height, 4rem));
+  margin: 0;
+  overflow: hidden;
+  scroll-snap-align: start;
+  background: var(--page);
+  color: var(--ink);
+}
+
+.loom-slide[data-tone="inverted"] {
+  --page: var(--inverse-page, #0d0d0d);
+  --ink: var(--inverse-ink, #ffffff);
+  --muted: color-mix(in srgb, var(--ink) 68%, transparent);
+  --line: color-mix(in srgb, var(--ink) 16%, transparent);
+  --card: color-mix(in srgb, var(--ink) 6%, var(--page));
+  --button: var(--ink);
+  --button-ink: var(--page);
+  background: var(--page);
+  color: var(--ink);
+}
+
+.loom-slide[data-tone="photo"] {
+  --ink: #ffffff;
+  --muted: rgba(255, 255, 255, 0.82);
+  --line: rgba(255, 255, 255, 0.28);
+  --button: #ffffff;
+  --button-ink: #111111;
+  background: #111;
+  color: #fff;
+}
+
+.loom-slide-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.loom-slide[data-tone="photo"]::before {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.35) 45%, rgba(0, 0, 0, 0.78) 100%);
+  content: "";
+}
+
+.loom-slide-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+  max-width: 72rem;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2.5rem;
+  margin: 0 auto;
+  padding: 4.5rem 1.5rem;
+}
+
+.loom-slide[data-tone="photo"] .loom-slide-inner {
+  justify-content: flex-end;
+}
+
+.loom-slide-head {
+  max-width: 44rem;
+}
+
+.loom-slide-title {
+  margin: 0.9rem 0 0;
+  font-size: clamp(2.6rem, 7vw, 5.2rem);
+  font-weight: 560;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+
+.loom-slide-text {
+  max-width: 36rem;
+  margin: 1.2rem 0 0;
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+
+.loom-slide .loom-kicker {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--page) 30%, transparent);
+  color: var(--ink);
+}
+
+.loom-slide .loom-pill-ghost {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+
+.loom-slide .loom-actions {
+  margin-top: 0;
+}
+
+/* Reveal: hidden only once the slider script runs, so pages without it stay readable. */
+[data-reveal] {
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 110ms);
+}
+
+.loom-slider[data-ready] .loom-slide[data-motion="rise"]:not([data-active]) [data-reveal] {
+  opacity: 0;
+  transform: translateY(1.75rem);
+  transition-delay: 0s;
+}
+
+.loom-reasons {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loom-reasons li {
+  border: 1px solid var(--line);
+  border-radius: 1.4rem;
+  background: var(--card);
+  padding: 1.4rem 1.3rem;
+}
+
+.loom-reasons-mark {
+  color: var(--loom-accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.loom-reasons h3 {
+  margin: 0.6rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.loom-reasons p {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.loom-meters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.loom-meter {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  margin: 0;
+  text-align: center;
+}
+
+.loom-meter-glass {
+  position: relative;
+  width: min(100%, 8.5rem);
+  height: 15rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+}
+
+.loom-meter-fill {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--fill);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--loom-accent) 70%, #fff) 0%, var(--loom-accent) 100%);
+  transition: height 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s;
+}
+
+.loom-slider[data-ready] .loom-slide:not([data-active]) .loom-meter-fill {
+  height: 0;
+  transition-delay: 0s;
+}
+
+.loom-meter-goal {
+  position: absolute;
+  inset: 0.9rem 0 auto;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.loom-meter figcaption {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 16rem;
+}
+
+.loom-meter strong {
+  font-size: 1.5rem;
+  font-weight: 560;
+}
+
+.loom-meter figcaption span {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.loom-ladder {
+  position: relative;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 2.25rem 0 0;
+  list-style: none;
+}
+
+.loom-ladder::before {
+  position: absolute;
+  inset: 0.55rem 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--loom-accent), color-mix(in srgb, var(--loom-accent) 25%, transparent));
+  content: "";
+  transform-origin: left;
+  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s;
+}
+
+.loom-slider[data-ready] .loom-slide:not([data-active]) .loom-ladder::before {
+  transform: scaleX(0);
+  transition-delay: 0s;
+}
+
+.loom-ladder li {
+  position: relative;
+}
+
+.loom-ladder li::before {
+  position: absolute;
+  top: -2.15rem;
+  left: 0;
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 3px solid var(--page);
+  border-radius: 999px;
+  background: var(--loom-accent);
+  box-shadow: 0 0 0 1px var(--loom-accent);
+  content: "";
+}
+
+.loom-ladder-goal {
+  color: var(--loom-accent);
+  font-size: 0.85rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.loom-ladder h3 {
+  margin: 0.35rem 0 0;
+  font-size: 1.45rem;
+  font-weight: 560;
+  line-height: 1.1;
+}
+
+.loom-ladder p {
+  margin: 0.45rem 0 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.loom-partners .loom-switch {
+  margin: 0 0 1.75rem;
+}
+
+.loom-partners-text {
+  max-width: 38rem;
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.loom-partners-direct {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.loom-partners-direct article {
+  border: 1px solid var(--line);
+  border-radius: 1.4rem;
+  background: var(--card);
+  padding: 1.25rem;
+}
+
+.loom-partners-direct h3 {
+  margin: 0 0 0.9rem;
+  font-size: 1.5rem;
+  font-weight: 560;
+}
+
+.loom-partners-direct ul {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loom-partners-direct li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.loom-partners-direct img,
+.loom-partners-blank {
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: none;
+  border-radius: 0.7rem;
+  background: var(--line);
+  object-fit: cover;
+}
+
+.loom-logos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loom-logos li {
+  display: grid;
+  height: 5.5rem;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--card);
+  padding: 1rem;
+}
+
+.loom-logos img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: grayscale(1);
+}
+
+.loom-partners-empty {
+  border: 1px dashed var(--line);
+  border-radius: 1.2rem;
+  padding: 2rem 1.25rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.loom-dots {
+  position: fixed;
+  top: 50%;
+  right: 1rem;
+  z-index: 20;
+  display: grid;
+  gap: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--header);
+  padding: 0.7rem 0.5rem;
+  transform: translateY(-50%);
+  backdrop-filter: blur(12px);
+}
+
+.loom-dots a {
+  display: block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
+  transition:
+    background 0.3s ease,
+    transform 0.3s ease;
+}
+
+.loom-dots a[aria-current="true"] {
+  background: var(--loom-accent);
+  transform: scale(1.35);
+}
+
+@media (min-width: 721px) {
+  .loom-reasons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .loom-menu[data-slides] {
+    display: none;
+  }
+
+  .loom-slide-inner {
+    gap: 1.75rem;
+    padding: 3rem 1.25rem 3.5rem;
+  }
+
+  .loom-meters {
+    gap: 0.6rem;
+  }
+
+  .loom-meter-glass {
+    height: 11rem;
+  }
+
+  .loom-meter strong {
+    font-size: 1.15rem;
+  }
+
+  .loom-meter figcaption span {
+    font-size: 0.85rem;
+  }
+
+  .loom-ladder {
+    grid-auto-flow: row;
+    gap: 1.4rem;
+    padding: 0 0 0 2.25rem;
+  }
+
+  .loom-ladder::before {
+    inset: 0 auto 0 0.55rem;
+    width: 2px;
+    height: auto;
+    background: linear-gradient(180deg, var(--loom-accent), color-mix(in srgb, var(--loom-accent) 25%, transparent));
+    transform-origin: top;
+  }
+
+  .loom-slider[data-ready] .loom-slide:not([data-active]) .loom-ladder::before {
+    transform: scaleY(0);
+  }
+
+  .loom-ladder li::before {
+    top: 0.1rem;
+    left: -2.25rem;
+  }
+
+  .loom-partners-direct {
+    grid-template-columns: 1fr;
+  }
+
+  .loom-dots {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  .loom-meter-fill,
+  .loom-ladder::before {
+    transition: none;
+  }
+
+  .loom-slider[data-ready] .loom-slide[data-motion="rise"]:not([data-active]) [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .loom-slider[data-ready] .loom-slide:not([data-active]) .loom-meter-fill {
+    height: var(--fill);
+  }
+
+  .loom-slider[data-ready] .loom-slide:not([data-active]) .loom-ladder::before {
+    transform: none;
   }
 }

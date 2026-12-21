@@ -3,7 +3,7 @@
   "title": "Loupi Org",
   "description": "Technology, Human, and Transport. The club is the membership under this organisation.",
   "language": "en",
-  "updatedAt": "2026-11-13T23:00:00.000Z",
+  "updatedAt": "2026-12-21T12:00:00.000Z",
   "updatedBy": "editor",
   "content": {
     "blocks": [
@@ -11,12 +11,15 @@
         "id": "org-hero",
         "type": "hero",
         "props": {
-          "eyebrow": "",
+          "eyebrow": "The organisation",
           "title": "Loupi Org",
-          "subtitle": "Technology, Human, and Transport. The club is the membership under this organisation.",
-          "image": "/media/hall.jpg",
+          "subtitle": "Loupi Org launches projects with its direct partners. Three projects, Technology, Human, and Transport, each run their own products.",
+          "image": "",
           "buttons": [
-            { "label": "Projects", "href": "/projects" }
+            {
+              "label": "Projects",
+              "href": "/projects"
+            }
           ]
         }
       },
@@ -69,8 +72,8 @@
             {
               "title": "Membership stays with the club",
               "kicker": "People",
-              "meta": "€5 or €10, the same membership.",
-              "href": "http://loupi.local/pricing"
+              "meta": "Monthly, from €5.",
+              "href": "http://loupi.local/"
             }
           ]
         }
@@ -80,10 +83,26 @@
         "type": "link-columns",
         "props": {
           "links": [
-            { "group": "Organisation", "label": "Home", "href": "/" },
-            { "group": "Organisation", "label": "Projects", "href": "/projects" },
-            { "group": "Club", "label": "The club", "href": "http://loupi.local/" },
-            { "group": "Club", "label": "Why join us", "href": "http://loupi.local/join" }
+            {
+              "group": "Organisation",
+              "label": "Home",
+              "href": "/"
+            },
+            {
+              "group": "Organisation",
+              "label": "Projects",
+              "href": "/projects"
+            },
+            {
+              "group": "Club",
+              "label": "The club",
+              "href": "http://loupi.local/"
+            },
+            {
+              "group": "Club",
+              "label": "Why join",
+              "href": "http://loupi.local/#why-join"
+            }
           ]
         }
       }

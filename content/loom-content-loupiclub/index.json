@@ -1,34 +1,180 @@
 {
   "schemaVersion": 1,
   "title": "Loupi Club",
-  "description": "The membership under the organisation.",
+  "description": "An exclusive membership under the organisation.",
   "language": "en",
-  "updatedAt": "2026-11-13T08:20:00.000Z",
+  "updatedAt": "2026-12-21T12:00:00.000Z",
   "updatedBy": "editor",
   "content": {
     "blocks": [
       {
-        "id": "club-hero",
-        "type": "hero",
+        "id": "slide-welcome",
+        "type": "slide",
         "props": {
-          "eyebrow": "",
+          "nav": "Welcome",
+          "kicker": "Members only",
           "title": "The Loupi Club.",
-          "subtitle": "The membership under the organisation.",
-          "image": "/media/street.jpg",
-          "buttons": [
-            { "label": "Why join us", "href": "/join" },
-            { "label": "Pricing", "href": "/pricing" }
+          "text": "An exclusive membership under the organisation. Monthly, from €5.",
+          "tone": "photo",
+          "image": "/media/room.jpg",
+          "motion": "rise"
+        },
+        "slots": {
+          "content": [
+            {
+              "id": "welcome-actions",
+              "type": "buttons",
+              "props": {
+                "buttons": [
+                  { "label": "Join the club", "href": "http://app.loupiclub.local/register" },
+                  { "label": "Why join", "href": "#why-join" }
+                ]
+              }
+            }
           ]
         }
       },
       {
-        "id": "club-stats",
-        "type": "stats",
+        "id": "slide-why",
+        "type": "slide",
         "props": {
-          "items": [
-            { "value": "€5", "label": "A month, at minimum" },
-            { "value": "1 point", "label": "For every €1" },
-            { "value": "One by one", "label": "Countries open when ready" }
+          "nav": "Why join",
+          "kicker": "Why join",
+          "title": "Membership that fills up.",
+          "text": "Every month of membership becomes points, and points become perks in your life.",
+          "tone": "page",
+          "image": "",
+          "motion": "rise"
+        },
+        "slots": {
+          "content": [
+            {
+              "id": "why-reasons",
+              "type": "reasons",
+              "props": {
+                "items": [
+                  { "title": "1 point for every €1", "text": "Monthly membership from €5. Each euro adds a point from the first month." },
+                  { "title": "Three sections, your choice", "text": "Put your points into Technology, Human, or Transport, and change the split as you go." },
+                  { "title": "Perks at every goal", "text": "Each goal you reach in a section opens a perk you keep." },
+                  { "title": "Members pay less", "text": "Partner products cost members less than the market price." }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "slide-concept",
+        "type": "slide",
+        "props": {
+          "nav": "Concept",
+          "kicker": "The concept",
+          "title": "Fill three sections.",
+          "text": "Your points pour into three sections. You choose how much goes where.",
+          "tone": "inverted",
+          "image": "",
+          "motion": "rise"
+        },
+        "slots": {
+          "content": [
+            {
+              "id": "concept-meters",
+              "type": "fill-meters",
+              "props": {
+                "unit": "points",
+                "items": [
+                  { "name": "Technology", "text": "Apps, banking, energy.", "points": 420, "goal": 600 },
+                  { "name": "Human", "text": "Food, health, homes, insurance.", "points": 260, "goal": 600 },
+                  { "name": "Transport", "text": "Cars, mechanics, airlines.", "points": 150, "goal": 600 }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "slide-sections",
+        "type": "slide",
+        "props": {
+          "nav": "Sections",
+          "kicker": "Your sections",
+          "title": "Set your goal.",
+          "text": "Pick your options in each section when you sign up, and change them during your membership. Your choices set the points goal you want to reach.",
+          "tone": "page",
+          "image": "",
+          "motion": "rise"
+        },
+        "slots": {
+          "content": [
+            {
+              "id": "sections-cards",
+              "type": "card-grid",
+              "props": {
+                "cards": [
+                  { "title": "Technology", "text": "Subscriber apps, banking, and renewable energy.", "href": "", "image": "/media/catalog/apps.jpg" },
+                  { "title": "Human", "text": "Healthy food, care, homes, and insurance.", "href": "", "image": "/media/catalog/food.jpg" },
+                  { "title": "Transport", "text": "Cars, the mechanic service, airlines, and private jets.", "href": "", "image": "/media/catalog/cars.jpg" }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "slide-perks",
+        "type": "slide",
+        "props": {
+          "nav": "Perks",
+          "kicker": "Life perks",
+          "title": "Reach a goal, get a perk.",
+          "text": "Each goal you reach opens the next perk. An Elite Seat, at €1,000, adds 300 points.",
+          "tone": "inverted",
+          "image": "",
+          "motion": "rise"
+        },
+        "slots": {
+          "content": [
+            {
+              "id": "perks-ladder",
+              "type": "perk-ladder",
+              "props": {
+                "items": [
+                  { "points": "100 points", "title": "Member prices", "text": "Partner products below the market price." },
+                  { "points": "300 points", "title": "Priority access", "text": "First in line for new partner products." },
+                  { "points": "600 points", "title": "Cover", "text": "House, life, and car insurance at little or no cost." },
+                  { "points": "1,000 points", "title": "Travel", "text": "Lower fares on partner airlines and private jets." }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "slide-partners",
+        "type": "slide",
+        "props": {
+          "nav": "Partners",
+          "kicker": "Partners",
+          "title": "Who stands behind the perks.",
+          "text": "",
+          "tone": "page",
+          "image": "",
+          "motion": "rise"
+        },
+        "slots": {
+          "content": [
+            {
+              "id": "partners-tabs",
+              "type": "partners",
+              "props": {
+                "directLabel": "Direct partners",
+                "directText": "The organisation's own projects, and the products each one runs.",
+                "thirdLabel": "Third-party partners",
+                "thirdText": "",
+                "logos": [],
+                "emptyText": "Logos appear here as partners join."
+              }
+            }
           ]
         }
       }
