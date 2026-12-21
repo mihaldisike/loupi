@@ -102,6 +102,54 @@ Build and deploy after each phase: `make -j$(nproc)` in `/srv/www/loupiclub/buil
 9. **Elite Seats have their own panel page** (`/eliteSeats`, menu "Elite Seats"). The payment page is membership only. `PaddleClient::describe()` fills the checkout values for both pages, and the picker styles are shared through colour variables.
 8. **Donations removed completely**, at your request: the page section, the Paddle `donation` kind, the points reason and `paddle.donationProductId`. The live `points_ledger.reason` column still allows the value `donation`; nothing writes it.
 
+## Phase 6: Country lock (agreed 2026-12-21, not started)
+
+**Decisions:**
+- **Checks, all four:**
+  - IP check at sign-up;
+  - payment (billing) country at first payment;
+  - block VPN/hosting networks;
+  - phone number country via SMS.
+- **On any mismatch:** refuse outright, with no pending-review state.
+- **Changing a country:** only the top admin (sudosu), with a required reason in the audit trail. A database trigger blocks every other change.
+
+**Still open before building:**
+- **Country database source:**
+  - MaxMind GeoLite2 needs a free MaxMind account and licence key, which you would create;
+  - DB-IP Lite needs no account but requires a credit line (CC BY 4.0).
+  - VPN/hosting detection needs an ASN database from the same source.
+- **SMS provider** for phone verification (e.g. Twilio, Vonage, MessageBird) and who pays per message. `user.phone` already exists.
+- **Members who signed up before this:** check them at their next payment, or leave them as they are.
+
+**Draft notes (kept for reference):**
+
+**Goal:** only people living in an allowed country can join, and a member's country can't be changed after sign-up.
+
+**Today:**
+- At sign-up the member *chooses* a country. The page pre-fills it from the browser (ipwho.is), and the server only checks that the chosen code is on the list (`registrationCountries()` in `router.cpp`).
+- Anyone, anywhere, can pick an allowed country.
+- The value is stored in `user.country`. There is no screen to change it, but nothing in the database stops a change either.
+
+**Proposed layers** (each one makes it harder to cheat; pick which to use):
+
+1. **IP check at sign-up, on the server.** Look up the visitor's IP in a country database, using the free GeoLite2/DB-IP Lite file read through the already-installed `libmaxminddb`, refreshed monthly. Sign-up is refused unless the IP country is on the list *and* equals the chosen country. Optional: a hosting/VPN check using the ASN database, so VPNs need more effort to pass.
+2. **Payment country at first payment.** Paddle collects the billing address country. On the first paid membership webhook, that country must be on the list and equal `user.country`. If not, membership is not activated and the account goes to review.
+3. **Phone number country.** *Optional; costs money per SMS.* The verified phone number's country code must match.
+4. **Locked field.**
+   - Members have no way to change `user.country`.
+   - A database trigger refuses any change to `user.country` unless the change comes from the admin path.
+   - Only the top admin role (sudosu) can change it, with a required reason written to `userAuditTrail`.
+5. **Ongoing signal, not a block.** Log when a login comes from outside the member's country, so long stays abroad can be reviewed. Members can still travel.
+
+**What happens on a mismatch** (to decide): refuse outright, or create the account as *pending review* for a manager to approve.
+
+**Files this would touch:**
+- `router.cpp`, for registration and the IP lookup through a new `GeoCountry` class;
+- `class/paddle.cpp`, for the first-payment check;
+- `class/tuser.cpp` and the admin users page, for the admin-only change;
+- a migration for the trigger;
+- a monthly refresh of the country database (systemd timer).
+
 ---
 
 ## Verification
