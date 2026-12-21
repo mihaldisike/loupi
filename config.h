@@ -57,8 +57,9 @@ struct PaddleConf {
 	std::string clientToken;
 	// "sandbox" or "production"
 	std::string environment = "sandbox";
-	std::string monthlyPriceId;
-	std::string yearlyPriceId;
+	// Products from Paddle > Catalog. Prices are built per order (member-chosen amount).
+	std::string membershipProductId;
+	std::string donationProductId;
 	// Server key from Paddle > Developer tools > Authentication. Never sent to the browser.
 	std::string apiKey;
 	// Verifies the Paddle-Signature header on the webhook.

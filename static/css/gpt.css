@@ -889,6 +889,39 @@ html[data-theme="light"] .gpt-auth #jointthek:disabled {
     color: #9b9b9b;
 }
 
+/* Amount picker (club.js AmountPicker): three presets plus a custom field. */
+.gpt-plans-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.gpt-auth .gpt-plans-3 .gpt-plan {
+    min-height: 88px;
+}
+
+.gpt-auth .gpt-plans-3 .gpt-plan-price {
+    font-size: 28px;
+}
+
+.gpt-auth .gpt-plan[aria-pressed="true"] {
+    border-color: #D85A30;
+    background: #2a1a13;
+    box-shadow: inset 0 0 0 1px #D85A30;
+}
+
+.gpt-auth .gpt-amount {
+    margin: 16px 0 0;
+    text-align: left;
+}
+
+.gpt-auth .gpt-amount input {
+    margin: 6px 0 0;
+}
+
+.gpt-auth .gpt-pay .button {
+    width: 100%;
+    margin-top: 16px;
+}
+
 /* A secondary block below the main action, e.g. investor spaces. */
 .gpt-section {
     margin-top: 32px;
@@ -930,6 +963,11 @@ html[data-theme="light"] .gpt-auth .gpt-plan {
 html[data-theme="light"] .gpt-auth .gpt-plan:hover:not(:disabled),
 html[data-theme="light"] .gpt-auth .gpt-plan:focus-visible {
     background: #fdf3ee;
+    border-color: #D85A30;
+}
+
+html[data-theme="light"] .gpt-auth .gpt-plan[aria-pressed="true"] {
+    background: #fbe7dd;
     border-color: #D85A30;
 }
 

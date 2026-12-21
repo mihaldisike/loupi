@@ -47,6 +47,5 @@ void activateSubscription(PMFCGI& status, Payload& payload);
 
 
 void stripeSubscriptionCheck();
-void paddleWebhook(PMFCGI& status, Payload& payload);
 
 #endif // STRIPE_H

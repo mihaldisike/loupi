@@ -9,6 +9,7 @@
 
 #include "class/useraudittrail.h"
 #include "config.h"
+#include "class/paddle.h"
 #include "function.h"
 #include "handler/ajax.h"
 #include "mail/httphandler.h"
@@ -621,6 +622,7 @@ void listeningLoop() {
 	b1.conf.routingSimple.insert({"ajax/userList", ajax::userList});
 	b1.conf.routingSimple.insert({"ajax/getNextInvoiceTs", ajax::getNextInvoiceTs});
 	b1.conf.routingSimple.insert({"ajax/cancelSubscription", ajax::cancelSubscription});
+	b1.conf.routingSimple.insert({"ajax/paddleTransaction", ajax::paddleTransaction});
 
 	b1.conf.routingSimple.insert({"help", help});
 	b1.conf.routingSimple.insert({"userProfile", userProfile});
@@ -640,7 +642,7 @@ void listeningLoop() {
 
 	b1.conf.routingSimple.insert({"enableSubscription", enableSubscription});
 	b1.conf.routingSimple.insert({"checkSubscription", checkSubscription});
-	b1.conf.routingSimple.insert({"paddle/webhook", paddleWebhook});
+	b1.conf.routingSimple.insert({"paddle/webhook", PaddleClient::webhook});
 
 	b1.conf.routingSimple.insert({"users/manage", manageUsers});
 	b1.conf.routingSimple.insert({"users/createUser", createUser});

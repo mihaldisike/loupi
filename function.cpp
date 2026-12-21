@@ -244,3 +244,20 @@ std::string thousands(i64 value) {
 	}
 	return out;
 }
+
+std::string jsonText(const boost::json::value* value) {
+	if (value == nullptr || value->is_null()) {
+		return {};
+	}
+	if (value->is_string()) {
+		const auto& text = value->as_string();
+		return std::string(text.data(), text.size());
+	}
+	if (value->is_int64()) {
+		return std::to_string(value->as_int64());
+	}
+	if (value->is_uint64()) {
+		return std::to_string(value->as_uint64());
+	}
+	return {};
+}

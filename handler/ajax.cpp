@@ -1,5 +1,6 @@
 #include "ajax.h"
 #include "class/datakart.h"
+#include "class/paddle.h"
 #include "class/stripe.h"
 #include "config.h"
 #include "function.h"
@@ -101,6 +102,39 @@ void cancelSubscription(PMFCGI& status, Payload& payload) {
 		json["errorMessage"] = stripe.error;
 	}
 	payload.html = pretty_print(json);
+}
+
+void paddleTransaction(PMFCGI& status, Payload& payload) {
+	bj::object out;
+	auto       reply = [&](string error) {
+		out["ok"]    = false;
+		out["error"] = std::move(error);
+		payload.html = bj::serialize(out);
+	};
+	auto parsed = parseJson(status.body, false);
+	if (parsed.failed() || !parsed.json.is_object()) {
+		return reply("The request was not readable.");
+	}
+	const auto& req  = parsed.json.as_object();
+	auto        kind = PaddleClient::kindFrom(jsonText(req.if_contains("kind")));
+	auto        amt  = req.if_contains("amount");
+	if (!kind || amt == nullptr || !(amt->is_int64() || amt->is_uint64())) {
+		return reply("Choose an amount in whole euros.");
+	}
+	if (*kind == PaddleClient::Kind::membership && dk().user->isSubscriptionActive()) {
+		return reply("Your membership is already active.");
+	}
+	const i64 euros = amt->is_int64() ? amt->as_int64() : static_cast<i64>(amt->as_uint64());
+	if (euros <= 0 || euros > 1'000'000) {
+		return reply("Choose an amount in whole euros.");
+	}
+	auto checkout = PaddleClient::createTransaction(*dk().user, *kind, euros * 100);
+	if (!checkout.ok) {
+		return reply(checkout.error);
+	}
+	out["ok"]            = true;
+	out["transactionId"] = checkout.transactionId;
+	payload.html         = bj::serialize(out);
 }
 
 } // namespace ajax

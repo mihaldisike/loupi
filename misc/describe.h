@@ -14,7 +14,7 @@
 
 BOOST_DESCRIBE_STRUCT(SMTP, (), (server, user, password))
 
-BOOST_DESCRIBE_STRUCT(PaddleConf, (), (clientToken, environment, monthlyPriceId, yearlyPriceId, apiKey, webhookSecret))
+BOOST_DESCRIBE_STRUCT(PaddleConf, (), (clientToken, environment, membershipProductId, donationProductId, apiKey, webhookSecret))
 
 BOOST_DESCRIBE_STRUCT(Http, (BeastConf), (basePath))
 

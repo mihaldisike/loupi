@@ -34,6 +34,7 @@ SOURCES += \
         class/datakart.cpp \
         class/geoname.cpp \
         class/pageview.cpp \
+        class/paddle.cpp \
         class/panelfunction.cpp \
         class/points.cpp \
         class/stripe.cpp \
@@ -55,6 +56,7 @@ HEADERS += \
     class/datakart.h \
     class/geoname.h \
     class/pageview.h \
+    class/paddle.h \
     class/panelfunction.h \
     class/points.h \
     class/stripe.h \

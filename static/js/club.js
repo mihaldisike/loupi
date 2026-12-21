@@ -84,33 +84,101 @@
         }
     }
 
-    // Payment page: each fee button opens Paddle checkout directly.
+    // Amount chooser built from data-* on a [data-amount-picker] placeholder:
+    // preset buttons (data-presets="5,10,100") plus a whole-euro custom field.
+    class AmountPicker {
+        constructor(el) {
+            this.min = Number(el.dataset.min || 1);
+            this.value = null;
+
+            const group = document.createElement("div");
+            group.className = "gpt-plans gpt-plans-3";
+            group.setAttribute("role", "group");
+            group.setAttribute("aria-label", el.dataset.label || "Amount");
+            this.presets = (el.dataset.presets || "").split(",").map(Number).filter((n) => n > 0).map((euros) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "gpt-plan";
+                button.dataset.amount = String(euros);
+                button.setAttribute("aria-pressed", "false");
+                const price = document.createElement("span");
+                price.className = "gpt-plan-price";
+                price.textContent = "€" + euros;
+                const note = document.createElement("span");
+                note.className = "gpt-plan-note";
+                note.textContent = el.dataset.note || "";
+                button.append(price, note);
+                button.addEventListener("click", () => this.choose(button));
+                group.append(button);
+                return button;
+            });
+
+            const label = document.createElement("label");
+            label.className = "gpt-amount";
+            label.textContent = el.dataset.customLabel || "Other amount";
+            this.custom = document.createElement("input");
+            Object.assign(this.custom, { type: "number", min: String(this.min), step: "1", inputMode: "numeric", placeholder: "€" });
+            this.custom.addEventListener("input", () => this.choose(null));
+            label.append(this.custom);
+
+            el.replaceChildren(group, label);
+        }
+
+        choose(button) {
+            this.presets.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+            if (button) {
+                this.custom.value = "";
+            }
+            this.value = button ? Number(button.dataset.amount) : null;
+        }
+
+        amount() {
+            return this.custom.value !== "" ? Number(this.custom.value) : this.value;
+        }
+
+        valid(amount) {
+            return Number.isInteger(amount) && amount >= this.min;
+        }
+
+        disable() {
+            this.presets.forEach((b) => (b.disabled = true));
+            this.custom.disabled = true;
+        }
+    }
+
+    // Payment page: each [data-pay] form asks the server for a Paddle
+    // transaction at the chosen amount, then opens checkout for it.
     class PaddleCheckout extends Controller {
         constructor(root) {
             super(root);
-            this.prices = { monthly: this.data.priceMonthly, yearly: this.data.priceYearly };
             this.started = false;
+            this.order = null;
 
-            const plans = this.findAll("[data-plan]");
-            let ready = 0;
-            plans.forEach((button) => {
-                const plan = button.dataset.plan;
-                if (!this.ready(plan)) {
-                    button.disabled = true;
+            const forms = this.findAll("[data-pay]");
+            const ready = typeof global.Paddle !== "undefined" && Controller.filled(this.data.paddleToken) && this.data.paddleReady === "true";
+            forms.forEach((form) => {
+                // Each form reports next to its own button.
+                const order = {
+                    kind: form.dataset.pay,
+                    picker: new AmountPicker(form.querySelector("[data-amount-picker]")),
+                    submit: form.querySelector("[type=submit]"),
+                    notice: new Notice(form.querySelector("[data-notice]"))
+                };
+                if (!ready) {
+                    order.picker.disable();
+                    order.submit.disabled = true;
+                    order.notice.show("Online payment isn't open yet. Please check back soon.", "info");
                     return;
                 }
-                ready++;
-                button.addEventListener("click", () => this.open(plan));
+                form.addEventListener("submit", (event) => {
+                    event.preventDefault();
+                    this.pay(order);
+                });
             });
 
-            if (plans.length && !ready) {
-                this.notice.show("Online payment isn't open yet. Please check back soon.", "info");
-                console.warn("Paddle checkout is off: set paddle.clientToken, paddle.monthlyPriceId and paddle.yearlyPriceId in config.json.");
+            if (forms.length && !ready) {
+                console.warn("Paddle checkout is off: set paddle.clientToken, paddle.apiKey and the product ids in config.json.");
             }
-        }
-
-        ready(plan) {
-            return typeof global.Paddle !== "undefined" && Controller.filled(this.data.paddleToken) && Controller.filled(this.prices[plan]);
         }
 
         start() {
@@ -124,20 +192,40 @@
                 token: this.data.paddleToken,
                 eventCallback: (event) => {
                     if (event && event.name === "checkout.completed") {
-                        global.location = "/checkSubscription";
+                        this.completed();
                     }
                 }
             });
             this.started = true;
         }
 
-        open(plan) {
-            this.start();
-            global.Paddle.Checkout.open({
-                items: [{ priceId: this.prices[plan], quantity: 1 }],
-                customer: Controller.filled(this.data.email) ? { email: this.data.email } : undefined,
-                customData: { club: "loupi", userId: this.data.userId }
-            });
+        async pay(order) {
+            const amount = order.picker.amount();
+            if (!order.picker.valid(amount)) {
+                order.notice.show("Choose an amount of at least €" + order.picker.min + ", in whole euros.", "error");
+                return;
+            }
+            order.notice.hide();
+            try {
+                const reply = await this.busy(order.submit, "Opening…", () => Api.json("/ajax/paddleTransaction", { kind: order.kind, amount }));
+                if (!reply.ok) {
+                    throw new Error(reply.error || "Payment couldn't start. Please try again.");
+                }
+                this.order = order;
+                this.start();
+                global.Paddle.Checkout.open({ transactionId: reply.transactionId });
+            } catch (err) {
+                order.notice.show(err.message, "error");
+            }
+        }
+
+        completed() {
+            if (!this.order || this.order.kind === "membership") {
+                global.location = "/checkSubscription";
+                return;
+            }
+            global.Paddle.Checkout.close();
+            this.order.notice.show("Thank you for your donation. Your points will appear in your account shortly.", "ok");
         }
     }
 
@@ -243,7 +331,7 @@
         });
     }
 
-    global.Club = { Notice, Api, Controller, controllers, boot };
+    global.Club = { Notice, Api, Controller, AmountPicker, controllers, boot };
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", boot);

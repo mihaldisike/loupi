@@ -1,0 +1,75 @@
+#pragma once
+
+#include "class/stripe.h"
+#include "rbk/number/intTypes.h"
+#include <boost/json/object.hpp>
+#include <boost/json/value.hpp>
+#include <optional>
+#include <string>
+#include <string_view>
+
+class TUser;
+class PMFCGI;
+class Payload;
+
+/**
+ * Everything that talks to Paddle Billing: API calls, server-created
+ * checkouts, membership refresh and the signed webhook.
+ *
+ * Checkouts are created on the server with a price built for the order
+ * (the member picks the amount), then opened in the browser by transaction id:
+ *
+ *   auto co = PaddleClient::createTransaction(user, PaddleClient::Kind::membership, 1000);
+ *   // browser: Paddle.Checkout.open({ transactionId: co.transactionId })
+ *
+ * The webhook tells purchases apart by custom_data.kind, so a donation never
+ * extends membership, and every paid transaction awards points once.
+ */
+class PaddleClient {
+      public:
+	enum class Kind {
+		membership, // recurring monthly, member-chosen amount
+		donation    // one-time, member-chosen amount
+	};
+
+	// Whole-euro limits for a member-chosen amount, in cents.
+	struct Range {
+		i64 minCents;
+		i64 maxCents;
+	};
+
+	struct Call {
+		bool               ok   = false;
+		long               http = 0;
+		boost::json::value json;
+		std::string        error;
+	};
+
+	struct Checkout {
+		bool        ok = false;
+		std::string transactionId;
+		std::string error;
+	};
+
+	static constexpr i64 pointsPerEuro = 1;
+
+	static Range                   range(Kind kind);
+	static std::string_view        toString(Kind kind);
+	static std::optional<Kind>     kindFrom(std::string_view text);
+	static bool                    ready(); // client token and API key are set
+
+	static Call     call(const std::string& method, const std::string& path, const std::string& body);
+	static Checkout createTransaction(const TUser& user, Kind kind, i64 amountCents);
+
+	// Membership state, kept on the user row.
+	static bool               manages(const TUser& user);
+	static StripeSubscription refresh(TUser& user, std::string& error);
+	static void               writeSubscription(TUser& user, const boost::json::object& subscription);
+	static i64                unixTime(const boost::json::value* isoDate);
+
+	static void webhook(PMFCGI& status, Payload& payload);
+
+      private:
+	static bool signatureOk(const PMFCGI& status);
+	static void apply(const std::string& event, const boost::json::object& data);
+};
