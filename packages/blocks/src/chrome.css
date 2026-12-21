@@ -1057,6 +1057,8 @@ body:has(.loom-slider) {
   --card: color-mix(in srgb, var(--ink) 6%, var(--page));
   --button: var(--ink);
   --button-ink: var(--page);
+  --logo-tile: var(--inverse-logo-tile, #1a1a1a);
+  --logo-filter: var(--inverse-logo-filter, none);
   background: var(--page);
   color: var(--ink);
 }
@@ -1452,7 +1454,7 @@ body:has(.loom-slider) {
   display: none;
 }
 
-/* Logos sit on white in both themes, so dark marks stay visible. */
+/* Logos: in colour on white in light mode, monochrome on dark in dark mode (tokens in the site theme). */
 .loom-logos li {
   display: flex;
   height: 7rem;
@@ -1461,7 +1463,7 @@ body:has(.loom-slider) {
   border: 1px solid var(--line);
   overflow: hidden;
   border-radius: 1rem;
-  background: #ffffff;
+  background: var(--logo-tile, #ffffff);
   padding: 1rem;
 }
 
@@ -1471,6 +1473,7 @@ body:has(.loom-slider) {
   height: auto;
   max-height: 100%;
   object-fit: contain;
+  filter: var(--logo-filter, none);
 }
 
 .loom-partners-empty {
