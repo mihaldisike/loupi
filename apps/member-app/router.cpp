@@ -59,7 +59,7 @@ void login(PMFCGI& status, Payload& payload) {
 			if (!dk().user->isEnabled2Fa()) {
 				payload.redirect("/verify2FA");
 			} else {
-				payload.redirect("/entrance");
+				payload.redirect("/org");
 			}
 			break;
 		}
@@ -328,12 +328,6 @@ void userBilling(PMFCGI& status, Payload& payload) {
 	    .render(payload);
 }
 
-// Shown once after login: the club door opens onto the garden, then /org.
-void entrance(PMFCGI& status, Payload& payload) {
-	(void)status;
-	PageView("entrance").set("NEXT", "/org").set("USER_NAME", dk().user->getName()).render(payload);
-}
-
 void eliteSeats(PMFCGI& status, Payload& payload) {
 	(void)status;
 	auto page = memberPage("eliteSeats");
@@ -535,7 +529,6 @@ void listeningLoop() {
 
 	b1.conf.routingSimple.insert({"help", help});
 	b1.conf.routingSimple.insert({"eliteSeats", eliteSeats});
-	b1.conf.routingSimple.insert({"entrance", entrance});
 	b1.conf.routingSimple.insert({"userProfile", userProfile});
 	b1.conf.routingSimple.insert({"userBilling", userBilling});
 	/* b1.conf.routingSimple.insert({"ajax/saveSubscription", saveSubscription});*/

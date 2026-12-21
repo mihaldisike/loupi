@@ -647,7 +647,7 @@ bool TUser::usageOk(bool redirect) const {
 	}
 
 	if (static_cast<int>(getDuty()) >= 7 && !isSubscriptionActive()) {
-		if (path == "subs" || path == "enableSubscription" || path == "checkSubscription" || path == "entrance") {
+		if (path == "subs" || path == "enableSubscription" || path == "checkSubscription") {
 			return true;
 		}
 		dk().payload->redirect("/subs");

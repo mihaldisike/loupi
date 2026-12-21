@@ -630,43 +630,6 @@
         }
     }
 
-    // After login: the door swings open onto the garden, the garden fills the
-    // screen, then the member pages load. Starts once the garden photo is ready.
-    class Entrance extends Controller {
-        constructor(root) {
-            super(root);
-            const calm = global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            this.steps = calm
-                ? [["is-through", 200], ["is-leaving", 1600], ["go", 2200]]
-                : [["is-open", 350], ["is-through", 1900], ["is-leaving", 4300], ["go", 4900]];
-            this.door = this.find(".door");
-            this.started = false;
-
-            const photo = new Image();
-            photo.onload = photo.onerror = () => this.start();
-            photo.src = this.data.garden;
-            setTimeout(() => this.start(), 2500); // never wait long for the photo
-        }
-
-        start() {
-            if (this.started) {
-                return;
-            }
-            this.started = true;
-            this.steps.forEach(([step, at]) => setTimeout(() => this.step(step), at));
-        }
-
-        step(name) {
-            if (name === "go") {
-                global.location.replace(this.data.next || "/org");
-            } else if (name === "is-open") {
-                this.door.classList.add("is-open");
-            } else {
-                this.root.classList.add(name);
-            }
-        }
-    }
-
     const controllers = {
         "paddle-checkout": PaddleCheckout,
         "email-verification": EmailVerification,
@@ -674,8 +637,7 @@
         membership: Membership,
         "user-admin": UserAdmin,
         registration: Registration,
-        "two-factor": TwoFactor,
-        entrance: Entrance
+        "two-factor": TwoFactor
     };
 
     function boot() {
