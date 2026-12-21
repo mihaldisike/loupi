@@ -17,7 +17,8 @@
           "text": "An exclusive membership under the organisation. Monthly, from €5.",
           "tone": "photo",
           "image": "/media/room.jpg",
-          "motion": "rise"
+          "motion": "rise",
+          "align": "center"
         },
         "slots": {
           "content": [
@@ -50,7 +51,8 @@
           "text": "Every month of membership becomes points, and points become perks in your life.",
           "tone": "page",
           "image": "",
-          "motion": "rise"
+          "motion": "rise",
+          "align": "center"
         },
         "slots": {
           "content": [
@@ -91,7 +93,8 @@
           "text": "Your points pour into three sections. Fill a section and its products come free from our main partner, Loupi Org.",
           "tone": "inverted",
           "image": "",
-          "motion": "rise"
+          "motion": "rise",
+          "align": "center"
         },
         "slots": {
           "content": [
@@ -135,7 +138,8 @@
           "text": "Pick your options at sign-up and change them any time. Your choices set the points goal. Reach it, and that section's products are yours free from Loupi Org.",
           "tone": "page",
           "image": "",
-          "motion": "rise"
+          "motion": "rise",
+          "align": "center"
         },
         "slots": {
           "content": [
@@ -159,7 +163,8 @@
           "text": "Each goal you reach opens the next perk. An Elite Seat, at €1,000, adds 300 points.",
           "tone": "inverted",
           "image": "",
-          "motion": "rise"
+          "motion": "rise",
+          "align": "center"
         },
         "slots": {
           "content": [
@@ -204,7 +209,8 @@
           "text": "",
           "tone": "page",
           "image": "",
-          "motion": "rise"
+          "motion": "rise",
+          "align": "top"
         },
         "slots": {
           "content": [
@@ -228,6 +234,10 @@
                   {
                     "name": "Easycom Farms",
                     "logo": "/media/partners/easycom-farms.png"
+                  },
+                  {
+                    "name": "Easycom Trading",
+                    "logo": "/media/partners/easycom-trading.png"
                   },
                   {
                     "name": "Inuvolo",

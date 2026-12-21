@@ -133,6 +133,14 @@ export const slide: BlockDefinition = {
       ],
     },
     image: { type: "text", label: "Photo URL", showWhen: (props) => asString(props.tone) === "photo" },
+    align: {
+      type: "radio",
+      label: "Content position",
+      options: [
+        { label: "Middle", value: "center" },
+        { label: "Top", value: "top" },
+      ],
+    },
     motion: {
       type: "radio",
       label: "Animation",
@@ -145,7 +153,7 @@ export const slide: BlockDefinition = {
   slots: {
     content: { label: "Slide content" },
   },
-  defaultProps: { nav: "", kicker: "", title: "Slide", text: "", tone: "page", image: "", motion: "rise" },
+  defaultProps: { nav: "", kicker: "", title: "Slide", text: "", tone: "page", image: "", align: "center", motion: "rise" },
   render(props, slots, context) {
     const kicker = asString(props.kicker);
     const title = asString(props.title);
@@ -153,7 +161,7 @@ export const slide: BlockDefinition = {
     const image = asString(props.tone) === "photo" ? safeImageSrc(asString(props.image)) : null;
     const tone = image ? "photo" : asString(props.tone) === "inverted" ? "inverted" : "page";
     return (
-      <section className="loom-slide" id={slideId(props)} data-tone={tone} data-motion={asString(props.motion) === "none" ? "none" : "rise"} aria-label={slideLabel(props)}>
+      <section className="loom-slide" id={slideId(props)} data-tone={tone} data-align={asString(props.align) === "top" ? "top" : "center"} data-motion={asString(props.motion) === "none" ? "none" : "rise"} aria-label={slideLabel(props)}>
         {image ? <img className="loom-slide-photo" src={image} alt="" /> : null}
         <div className="loom-slide-inner">
           {kicker || title || text ? (
@@ -247,15 +255,17 @@ export const fillMeters: BlockDefinition = {
   render(props, _slots, context) {
     const examples = asRecords(props.items);
     const sections = asRecords(props.sections);
+    const filled: SectionRecord[] = sections.map((section, index) => ({
+      ...section,
+      text: "",
+      points: examples[index]?.points ?? 0,
+      goal: examples[index]?.goal ?? 100,
+    }));
+    const core = injectedCore(props);
+    const total = (key: string) => filled.reduce((sum, item) => sum + asNumber(item[key], 0), 0);
+    /** Core combines the points and goals of every section. */
     const items: SectionRecord[] =
-      sections.length > 0
-        ? sections.map((section, index) => ({
-            ...section,
-            text: "",
-            points: examples[index]?.points ?? 0,
-            goal: examples[index]?.goal ?? 100,
-          }))
-        : examples;
+      sections.length > 0 ? [...filled, ...(core ? [{ ...core, text: "", points: total("points"), goal: total("goal"), core: true }] : [])] : examples;
     const unit = asString(props.unit);
     if (items.length === 0) return context.editing ? <Hint>Add a section to fill.</Hint> : null;
     return (
@@ -265,7 +275,12 @@ export const fillMeters: BlockDefinition = {
           const points = Math.min(goal, Math.max(0, asNumber(item.points, 0)));
           const fill = `${Math.round((points / goal) * 100)}%`;
           return (
-            <figure key={`${recordString(item, "name")}-${index}`} className="loom-meter" {...reveal(index + 3, sectionStyle(item))}>
+            <figure
+              key={`${recordString(item, "name")}-${index}`}
+              className="loom-meter"
+              data-core={item.core === true ? "" : undefined}
+              {...reveal(index + 3, sectionStyle(item))}
+            >
               <div className="loom-meter-glass" role="group" aria-label={`${points} of ${goal} ${unit}`}>
                 <span className="loom-meter-fill" style={{ "--fill": fill } as CSSProperties} />
                 <span className="loom-meter-goal">

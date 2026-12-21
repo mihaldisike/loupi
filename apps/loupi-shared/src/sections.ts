@@ -84,7 +84,7 @@ export const coreSection: ClubSection = {
   key: "core",
   name: "Core",
   text: "The things everyone needs. Every section relies on them.",
-  color: "#b8923a",
+  color: "#111111",
   line: "#b8923a",
 };
 

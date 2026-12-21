@@ -22,6 +22,7 @@ import { notFound } from "next/navigation";
 import { cache, type CSSProperties, type ReactNode } from "react";
 import { GoalBuilder } from "../../goal-builder";
 import { SlideNav } from "../../slide-nav";
+import { ThemeToggle } from "../../theme-toggle";
 
 export const dynamic = "force-dynamic";
 
@@ -158,6 +159,7 @@ function SiteChrome({
                 ))}
           </nav>
           <div className="loom-bar-end">
+            <ThemeToggle />
             {barAction ? (
               <a className="loom-pill" href={barAction.href}>
                 {barAction.label}
