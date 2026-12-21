@@ -1,0 +1,14 @@
+{{{DEFAULT_HEADER}}}
+<link href="{{BASE_PATH}}css/login.css?v={{ASSET_VERSION}}" rel="stylesheet" />
+{{{GATE_OPEN}}}
+<section>
+    <h1>Two-factor sign-in</h1>
+    <p class="gpt-lead">Enter the 6-digit code from your authenticator app. Lost your phone? Enter one of your recovery codes instead.</p>
+    <form action="/loginCode" method="post">
+        {{#errorMessage}}<p class="gpt-notice" data-tone="error" role="alert">{{errorMessage}}</p>{{/errorMessage}}
+        <input type="text" id="code" name="code" placeholder="123456" inputmode="numeric" autocomplete="one-time-code" maxlength="64" required autofocus>
+        <input class="gpt-submit" type="submit" value="Continue">
+    </form>
+    <p class="gpt-alt"><a href="/login">Sign in as someone else</a></p>
+</section>
+{{{GATE_CLOSE}}}

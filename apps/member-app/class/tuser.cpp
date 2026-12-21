@@ -634,6 +634,9 @@ bool TUser::usageOk(bool redirect) const {
 		return true;
 	}
 	auto path = dk().status->url.path;
+	if (path == "loginCode") {
+		return true; // the two-factor step comes before every other check (loginManager)
+	}
 
 	if (isSuspended()) {
 		QString target = "userDisabled";

@@ -4,6 +4,7 @@
 #include "config.h"
 
 #include <QCryptographicHash>
+#include <algorithm>
 
 #include "extra.h"
 #include "rbk/BoostJson/extra.h"
@@ -16,6 +17,9 @@
 #include "rbk/misc/echo.h"
 #include "rbk/mustache/extra.h"
 #include "rbk/totp/totp.h"
+#include "class/pageview.h"
+#include "class/useraudittrail.h"
+#include "rbk/caching/apcu2.h"
 
 using namespace std;
 /**
@@ -124,7 +128,10 @@ void enable2FA_P2(PMFCGI& status, Payload& payload) {
 		return;
 	}
 	auto code = status.get.rq<uint>("2FA_code");
-	auto ok   = verify2FA(code, dk().user.get());
+	auto ok   = verify2FA(static_cast<int>(code), dk().user.get());
+	if (ok) {
+		TwoFactor::noteSetupChecked(dk().user->getId());
+	}
 
 	bj::object json;
 	json["success"] = ok;
@@ -148,11 +155,113 @@ void enable2FA_P3(PMFCGI& status, Payload& payload) {
 		payload.redirect("/index");
 		return;
 	}
-	auto ok = status.get.rq<bool>("confirm");
+	bj::object json;
+	// Only after step 2 checked a code from the member's app in the last 15 minutes.
+	auto ok = status.get.rq<bool>("confirm") && TwoFactor::takeSetupChecked(dk().user->getId());
 	if (ok) {
 		dk().user->set2FAEnabled();
+		if (auto session = status.cookies->get("session"); session) {
+			TwoFactor::markPassed(session.val->toStdString()); // the code was just checked
+		}
+	} else {
+		json["message"] = "Check a code from your app first.";
 	}
-	bj::object json;
 	json["success"] = ok;
 	payload.html    = boost::json::serialize(json);
+}
+
+namespace {
+// A short-lived mark in the shared cache (APCU).
+void mark(const std::string& key, uint ttl, const QByteArray& value = "1") {
+	APCU::Row row;
+	row.setPOD(value);
+	row.key = key;
+	row.setTTL(ttl);
+	row.persistent = true;
+	apcuStore(row);
+}
+
+QString sessionKey(const std::string& sessionId) {
+	return QString::fromStdString("2fa-ok:" + sessionId);
+}
+} // namespace
+
+bool TwoFactor::codeMatches(TUser& user, const std::string& input) {
+	std::string code;
+	for (char c : input) {
+		if (c != ' ') { // recovery codes use '-' and '_', so only spaces go
+			code += c;
+		}
+	}
+	if (code.size() == 6 && std::all_of(code.begin(), code.end(), [](char c) { return c >= '0' && c <= '9'; })) {
+		return verify2FA(std::stoi(code), &user);
+	}
+	for (const auto& recovery : recovery_codes(&user)) {
+		if (!code.empty() && code == recovery) {
+			userAuditTrail(user.getId(), "signed in with a recovery code", ErrorCode::ok);
+			return true;
+		}
+	}
+	return false;
+}
+
+bool TwoFactor::sessionPassed(const std::string& sessionId) {
+	return !sessionId.empty() && static_cast<bool>(fetchPOD(sessionKey(sessionId)));
+}
+
+void TwoFactor::markPassed(const std::string& sessionId) {
+	mark(sessionKey(sessionId).toStdString(), conf().userSessionTTL);
+}
+
+bool TwoFactor::noteFailure(const std::string& sessionId) {
+	const auto key   = "2fa-tries:" + sessionId;
+	auto       found = fetchPOD(key);
+	const int  tries = (found ? found.value.toInt() : 0) + 1;
+	mark(key, 3600, QByteArray::number(tries));
+	return tries >= maxTries;
+}
+
+void TwoFactor::noteSetupChecked(u64 userId) {
+	mark("2fa-setup:" + std::to_string(userId), 15 * 60);
+}
+
+bool TwoFactor::takeSetupChecked(u64 userId) {
+	const auto key   = "2fa-setup:" + std::to_string(userId);
+	const bool found = static_cast<bool>(fetchPOD(key));
+	apcuRemove(key);
+	return found;
+}
+
+void loginCode(PMFCGI& status, Payload& payload) {
+	payload.setStandardHeaders();
+	auto& user = *dk().user;
+	if (!user.isEnabled2Fa()) {
+		payload.redirect("/index");
+		return;
+	}
+	std::string sessionId;
+	if (auto session = status.cookies->get("session"); session) {
+		sessionId = session.val->toStdString();
+	}
+	if (TwoFactor::sessionPassed(sessionId)) {
+		payload.redirect("/index");
+		return;
+	}
+	PageView page("loginCode", PageView::Chrome::gate);
+	if (auto code = status.post.get("code"); code) {
+		if (TwoFactor::codeMatches(user, code.val->trimmed().toStdString())) {
+			TwoFactor::markPassed(sessionId);
+			user.auditTrail("two-factor code accepted", ErrorCode::ok);
+			payload.redirect("/index");
+			return;
+		}
+		user.auditTrail("wrong two-factor code", ErrorCode::invalidPassword);
+		if (TwoFactor::noteFailure(sessionId)) {
+			user.logout();
+			payload.redirect("/login?error=8");
+			return;
+		}
+		page.set("errorMessage", "That code didn't work. Use the newest code from your app.");
+	}
+	page.render(payload);
 }

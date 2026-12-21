@@ -59,11 +59,8 @@ void login(PMFCGI& status, Payload& payload) {
 				secureCookie = proto->second.compare("https", Qt::CaseInsensitive) == 0;
 			}
 			payload.setCookie("session", dk().user->registerSession(), conf().userSessionTTL, true, secureCookie);
-			if (!dk().user->isEnabled2Fa()) {
-				payload.redirect("/verify2FA");
-			} else {
-				payload.redirect("/org");
-			}
+			// Two-factor on: the code comes next; otherwise suggest turning it on.
+			payload.redirect(dk().user->isEnabled2Fa() ? "/loginCode" : "/verify2FA");
 			break;
 		}
 
@@ -89,6 +86,9 @@ void login(PMFCGI& status, Payload& payload) {
 			break;
 		case 7:
 			page.set("errorMessage", "Invalid session");
+			break;
+		case 8:
+			page.set("errorMessage", "Too many wrong codes. Sign in again.");
 			break;
 		default:
 			page.set("errorMessage", "Login Error");
@@ -215,6 +215,16 @@ bool loginManager(PMFCGI& status, Payload& payload) {
 			dk().user->logout();
 			payload.setStandardHeaders();
 			payload.redirect("/login");
+			return false;
+		}
+
+		// Two-factor on and no code given for this session yet: only the code page.
+		if (dk().user->isEnabled2Fa() && !TwoFactor::sessionPassed(sessionId)) {
+			if (status.url.path == "loginCode" || status.url.path == "login" || whitelistedResources(status, payload)) {
+				return true;
+			}
+			payload.setStandardHeaders();
+			payload.redirect("/loginCode");
 			return false;
 		}
 
@@ -622,6 +632,7 @@ void listeningLoop() {
 
 	//This is an actual web page that will glue and provide the interaction for the steps 1,2,3
 	b1.conf.routingSimple.insert({"verify2FA", verify2FA});
+	b1.conf.routingSimple.insert({"loginCode", loginCode});
 
 	b1.conf.routingSimple.insert({"enable2FA_P2", enable2FA_P2});
 	b1.conf.routingSimple.insert({"enable2FA_P3", enable2FA_P3});

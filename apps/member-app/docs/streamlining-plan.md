@@ -260,8 +260,12 @@ A read-through of Phases 1–8 against the decisions above, then fixes.
 
 This is not legal advice; confirm with counsel.
 
+**Two-factor sign-in (added after the review):**
+- After the password, a member with two-factor on goes to `/loginCode` and must give a code from their authenticator app, or a recovery code. Until then every other page redirects there (`loginManager`), and 5 wrong codes sign the session out.
+- Turning two-factor on now needs a code checked in step 2 within the last 15 minutes (`TwoFactor` in `class/totp.*`).
+- Fixed a crash that took the server down whenever a two-factor code was checked (OpenSSL 3 `HMAC` with no output buffer). The fix is in the shared `rbk/totp/totp.cpp` (/srv/www/diter/rbk), a local change not in this repo.
+
 **Left for later (need a decision):**
-- **Sign-in:** two-factor at login (a code step after the password).
 - **Email:** the sender address and the old tthek addresses.
 - **Points:** taking points back on a refund.
 - **Seat sales:** re-checking seats left when a payment arrives.
