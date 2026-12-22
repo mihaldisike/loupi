@@ -1,10 +1,61 @@
 /* The animated life scene (life-scene.tsx) on a slide with tone "scene". One 24-second loop:
- * walk to the car 0-14%, drive home 16-29%, walk to the door 32-43%, living room lit 45-63%,
- * walk to the hospital 65-78%, hospital doors open 75-86%. */
+ *   walk to the car 2-11%, stop and wave 11-16.5% (zoom on the face), drive home 18.5-31%,
+ *   walk to the door 33-43%, wave 43-48.5% (zoom), living room lit 50-64%,
+ *   walk to the hospital 65.5-77%, wave 77-82.5% (zoom), hospital doors open 80-89%. */
 
+/* Daytime palette for the light theme, in the brand's blue, gold, orange and black. */
+.loom-scene {
+  --scene-sky-top: #3f7fd9;
+  --scene-sky-mid: #8cbcec;
+  --scene-horizon: #f4dc9e;
+  --scene-sun-core: #fffbe8;
+  --scene-sun: #f2c14e;
+  --scene-hill-far: #6d93c9;
+  --scene-hill-near: #3f6299;
+  --scene-ground: #1c1f28;
+  --scene-road: #2a2e39;
+  --scene-tree: #2a5a8c;
+  --scene-tree-light: #3a6ea3;
+  --scene-trunk: #3b2f25;
+  --scene-pole: #2a2e39;
+  --scene-house: #f3ead6;
+  --scene-roof: #b8923a;
+  --scene-hospital: #ffffff;
+  --scene-night: 0;
+  --scene-clouds: 0.75;
+  --scene-room-dim: 0.35;
+}
+
+/* Dusk for the dark theme: black sky, blue band, orange horizon and a setting sun. */
+:root[data-theme="dark"] .loom-scene {
+  --scene-sky-top: #0b0d14;
+  --scene-sky-mid: #22356c;
+  --scene-horizon: #d9773f;
+  --scene-sun-core: #ffe2b0;
+  --scene-sun: #d75a33;
+  --scene-hill-far: #1c2747;
+  --scene-hill-near: #121a31;
+  --scene-ground: #0a0b10;
+  --scene-road: #15171f;
+  --scene-tree: #13203a;
+  --scene-tree-light: #182a4a;
+  --scene-trunk: #1d1a22;
+  --scene-pole: #2b2f3f;
+  --scene-house: #1a1b24;
+  --scene-roof: #7d6128;
+  --scene-hospital: #d8dcde;
+  --scene-night: 1;
+  --scene-clouds: 0.1;
+  --scene-room-dim: 1;
+}
+
+/* Behind the drawing where it does not fill the slide (phones): sky above, ground below. */
 .loom-slide[data-tone="scene"] {
-  /* Sky above and ground below match the drawing's edges where it does not fill the slide. */
-  background: linear-gradient(180deg, #1d2440 0 30%, #161a2b 30% 100%);
+  background: linear-gradient(180deg, #3f7fd9 0 30%, #1c1f28 30% 100%);
+}
+
+:root[data-theme="dark"] .loom-slide[data-tone="scene"] {
+  background: linear-gradient(180deg, #0b0d14 0 30%, #0a0b10 30% 100%);
 }
 
 .loom-slide[data-tone="scene"]::before {
@@ -24,14 +75,40 @@
   transform-origin: 50% 50%;
 }
 
-.loom-scene-camera,
-.loom-scene-walker,
-.loom-scene-room-person,
-.loom-scene-car,
-.loom-scene-clouds,
-.loom-scene-birds {
+/* Groups moved in scene coordinates, and limbs hinged at their own origin. */
+.loom-scene .loom-scene-camera,
+.loom-scene .loom-scene-walker,
+.loom-scene .loom-scene-room-person,
+.loom-scene .loom-scene-car,
+.loom-scene .loom-scene-clouds,
+.loom-scene .loom-scene-birds,
+.loom-scene .loom-scene-joint {
   transform-box: view-box;
   transform-origin: 0 0;
+}
+
+.loom-scene-night-only,
+.loom-scene-lamp-light {
+  opacity: var(--scene-night);
+}
+
+.loom-scene-cloud-layer {
+  opacity: var(--scene-clouds);
+}
+
+.loom-scene-room-dim {
+  opacity: var(--scene-room-dim);
+}
+
+/* Camera: still on wide screens, following the person on narrower ones, zooming on the face at doors. */
+.loom-scene-camera {
+  animation: loom-scene-zoom 24s ease-in-out infinite;
+}
+
+@media (max-aspect-ratio: 17/10) {
+  .loom-scene-camera {
+    animation-name: loom-scene-follow;
+  }
 }
 
 /* The person outside */
@@ -40,14 +117,17 @@
   animation: loom-scene-walker 24s linear infinite;
 }
 
-.loom-scene-bob {
-  animation: loom-scene-bob 0.45s ease-in-out infinite alternate;
+.loom-scene-pose-walk {
+  animation: loom-scene-pose-walk 24s linear infinite;
 }
 
-/* Limbs hinge at their own origin (hip, knee, shoulder, elbow). One step takes 0.45s. */
-.loom-scene .loom-scene-joint {
-  transform-box: view-box;
-  transform-origin: 0 0;
+.loom-scene-pose-stand {
+  opacity: 0;
+  animation: loom-scene-pose-stand 24s linear infinite;
+}
+
+.loom-scene-bob {
+  animation: loom-scene-bob 0.45s ease-in-out infinite alternate;
 }
 
 .loom-scene-leg-upper {
@@ -68,6 +148,10 @@
 
 .loom-scene-half-step {
   animation-delay: -0.9s;
+}
+
+.loom-scene-wave {
+  animation: loom-scene-wave 0.35s ease-in-out infinite alternate;
 }
 
 /* The car */
@@ -155,20 +239,69 @@
   animation: loom-scene-flap 0.5s ease-in-out infinite alternate;
 }
 
+/* Camera frames, all as translate · scale · translate so they blend smoothly:
+ *   still     translate(800px, 450px) scale(1)   translate(-800px, -450px)
+ *   follow X  translate(800px, 450px) scale(1)   translate(-Xpx, -450px)
+ *   face at X translate(800px, 260px) scale(4) translate(-Xpx, -389px) */
+@keyframes loom-scene-zoom {
+  0%, 9% { transform: translate(800px, 450px) scale(1) translate(-800px, -450px); }
+  12%, 15.5% { transform: translate(800px, 260px) scale(4) translate(-395px, -389px); }
+  18.5%, 41% { transform: translate(800px, 450px) scale(1) translate(-800px, -450px); }
+  44%, 47.5% { transform: translate(800px, 260px) scale(4) translate(-1090px, -389px); }
+  50.5%, 75% { transform: translate(800px, 450px) scale(1) translate(-800px, -450px); }
+  78%, 81.5% { transform: translate(800px, 260px) scale(4) translate(-1365px, -389px); }
+  84.5%, 100% { transform: translate(800px, 450px) scale(1) translate(-800px, -450px); }
+}
+
+@keyframes loom-scene-follow {
+  0% { transform: translate(800px, 450px) scale(1) translate(-320px, -450px); }
+  9% { transform: translate(800px, 450px) scale(1) translate(-380px, -450px); }
+  12%, 15.5% { transform: translate(800px, 260px) scale(4) translate(-395px, -389px); }
+  18.5% { transform: translate(800px, 450px) scale(1) translate(-430px, -450px); }
+  31% { transform: translate(800px, 450px) scale(1) translate(-800px, -450px); }
+  41% { transform: translate(800px, 450px) scale(1) translate(-1000px, -450px); }
+  44%, 47.5% { transform: translate(800px, 260px) scale(4) translate(-1090px, -389px); }
+  50.5%, 63% { transform: translate(800px, 450px) scale(1) translate(-980px, -450px); }
+  75% { transform: translate(800px, 450px) scale(1) translate(-1280px, -450px); }
+  78%, 81.5% { transform: translate(800px, 260px) scale(4) translate(-1365px, -389px); }
+  84.5%, 92% { transform: translate(800px, 450px) scale(1) translate(-1300px, -450px); }
+  100% { transform: translate(800px, 450px) scale(1) translate(-320px, -450px); }
+}
+
 @keyframes loom-scene-walker {
   0% { transform: translate(200px, 470px); opacity: 0; }
   2% { transform: translate(210px, 470px); opacity: 1; }
-  12% { transform: translate(395px, 470px); opacity: 1; }
-  14% { transform: translate(400px, 470px); opacity: 0; }
-  30% { transform: translate(760px, 470px); opacity: 0; }
-  32% { transform: translate(765px, 470px); opacity: 1; }
-  43% { transform: translate(1095px, 470px); opacity: 1; }
-  45% { transform: translate(1100px, 470px); opacity: 0; }
-  63% { transform: translate(1100px, 470px); opacity: 0; }
-  65% { transform: translate(1105px, 470px); opacity: 1; }
-  78% { transform: translate(1370px, 470px); opacity: 1; }
-  80% { transform: translate(1375px, 470px); opacity: 0; }
-  100% { transform: translate(1375px, 470px); opacity: 0; }
+  11%, 16.5% { transform: translate(395px, 470px); opacity: 1; }
+  17.5% { transform: translate(395px, 470px); opacity: 0; }
+  32% { transform: translate(765px, 470px); opacity: 0; }
+  33% { transform: translate(770px, 470px); opacity: 1; }
+  43%, 48.5% { transform: translate(1090px, 470px); opacity: 1; }
+  49.5% { transform: translate(1090px, 470px); opacity: 0; }
+  64.5% { transform: translate(1100px, 470px); opacity: 0; }
+  65.5% { transform: translate(1105px, 470px); opacity: 1; }
+  77%, 82.5% { transform: translate(1365px, 470px); opacity: 1; }
+  83.5%, 100% { transform: translate(1365px, 470px); opacity: 0; }
+}
+
+/* Standing and facing the viewer at each door; walking in profile otherwise. */
+@keyframes loom-scene-pose-stand {
+  0%, 10.8% { opacity: 0; }
+  11%, 16.5% { opacity: 1; }
+  16.7%, 42.8% { opacity: 0; }
+  43%, 48.5% { opacity: 1; }
+  48.7%, 76.8% { opacity: 0; }
+  77%, 82.5% { opacity: 1; }
+  82.7%, 100% { opacity: 0; }
+}
+
+@keyframes loom-scene-pose-walk {
+  0%, 10.8% { opacity: 1; }
+  11%, 16.5% { opacity: 0; }
+  16.7%, 42.8% { opacity: 1; }
+  43%, 48.5% { opacity: 0; }
+  48.7%, 76.8% { opacity: 1; }
+  77%, 82.5% { opacity: 0; }
+  82.7%, 100% { opacity: 1; }
 }
 
 @keyframes loom-scene-bob {
@@ -193,57 +326,60 @@
   to { transform: rotate(-22deg); }
 }
 
+@keyframes loom-scene-wave {
+  from { transform: rotate(10deg); }
+  to { transform: rotate(38deg); }
+}
+
 @keyframes loom-scene-car {
-  0%, 16% { transform: translate(0, 0); opacity: 1; }
-  20% { transform: translate(60px, -1px); }
-  24% { transform: translate(190px, 0); }
-  27% { transform: translate(300px, -1px); }
-  29%, 88% { transform: translate(360px, 0); opacity: 1; }
+  0%, 18.5% { transform: translate(0, 0); opacity: 1; }
+  22% { transform: translate(60px, -1px); }
+  26% { transform: translate(190px, 0); }
+  29% { transform: translate(300px, -1px); }
+  31%, 88% { transform: translate(360px, 0); opacity: 1; }
   92% { transform: translate(360px, 0); opacity: 0; }
   96% { transform: translate(0, 0); opacity: 0; }
   100% { transform: translate(0, 0); opacity: 1; }
 }
 
 @keyframes loom-scene-wheel {
-  0%, 16% { transform: rotate(0); }
-  29%, 92% { transform: rotate(1080deg); }
+  0%, 18.5% { transform: rotate(0); }
+  31%, 92% { transform: rotate(1080deg); }
   96%, 100% { transform: rotate(0); }
 }
 
 @keyframes loom-scene-beam {
-  0%, 14% { opacity: 0; }
-  16%, 29% { opacity: 1; }
-  32%, 100% { opacity: 0; }
+  0%, 17.5% { opacity: 0; }
+  18.5%, 31% { opacity: 1; }
+  33%, 100% { opacity: 0; }
 }
 
 @keyframes loom-scene-home-door {
-  0%, 42% { opacity: 0; }
-  44%, 45% { opacity: 0.9; }
-  47%, 62% { opacity: 0; }
-  64%, 65% { opacity: 0.9; }
+  0%, 47.5% { opacity: 0; }
+  48.5%, 49.5% { opacity: 0.9; }
+  51%, 63% { opacity: 0; }
+  64.5%, 65.5% { opacity: 0.9; }
   67%, 100% { opacity: 0; }
 }
 
 @keyframes loom-scene-room-night {
-  0%, 44% { opacity: 0.84; }
-  46%, 62% { opacity: 0; }
-  65%, 100% { opacity: 0.84; }
+  0%, 49.5% { opacity: 0.84; }
+  51.5%, 63% { opacity: 0; }
+  65.5%, 100% { opacity: 0.84; }
 }
 
 @keyframes loom-scene-room-person {
-  0%, 44% { transform: translate(1052px, 440px); opacity: 0; }
-  46% { transform: translate(1050px, 440px); opacity: 1; }
-  50% { transform: translate(1018px, 440px); }
-  53% { transform: translate(1018px, 440px); }
-  56% { transform: translate(972px, 440px); }
-  59% { transform: translate(972px, 440px); }
-  62% { transform: translate(1050px, 440px); opacity: 1; }
-  63%, 100% { transform: translate(1052px, 440px); opacity: 0; }
+  0%, 50% { transform: translate(1052px, 440px); opacity: 0; }
+  51.5% { transform: translate(1050px, 440px); opacity: 1; }
+  55%, 57% { transform: translate(1018px, 440px); }
+  59%, 61% { transform: translate(972px, 440px); }
+  63% { transform: translate(1050px, 440px); opacity: 1; }
+  64%, 100% { transform: translate(1052px, 440px); opacity: 0; }
 }
 
 @keyframes loom-scene-tv {
-  0% { fill: #3d7fd8; }
-  25% { fill: #2e9e5b; }
+  0% { fill: #2f6fd6; }
+  25% { fill: #b8923a; }
   50% { fill: #d75a33; }
   75% { fill: #17b3c4; }
 }
@@ -265,15 +401,15 @@
 }
 
 @keyframes loom-scene-door-left {
-  0%, 75% { transform: translateX(0); }
-  78%, 83% { transform: translateX(-22px); }
-  86%, 100% { transform: translateX(0); }
+  0%, 80% { transform: translateX(0); }
+  82%, 86% { transform: translateX(-22px); }
+  89%, 100% { transform: translateX(0); }
 }
 
 @keyframes loom-scene-door-right {
-  0%, 75% { transform: translateX(0); }
-  78%, 83% { transform: translateX(22px); }
-  86%, 100% { transform: translateX(0); }
+  0%, 80% { transform: translateX(0); }
+  82%, 86% { transform: translateX(22px); }
+  89%, 100% { transform: translateX(0); }
 }
 
 @keyframes loom-scene-drift {
@@ -296,29 +432,12 @@
   to { transform: scaleY(-0.4); }
 }
 
-/* Keeps the person in the middle of the phone close-up: car, then home, then hospital. */
-@keyframes loom-scene-camera {
-  0%, 4% { transform: translateX(480px); }
-  14% { transform: translateX(400px); }
-  29%, 40% { transform: translateX(-60px); }
-  63% { transform: translateX(-140px); }
-  78%, 90% { transform: translateX(-460px); }
-  100% { transform: translateX(480px); }
-}
-
 @media (max-width: 720px) {
   /* Portrait: a square close-up near the top. */
   .loom-scene {
     inset: 6% 0 auto;
     height: auto;
     aspect-ratio: 1;
-  }
-}
-
-/* Where the screen is narrower than widescreen the street is cropped, so the camera follows the person. */
-@media (max-aspect-ratio: 17/10) {
-  .loom-scene-camera {
-    animation: loom-scene-camera 24s ease-in-out infinite;
   }
 }
 
