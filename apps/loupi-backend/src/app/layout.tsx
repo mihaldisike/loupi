@@ -1,3 +1,4 @@
+import { faviconIcons } from "@loom/blocks";
 import { createLoupiLoom, loadSites } from "@loupi/shared";
 import { Alegreya } from "next/font/google";
 import type { ReactNode } from "react";
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Loom",
   description: "Edit and publish Loupi pages",
+  icons: faviconIcons,
 };
 
 function editHref(siteId: string, path: string): string {

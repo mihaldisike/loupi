@@ -1,3 +1,4 @@
+import { faviconIcons } from "@loom/blocks";
 import { Alegreya } from "next/font/google";
 import type { ReactNode } from "react";
 import { PlaceCookie } from "../place-cookie";
@@ -9,6 +10,7 @@ const alegreya = Alegreya({ subsets: ["latin", "latin-ext"], display: "swap", va
 export const metadata = {
   title: "Loupi",
   description: "Loupi",
+  icons: faviconIcons,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

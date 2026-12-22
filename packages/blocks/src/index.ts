@@ -10,3 +10,4 @@ export { embedSource } from "./embed";
 export { sanitizeRichText } from "./sanitize";
 export { safeHref } from "./value";
 export type { BlockDefinition, BlockField, BlockRenderContext, BlockTheme, PageSummary, SlotDefinition } from "./types";
+export { faviconIcons, faviconResponse, faviconSvg, LOGO_ORANGE } from "./favicon";
