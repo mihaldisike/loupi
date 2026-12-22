@@ -22,6 +22,7 @@ import { notFound } from "next/navigation";
 import { cache, type CSSProperties, type ReactNode } from "react";
 import { GoalBuilder } from "../../goal-builder";
 import { SlideNav } from "../../slide-nav";
+import { MenuButton } from "../../menu-button";
 import { ThemeToggle } from "../../theme-toggle";
 
 export const dynamic = "force-dynamic";
@@ -137,33 +138,40 @@ function SiteChrome({
   const appOrigin = applicationOrigin(site.id);
   const barAction = site.id === "loupiclub"
     ? { href: `${appOrigin}/register`, label: "Join the club" }
-    : appOrigin ? { href: appOrigin, label: "Open the app" } : null;
+    : appOrigin ? { href: `${appOrigin}/login`, label: "Login" } : null;
   return (
     <article lang={language} style={style} className="loom-page min-h-dvh" data-site={site.id}>
-      <header className="loom-bar sticky top-0 z-10">
+      <header className="loom-bar sticky top-0 z-10" data-overlay={slides.length > 0 ? "" : undefined}>
         <div className="loom-bar-row">
           <a href={pageHref("", siteQuery)} className="loom-brand" aria-label="Home">
             <LoupiMark color={theme.accent} />
           </a>
-          <nav className="loom-menu" aria-label="Menu" data-slides={slides.length > 0 ? "" : undefined}>
-            {slides.length > 0
-              ? slides.map((slide) => (
-                  <a key={slide.id} href={`#${slide.id}`}>
-                    {slide.label}
-                  </a>
-                ))
-              : menu.map((item) => (
-                  <a key={item.path} href={pageHref(item.path, siteQuery)} aria-current={item.path === pagePath ? "page" : undefined}>
-                    {menuLabel(item.path, item.title)}
-                  </a>
-                ))}
-          </nav>
+          {slides.length > 0 ? null : (
+            <nav className="loom-menu" aria-label="Menu">
+              {menu.map((item) => (
+                <a key={item.path} href={pageHref(item.path, siteQuery)} aria-current={item.path === pagePath ? "page" : undefined}>
+                  {menuLabel(item.path, item.title)}
+                </a>
+              ))}
+            </nav>
+          )}
           <div className="loom-bar-end">
             <ThemeToggle />
             {barAction ? (
               <a className="loom-pill" href={barAction.href}>
                 {barAction.label}
               </a>
+            ) : null}
+            {slides.length > 0 ? (
+              <MenuButton>
+                <nav className="loom-burger-menu" aria-label="Menu">
+                  {slides.map((slide) => (
+                    <a key={slide.id} href={`#${slide.id}`}>
+                      {slide.label}
+                    </a>
+                  ))}
+                </nav>
+              </MenuButton>
             ) : null}
           </div>
         </div>
