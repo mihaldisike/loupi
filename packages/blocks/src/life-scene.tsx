@@ -1,11 +1,13 @@
 import type { CSSProperties, ReactNode } from "react";
+import { timelineCss } from "./life-scene-timeline";
 
 /**
- * A street drawn in SVG and animated with CSS (one 24-second loop, see life-scene.css).
- * A person walks to their car, drives home, goes in and the living room lights up, then walks on to
- * the hospital. At each door they stop, turn to the viewer and wave while the camera zooms in on
- * their face. Colours are theme variables: daytime in the light theme, dusk in the dark theme,
- * both in the brand's orange, gold, black and blue. Decorative only.
+ * A street drawn in SVG and animated with CSS. The person leaves work, drives home, then to the
+ * hospital, home again, back to work, to an art studio, and back to work, where the loop starts
+ * again. The route and its keyframes live in life-scene-timeline.ts; the looks and the small
+ * motions (walking, lights, birds) in life-scene.css. Colours are theme variables: daytime in
+ * the light theme, dusk in the dark theme, in the brand's orange, gold, black and blue.
+ * Decorative only.
  */
 
 /** Fill from a scene colour variable, e.g. paint("ground") → var(--scene-ground). */
@@ -18,6 +20,9 @@ function stop(name: string): CSSProperties {
 }
 
 const LIGHT = "#f6c98a";
+
+/** Generated once: the keyframes for everything that moves along the route. */
+const TIMELINE = timelineCss();
 
 function Tree({ x, scale = 1 }: { x: number; scale?: number }) {
   return (
@@ -165,8 +170,8 @@ function WalkingPerson() {
   );
 }
 
-/** The same person standing and facing the viewer, feet at 0,0. `wave` raises the right hand. */
-function FacingPerson({ wave = false }: { wave?: boolean }) {
+/** The same person standing and facing the viewer, feet at 0,0. */
+function FacingPerson() {
   return (
     <g>
       <rect x="-7.5" y="-48" width="6.5" height="46" rx="3" fill={LOOK.trousers} />
@@ -175,22 +180,33 @@ function FacingPerson({ wave = false }: { wave?: boolean }) {
       <ellipse cx="4.5" cy="-1.5" rx="5" ry="3" fill={LOOK.shoes} />
       <rect x="-9" y="-52" width="18" height="9" rx="3" fill={LOOK.trousers} />
       <path d="M-10 -72 Q0 -77 10 -72 L9.5 -47 Q0 -44 -9.5 -47Z" fill={LOOK.top} />
-      <rect x="-14.5" y="-71" width="5.5" height="27" rx="2.7" fill={LOOK.topShade} />
-      <circle cx="-11.8" cy="-42" r="3.1" fill={LOOK.skin} />
-      {wave ? (
-        <g transform="translate(11.5 -69)">
-          <g className="loom-scene-joint loom-scene-wave">
-            <rect x="-2.7" y="-24" width="5.5" height="26" rx="2.7" fill={LOOK.topShade} />
-            <circle cx="0" cy="-26" r="3.3" fill={LOOK.skin} />
-          </g>
+      {[-11.8, 11.8].map((x) => (
+        <g key={x}>
+          <rect x={x - 2.7} y="-71" width="5.5" height="27" rx="2.7" fill={LOOK.topShade} />
+          <circle cx={x} cy="-42" r="3.1" fill={LOOK.skin} />
         </g>
-      ) : (
-        <>
-          <rect x="9" y="-71" width="5.5" height="27" rx="2.7" fill={LOOK.topShade} />
-          <circle cx="11.8" cy="-42" r="3.1" fill={LOOK.skin} />
-        </>
-      )}
+      ))}
       <FrontHead />
+    </g>
+  );
+}
+
+/** Someone inside a room, shown while the person is in that building. */
+function Occupant({ x, floor, scale, className }: { x: number; floor: number; scale: number; className: string }) {
+  return (
+    <g transform={`translate(${x} ${floor}) scale(${scale})`}>
+      <g className={className}>
+        <FacingPerson />
+      </g>
+    </g>
+  );
+}
+
+/** A dark layer over a room's window that lifts when the lights go on. */
+function RoomShade({ x, y, width, height, className }: { x: number; y: number; width: number; height: number; className: string }) {
+  return (
+    <g className="loom-scene-room-dim">
+      <rect className={className} x={x} y={y} width={width} height={height} fill="#0b0d14" />
     </g>
   );
 }
@@ -237,15 +253,61 @@ function LivingRoom() {
       <ellipse cx="1046" cy="418" rx="5" ry="10" transform="rotate(-25 1046 418)" fill="#2e9e5b" />
       <ellipse cx="1058" cy="416" rx="5" ry="11" transform="rotate(20 1058 416)" fill="#2e9e5b" />
       <ellipse cx="1052" cy="412" rx="4" ry="12" fill="#3fb36e" />
-      {/* The person inside */}
-      <g className="loom-scene-room-person">
-        <g transform="scale(0.78)">
-          <FacingPerson />
-        </g>
+      <Occupant x={1000} floor={440} scale={0.78} className="loom-scene-home-person" />
+      <RoomShade x={878} y={322} width={184} height={130} className="loom-scene-home-night" />
+    </g>
+  );
+}
+
+/** The art studio: a sawtooth roof and a big window onto an easel. Door at x 300. */
+function Studio() {
+  return (
+    <g>
+      <rect x="170" y="340" width="260" height="130" style={paint("studio")} />
+      <path d="M160 344 L210 300 V344 L260 300 V344 L310 300 V344 L360 300 V344 L410 300 V344 H440Z" fill="#141418" />
+      <g clipPath="url(#loom-scene-studio-window)">
+        <rect x="190" y="356" width="90" height="88" fill="#f4e7cf" />
+        <rect x="190" y="436" width="90" height="8" fill="#5a3e2c" />
+        <rect x="236" y="362" width="34" height="24" fill="#2f6fd6" stroke="#b8923a" strokeWidth="2" />
+        <circle cx="246" cy="372" r="5" fill="#f2c14e" />
+        <path d="M238 384 L250 376 L268 384Z" fill="#2e9e5b" />
+        <path d="M204 436 L214 392 M226 436 L216 392 M215 436 V400" stroke="#b8923a" strokeWidth="2" />
+        <rect x="203" y="388" width="24" height="20" fill="#ffffff" stroke="#141418" strokeWidth="1" />
+        <circle cx="210" cy="395" r="4" fill="#d75a33" />
+        <rect x="214" y="398" width="9" height="6" fill="#17b3c4" />
+        <Occupant x={248} floor={436} scale={0.55} className="loom-scene-studio-person" />
+        <RoomShade x={190} y={356} width={90} height={88} className="loom-scene-studio-night" />
       </g>
-      <g className="loom-scene-room-dim">
-        <rect className="loom-scene-room-night" x="878" y="322" width="184" height="130" fill="#0b0d14" />
+      <rect x="190" y="356" width="90" height="88" fill="none" stroke="#141418" strokeWidth="4" />
+      <rect x="285" y="405" width="30" height="65" fill="#141418" />
+      <rect className="loom-scene-studio-door" x="285" y="405" width="30" height="65" fill={LIGHT} />
+      <g transform="translate(372 392)">
+        <path d="M-22 0 Q-22 -18 0 -18 Q22 -18 22 -2 Q22 8 10 6 Q4 5 4 12 Q4 18 -6 16 Q-22 14 -22 0Z" fill="#b8923a" />
+        <circle cx="-10" cy="-6" r="3.5" fill="#d75a33" />
+        <circle cx="0" cy="-10" r="3.5" fill="#2f6fd6" />
+        <circle cx="10" cy="-6" r="3.5" fill="#2e9e5b" />
+        <circle cx="-12" cy="5" r="3.5" fill="#17b3c4" />
       </g>
+    </g>
+  );
+}
+
+/** The office tower where the person works. Door at x 1000. */
+function Office() {
+  const columns = [896, 926, 956, 1026, 1056, 1086];
+  const rows = [186, 216, 246, 276, 306, 336, 366];
+  return (
+    <g>
+      <rect x="880" y="160" width="240" height="310" style={paint("office")} />
+      <rect x="880" y="160" width="240" height="8" fill="#d75a33" />
+      <path d="M1000 160 V128 M992 136 H1008" stroke="#141418" strokeWidth="3" />
+      <g className="loom-scene-work-lit">
+        {rows.flatMap((y) => columns.map((x) => <rect key={`${x}-${y}`} x={x} y={y} width="18" height="18" fill={LIGHT} />))}
+      </g>
+      <rect x="972" y="186" width="56" height="198" fill="#141418" opacity="0.35" />
+      <rect x="974" y="404" width="52" height="66" fill="#9fc4d8" stroke="#141418" strokeWidth="2" />
+      <path d="M1000 404 V470" stroke="#141418" strokeWidth="2" />
+      <rect className="loom-scene-work-door" x="974" y="404" width="52" height="66" fill={LIGHT} />
     </g>
   );
 }
@@ -253,6 +315,7 @@ function LivingRoom() {
 export function LifeScene() {
   return (
     <svg className="loom-scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <style dangerouslySetInnerHTML={{ __html: TIMELINE }} />
       <defs>
         <linearGradient id="loom-scene-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" style={stop("sky-top")} />
@@ -271,52 +334,58 @@ export function LifeScene() {
         <clipPath id="loom-scene-window">
           <rect x="878" y="322" width="184" height="130" />
         </clipPath>
+        <clipPath id="loom-scene-studio-window">
+          <rect x="190" y="356" width="90" height="88" />
+        </clipPath>
       </defs>
 
       <rect x="-800" width="3200" height="560" fill="url(#loom-scene-sky)" />
-      {/* The camera follows the person on narrower screens and zooms in on their face at each door. */}
-      <g className="loom-scene-camera">
-        <circle className="loom-scene-sun" cx="1180" cy="430" r="150" fill="url(#loom-scene-sun)" />
-        <g className="loom-scene-night-only">
-          <g fill="#fff3d6" className="loom-scene-stars">
-            <circle cx="180" cy="90" r="1.6" />
-            <circle cx="420" cy="60" r="1.2" />
-            <circle cx="760" cy="110" r="1.4" />
-            <circle cx="1030" cy="70" r="1.1" />
-            <circle cx="1380" cy="120" r="1.5" />
-            <circle cx="1500" cy="50" r="1.2" />
-          </g>
+      <circle className="loom-scene-sun" cx="1180" cy="430" r="150" fill="url(#loom-scene-sun)" />
+      <g className="loom-scene-night-only">
+        <g fill="#fff3d6" className="loom-scene-stars">
+          <circle cx="180" cy="90" r="1.6" />
+          <circle cx="420" cy="60" r="1.2" />
+          <circle cx="760" cy="110" r="1.4" />
+          <circle cx="1030" cy="70" r="1.1" />
+          <circle cx="1380" cy="120" r="1.5" />
+          <circle cx="1500" cy="50" r="1.2" />
         </g>
-        <g className="loom-scene-cloud-layer">
-          <g className="loom-scene-clouds" fill="#ffffff" filter="url(#loom-scene-soft)">
-            <ellipse cx="300" cy="200" rx="140" ry="18" />
-            <ellipse cx="900" cy="160" rx="190" ry="20" />
-            <ellipse cx="1400" cy="240" rx="120" ry="14" />
-          </g>
+      </g>
+      <g className="loom-scene-cloud-layer">
+        <g className="loom-scene-clouds" fill="#ffffff" filter="url(#loom-scene-soft)">
+          <ellipse cx="300" cy="200" rx="140" ry="18" />
+          <ellipse cx="900" cy="160" rx="190" ry="20" />
+          <ellipse cx="1400" cy="240" rx="120" ry="14" />
         </g>
-        <g className="loom-scene-birds" stroke="#141418" strokeWidth="2.2" fill="none" strokeLinecap="round">
-          <path className="loom-scene-wing" d="M0 0 Q6 -6 12 0 Q18 -6 24 0" />
-          <path className="loom-scene-wing" d="M34 14 Q39 9 44 14 Q49 9 54 14" />
-        </g>
+      </g>
+      <g className="loom-scene-birds" stroke="#141418" strokeWidth="2.2" fill="none" strokeLinecap="round">
+        <path className="loom-scene-wing" d="M0 0 Q6 -6 12 0 Q18 -6 24 0" />
+        <path className="loom-scene-wing" d="M34 14 Q39 9 44 14 Q49 9 54 14" />
+      </g>
 
+      {/* The camera follows the person along the street. */}
+      <g className="loom-scene-camera">
         {/* Hills */}
-        <path d="M-800 410 Q-400 370 0 420 Q200 360 420 410 T860 400 T1300 380 T1600 400 T2400 410 V500 H-800Z" style={paint("hill-far")} />
-        <path d="M-800 440 Q-400 420 0 450 Q260 410 520 445 T1040 440 T1600 430 T2400 440 V500 H-800Z" style={paint("hill-near")} />
+        <path d="M-1000 410 Q-800 370 -600 400 T-200 420 T200 395 T600 410 T1000 385 T1400 405 T1800 390 T2200 410 T2600 385 T3000 405 T3400 395 V500 H-1000Z" style={paint("hill-far")} />
+        <path d="M-1000 445 Q-750 420 -500 440 T0 450 T500 435 T1000 448 T1500 432 T2000 446 T2500 434 T3000 448 T3500 438 V500 H-1000Z" style={paint("hill-near")} />
 
         {/* Ground and road */}
-        <rect x="-800" y="470" width="3200" height="430" style={paint("ground")} />
-        <rect x="-800" y="470" width="3200" height="34" style={paint("road")} />
-        <path d="M-800 487 H2400" stroke="#b8923a" strokeWidth="2" strokeDasharray="26 22" opacity="0.7" />
+        <rect x="-1000" y="470" width="4600" height="430" style={paint("ground")} />
+        <rect x="-1000" y="470" width="4600" height="34" style={paint("road")} />
+        <path d="M-1000 487 H3600" stroke="#b8923a" strokeWidth="2" strokeDasharray="26 22" opacity="0.7" />
 
-        <Tree x={110} />
-        <Tree x={600} scale={0.85} />
-        <Tree x={1215} scale={0.75} />
-        <Tree x={1545} />
-        <StreetLamp x={250} />
-        <StreetLamp x={790} />
+        {[40, 700, 1300, 2010, 2720, 3000].map((x, index) => (
+          <Tree key={x} x={x} scale={index % 2 ? 0.85 : 1} />
+        ))}
+        {[560, 1380, 2140, 2780].map((x) => (
+          <StreetLamp key={x} x={x} />
+        ))}
 
-        {/* Home: a big front window onto the living room */}
-        <g>
+        <Studio />
+        <Office />
+
+        {/* Home: a big front window onto the living room. Door at x 1700. */}
+        <g transform="translate(600 0)">
           <rect x="860" y="300" width="280" height="170" style={paint("house")} />
           <path d="M840 304 L1000 222 L1160 304Z" style={paint("roof")} />
           <rect x="1100" y="244" width="18" height="40" style={paint("roof")} />
@@ -329,8 +398,8 @@ export function LifeScene() {
           <rect className="loom-scene-home-door" x="1082" y="400" width="36" height="70" fill={LIGHT} />
         </g>
 
-        {/* Hospital with sliding doors */}
-        <g>
+        {/* Hospital with sliding doors. Door at x 2400. */}
+        <g transform="translate(1025 0)">
           <rect x="1260" y="320" width="230" height="150" style={paint("hospital")} />
           <rect x="1260" y="320" width="230" height="10" fill="#d75a33" />
           {[1276, 1306, 1430, 1460].flatMap((x, column) =>
@@ -350,26 +419,24 @@ export function LifeScene() {
         </g>
 
         {/* Car */}
+        {/* Car: always faces the way it drives */}
         <g className="loom-scene-car">
-          <path className="loom-scene-beam" d="M494 434 L640 414 V470 Z" fill="#ffe2b0" opacity="0.22" />
-          <path d="M330 462 V440 Q332 428 346 426 L372 424 L392 402 Q398 396 410 396 H448 Q458 396 464 404 L480 424 Q492 426 494 436 V462Z" fill="#2f6fd6" />
-          <path d="M380 424 L396 406 Q400 402 408 402 H426 V424Z M432 402 H446 Q452 402 456 408 L468 424 H432Z" fill="#bcd3f5" />
-          <rect x="488" y="434" width="7" height="6" rx="2" fill="#ffe2b0" />
-          <rect x="330" y="436" width="5" height="6" rx="2" fill="#d75a33" />
-          <Wheel x={362} />
-          <Wheel x={462} />
+          <g className="loom-scene-car-flip">
+            <path className="loom-scene-beam" d="M494 434 L640 414 V470 Z" fill="#ffe2b0" opacity="0.22" />
+            <path d="M330 462 V440 Q332 428 346 426 L372 424 L392 402 Q398 396 410 396 H448 Q458 396 464 404 L480 424 Q492 426 494 436 V462Z" fill="#2f6fd6" />
+            <path d="M380 424 L396 406 Q400 402 408 402 H426 V424Z M432 402 H446 Q452 402 456 408 L468 424 H432Z" fill="#bcd3f5" />
+            <rect x="488" y="434" width="7" height="6" rx="2" fill="#ffe2b0" />
+            <rect x="330" y="436" width="5" height="6" rx="2" fill="#d75a33" />
+            <Wheel x={362} />
+            <Wheel x={462} />
+          </g>
         </g>
 
-        {/* The person outside: walking in profile, or stopped at a door and facing the viewer */}
+        {/* The person outside */}
         <g className="loom-scene-walker">
           <g transform="scale(0.9)">
-            <g className="loom-scene-pose-walk">
-              <g className="loom-scene-bob">
-                <WalkingPerson />
-              </g>
-            </g>
-            <g className="loom-scene-pose-stand">
-              <FacingPerson wave />
+            <g className="loom-scene-bob">
+              <WalkingPerson />
             </g>
           </g>
         </g>

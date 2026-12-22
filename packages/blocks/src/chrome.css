@@ -65,9 +65,18 @@
   padding-inline: 2rem;
 }
 
-.loom-page:has(.loom-slide[data-active]:is([data-tone="inverted"], [data-tone="photo"], [data-tone="scene"])) .loom-bar[data-overlay] {
+/* Over an inverted slide the bar takes the inverse colours (dark in light mode, light in dark mode). */
+.loom-page:has(.loom-slide[data-active][data-tone="inverted"]) .loom-bar[data-overlay] {
+  --ink: var(--inverse-ink, #ffffff);
+  --line: color-mix(in srgb, var(--inverse-ink, #ffffff) 30%, transparent);
+  --button: var(--inverse-ink, #ffffff);
+  --button-ink: var(--inverse-page, #111111);
+}
+
+/* Photos and the scene are dark at the bar's height in both themes' text areas, so the bar is white there. */
+.loom-page:has(.loom-slide[data-active]:is([data-tone="photo"], [data-tone="scene"])) .loom-bar[data-overlay] {
   --ink: #ffffff;
-  --line: rgba(255, 255, 255, 0.3);
+  --line: rgba(255, 255, 255, 0.45);
   --button: #ffffff;
   --button-ink: #111111;
 }
