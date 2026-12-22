@@ -1348,9 +1348,7 @@ body:has(.loom-slider) {
   position: absolute;
   inset: auto 0 0;
   height: var(--fill);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--section) 70%, #fff) 0%, var(--section) 100%);
-  /* Translucent, so the compartments, lines and icons stay visible under the fill. */
-  opacity: 0.72;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--section) 82%, #fff) 0%, var(--section) 100%);
   transition: height 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s;
 }
 
@@ -1376,8 +1374,8 @@ body:has(.loom-slider) {
   flex: 1;
   align-items: center;
   justify-content: center;
-  border-top: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
-  color: var(--ink);
+  border-top: 1px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
 }
 
 /* Core: black fill on a light glass in both themes, so the black always reads. */
@@ -1388,13 +1386,6 @@ body:has(.loom-slider) {
 
 .loom-meter[data-core] .loom-meter-fill {
   background: #111111;
-  opacity: 0.85;
-}
-
-.loom-meter[data-core] .loom-meter-products li {
-  border-top-color: rgba(128, 128, 128, 0.55);
-  color: #ffffff;
-  mix-blend-mode: difference;
 }
 
 .loom-meter-products svg {
@@ -1406,6 +1397,7 @@ body:has(.loom-slider) {
   position: absolute;
   z-index: 1;
   inset: 0.9rem 0 auto;
+  color: #ffffff;
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.04em;

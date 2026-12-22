@@ -107,19 +107,19 @@
                   {
                     "name": "Technology",
                     "text": "",
-                    "points": 420,
+                    "points": 600,
                     "goal": 600
                   },
                   {
                     "name": "Life",
                     "text": "",
-                    "points": 260,
+                    "points": 600,
                     "goal": 600
                   },
                   {
                     "name": "Camper",
                     "text": "",
-                    "points": 150,
+                    "points": 600,
                     "goal": 600
                   }
                 ]
