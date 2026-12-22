@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { headingStyle } from "../chrome";
 import { Hint } from "../hint";
 import { ProductIcon } from "../icons";
+import { LifeScene } from "../life-scene";
 import { TabSwitch, tabGroup } from "../tabs";
 import type { BlockDefinition, BlockRenderContext } from "../types";
 import { asNumber, asRecords, asString, recordString, safeColor, safeImageSrc } from "../value";
@@ -130,6 +131,7 @@ export const slide: BlockDefinition = {
         { label: "Page", value: "page" },
         { label: "Inverted", value: "inverted" },
         { label: "Photo", value: "photo" },
+        { label: "Life scene (animated)", value: "scene" },
       ],
     },
     image: { type: "text", label: "Photo URL", showWhen: (props) => asString(props.tone) === "photo" },
@@ -158,11 +160,13 @@ export const slide: BlockDefinition = {
     const kicker = asString(props.kicker);
     const title = asString(props.title);
     const text = asString(props.text);
-    const image = asString(props.tone) === "photo" ? safeImageSrc(asString(props.image)) : null;
-    const tone = image ? "photo" : asString(props.tone) === "inverted" ? "inverted" : "page";
+    const requested = asString(props.tone);
+    const image = requested === "photo" ? safeImageSrc(asString(props.image)) : null;
+    const tone = image ? "photo" : requested === "scene" || requested === "inverted" ? requested : "page";
     return (
       <section className="loom-slide" id={slideId(props)} data-tone={tone} data-align={asString(props.align) === "top" ? "top" : "center"} data-motion={asString(props.motion) === "none" ? "none" : "rise"} aria-label={slideLabel(props)}>
         {image ? <img className="loom-slide-photo" src={image} alt="" /> : null}
+        {tone === "scene" ? <LifeScene /> : null}
         <div className="loom-slide-inner">
           {kicker || title || text ? (
             <header className="loom-slide-head">

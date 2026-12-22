@@ -1,3 +1,5 @@
+@import "./life-scene.css";
+
 .loom-bar {
   border-bottom: 1px solid var(--line);
   background: var(--header);
@@ -63,7 +65,7 @@
   padding-inline: 2rem;
 }
 
-.loom-page:has(.loom-slide[data-active]:is([data-tone="inverted"], [data-tone="photo"])) .loom-bar[data-overlay] {
+.loom-page:has(.loom-slide[data-active]:is([data-tone="inverted"], [data-tone="photo"], [data-tone="scene"])) .loom-bar[data-overlay] {
   --ink: #ffffff;
   --line: rgba(255, 255, 255, 0.3);
   --button: #ffffff;
@@ -1178,7 +1180,7 @@ body:has(.loom-slider) {
   color: var(--ink);
 }
 
-.loom-slide[data-tone="photo"] {
+.loom-slide:is([data-tone="photo"], [data-tone="scene"]) {
   --ink: #ffffff;
   --muted: rgba(255, 255, 255, 0.82);
   --line: rgba(255, 255, 255, 0.28);
@@ -1197,7 +1199,7 @@ body:has(.loom-slider) {
   object-fit: cover;
 }
 
-.loom-slide[data-tone="photo"]::before {
+.loom-slide:is([data-tone="photo"], [data-tone="scene"])::before {
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -1219,7 +1221,7 @@ body:has(.loom-slider) {
   padding: 2.25rem 4.5rem 4.25rem;
 }
 
-.loom-slide[data-tone="photo"] .loom-slide-inner {
+.loom-slide:is([data-tone="photo"], [data-tone="scene"]) .loom-slide-inner {
   justify-content: safe flex-end;
 }
 

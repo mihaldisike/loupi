@@ -15,7 +15,7 @@
           "kicker": "Members only",
           "title": "The Loupi Club.",
           "text": "An exclusive membership under the organisation. Monthly, from €5.",
-          "tone": "photo",
+          "tone": "scene",
           "image": "/media/room.jpg",
           "motion": "rise",
           "align": "center"
