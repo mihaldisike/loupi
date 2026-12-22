@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 /**
  * A calm dusk street, drawn in SVG and animated with CSS (one 24-second loop, see life-scene.css).
  * A person walks to their car, drives home, goes in and the living room lights up, then they walk
@@ -9,7 +11,6 @@ const SKY_TOP = "#1d2440";
 const HORIZON = "#e9a46a";
 const GROUND = "#161a2b";
 const WARM = "#f6c98a";
-const SKIN = "#f3e6d8";
 
 function Tree({ x, scale = 1 }: { x: number; scale?: number }) {
   return (
@@ -33,16 +34,104 @@ function StreetLamp({ x }: { x: number }) {
   );
 }
 
-/** A standing person with its feet at 0,0. The legs and arm swing while the person walks. */
-function Person({ walking = true }: { walking?: boolean }) {
-  const swing = walking ? "loom-scene-leg" : undefined;
+const LOOK = {
+  skin: "#e8b48f",
+  skinShade: "#cf9670",
+  hair: "#3b2a22",
+  top: "#e9e4da",
+  topShade: "#c9c2b5",
+  trousers: "#2f3a56",
+  trousersShade: "#232c44",
+  shoes: "#1b1b1f",
+} as const;
+
+type Segment = { width: number; length: number; fill: string; edge?: string };
+
+/**
+ * A two-part limb hinged at its top (hip or shoulder) and its middle (knee or elbow). While walking,
+ * the parts swing with the `kind` keyframes; `back` limbs run half a step behind and are shaded.
+ */
+function Limb({ x, y, kind, back, walking, upper, lower, end }: { x: number; y: number; kind: "leg" | "arm"; back: boolean; walking: boolean; upper: Segment; lower: Segment; end: ReactNode }) {
+  const motion = (part: string) => (walking ? `loom-scene-joint loom-scene-${kind}-${part}${back ? " loom-scene-half-step" : ""}` : "loom-scene-joint");
   return (
-    <g fill={SKIN} stroke={SKIN} strokeLinecap="round">
-      <circle cx="0" cy="-74" r="9" stroke="none" />
-      <path d="M-8 -62 Q0 -66 8 -62 L7 -30 H-7Z" stroke="none" />
-      <path className={swing} d="M-3 -31 V0" strokeWidth="5" />
-      <path className={walking ? "loom-scene-leg loom-scene-leg-back" : undefined} d="M3 -31 V0" strokeWidth="5" />
-      <path className={walking ? "loom-scene-arm" : undefined} d="M0 -60 V-36" strokeWidth="4" />
+    <g transform={`translate(${x} ${y})`}>
+      <g className={motion("upper")}>
+        <rect x={-upper.width / 2} y="0" width={upper.width} height={upper.length + 2} rx={upper.width / 2} fill={upper.fill} stroke={upper.edge} strokeWidth="0.8" />
+        <g transform={`translate(0 ${upper.length})`}>
+          <g className={motion("lower")}>
+            <rect x={-lower.width / 2} y="0" width={lower.width} height={lower.length} rx={lower.width / 2} fill={lower.fill} stroke={lower.edge} strokeWidth="0.8" />
+            <g transform={`translate(0 ${lower.length})`}>{end}</g>
+          </g>
+        </g>
+      </g>
+    </g>
+  );
+}
+
+function Leg({ back, walking }: { back: boolean; walking: boolean }) {
+  const cloth = back ? LOOK.trousersShade : LOOK.trousers;
+  return (
+    <Limb
+      x={0}
+      y={-46}
+      kind="leg"
+      back={back}
+      walking={walking}
+      upper={{ width: 8, length: 22, fill: cloth }}
+      lower={{ width: 7, length: 20, fill: cloth }}
+      end={<path d="M-4 -2 H7 Q12 -2 12 2 V4 H-4Z" fill={LOOK.shoes} />}
+    />
+  );
+}
+
+function Arm({ back, walking }: { back: boolean; walking: boolean }) {
+  const cloth = back ? LOOK.topShade : LOOK.top;
+  return (
+    <Limb
+      x={1}
+      y={-71}
+      kind="arm"
+      back={back}
+      walking={walking}
+      upper={{ width: 6, length: 15, fill: cloth, edge: LOOK.topShade }}
+      lower={{ width: 5, length: 12, fill: cloth, edge: LOOK.topShade }}
+      end={<ellipse cx="0.5" cy="2" rx="3" ry="3.4" fill={back ? LOOK.skinShade : LOOK.skin} />}
+    />
+  );
+}
+
+/** Head in profile, facing right: hair, ear, eye, brow, nose, smile and a little colour in the cheek. */
+function Head() {
+  return (
+    <g transform="translate(2 -88)">
+      <rect x="-3" y="8" width="7" height="8" fill={LOOK.skinShade} />
+      <path d="M-10 0 Q-10 -12 1 -12 Q12 -12 12 -2 L14 2 Q14.5 3.5 12.5 4 L12 7 Q11 11 5 11 Q-10 11 -10 0Z" fill={LOOK.skin} />
+      <path d="M-11 2 Q-13 -14 2 -14 Q13 -14 13 -5 Q8 -9 3 -8 Q1 -4 -3 -4 Q-4 0 -6 3 Q-9 5 -11 2Z" fill={LOOK.hair} />
+      <ellipse cx="-3.5" cy="1" rx="2.2" ry="3" fill={LOOK.skinShade} />
+      <path d="M5 -3.5 Q7.5 -5 10 -3.8" stroke={LOOK.hair} strokeWidth="1.3" fill="none" strokeLinecap="round" />
+      <circle cx="7.6" cy="-0.6" r="1.5" fill="#1d1a1a" />
+      <circle cx="8.1" cy="-1.1" r="0.5" fill="#ffffff" />
+      <circle cx="6" cy="4.5" r="2.4" fill="#f08f7e" opacity="0.45" />
+      <path d="M8 6.5 Q10 8 12 6.6" stroke="#8a4a3a" strokeWidth="1.1" fill="none" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/**
+ * A cartoon person seen from the side, walking right, with feet at 0,0 and about 100 units tall.
+ * Hips, knees, shoulders and elbows bend while walking.
+ */
+function Person({ walking = true }: { walking?: boolean }) {
+  return (
+    <g>
+      <Arm back walking={walking} />
+      <Leg back walking={walking} />
+      <rect x="-8" y="-50" width="17" height="9" rx="3" fill={LOOK.trousers} />
+      <path d="M-8 -72 Q1 -77 10 -72 L10 -47 Q1 -44 -8 -47Z" fill={LOOK.top} />
+      <path d="M-8 -72 Q-9 -60 -8 -47 L-4 -47 Q-6 -60 -4 -73Z" fill={LOOK.topShade} opacity="0.6" />
+      <Leg back={false} walking={walking} />
+      <Head />
+      <Arm back={false} walking={walking} />
     </g>
   );
 }
@@ -207,7 +296,9 @@ export function LifeScene() {
         {/* The person outside */}
         <g className="loom-scene-walker">
           <g className="loom-scene-bob">
-            <Person />
+            <g transform="scale(0.9)">
+              <Person />
+            </g>
           </g>
         </g>
       </g>

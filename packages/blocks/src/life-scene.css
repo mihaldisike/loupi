@@ -44,15 +44,30 @@
   animation: loom-scene-bob 0.45s ease-in-out infinite alternate;
 }
 
-.loom-scene-leg,
-.loom-scene-arm {
-  transform-origin: 50% 0;
-  animation: loom-scene-step 0.9s ease-in-out infinite alternate;
+/* Limbs hinge at their own origin (hip, knee, shoulder, elbow). One step takes 0.45s. */
+.loom-scene .loom-scene-joint {
+  transform-box: view-box;
+  transform-origin: 0 0;
 }
 
-.loom-scene-leg-back,
-.loom-scene-arm {
-  animation-direction: alternate-reverse;
+.loom-scene-leg-upper {
+  animation: loom-scene-thigh 0.9s ease-in-out infinite alternate;
+}
+
+.loom-scene-leg-lower {
+  animation: loom-scene-shin 0.9s ease-in-out infinite alternate;
+}
+
+.loom-scene-arm-upper {
+  animation: loom-scene-shoulder 0.9s ease-in-out infinite alternate;
+}
+
+.loom-scene-arm-lower {
+  transform: rotate(-18deg);
+}
+
+.loom-scene-half-step {
+  animation-delay: -0.9s;
 }
 
 /* The car */
@@ -161,9 +176,21 @@
   to { transform: translateY(-2.5px); }
 }
 
-@keyframes loom-scene-step {
-  from { transform: rotate(-18deg); }
-  to { transform: rotate(18deg); }
+/* Positive angles swing a limb backward, since the person faces right. */
+@keyframes loom-scene-thigh {
+  from { transform: rotate(-24deg); }
+  to { transform: rotate(20deg); }
+}
+
+@keyframes loom-scene-shin {
+  0% { transform: rotate(4deg); }
+  60% { transform: rotate(12deg); }
+  100% { transform: rotate(42deg); }
+}
+
+@keyframes loom-scene-shoulder {
+  from { transform: rotate(22deg); }
+  to { transform: rotate(-22deg); }
 }
 
 @keyframes loom-scene-car {
@@ -280,13 +307,16 @@
 }
 
 @media (max-width: 720px) {
-  /* Portrait: a square close-up near the top that pans along with the person. */
+  /* Portrait: a square close-up near the top. */
   .loom-scene {
     inset: 6% 0 auto;
     height: auto;
     aspect-ratio: 1;
   }
+}
 
+/* Where the screen is narrower than widescreen the street is cropped, so the camera follows the person. */
+@media (max-aspect-ratio: 17/10) {
   .loom-scene-camera {
     animation: loom-scene-camera 24s ease-in-out infinite;
   }
