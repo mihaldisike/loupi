@@ -12,6 +12,8 @@
   --scene-hill-near: #3f6299;
   --scene-ground: #1c1f28;
   --scene-road: #2a2e39;
+  --scene-pavement: #cfc7b8;
+  --scene-kerb: #8d8576;
   --scene-tree: #2a5a8c;
   --scene-tree-light: #3a6ea3;
   --scene-trunk: #3b2f25;
@@ -37,6 +39,8 @@
   --scene-hill-near: #121a31;
   --scene-ground: #0a0b10;
   --scene-road: #15171f;
+  --scene-pavement: #2b2a31;
+  --scene-kerb: #1b1b21;
   --scene-tree: #13203a;
   --scene-tree-light: #182a4a;
   --scene-trunk: #1d1a22;
@@ -100,7 +104,7 @@
 }
 
 .loom-scene-walker {
-  transform: translate(1000px, 470px);
+  transform: translate(1000px, 482px);
 }
 
 .loom-scene-car {

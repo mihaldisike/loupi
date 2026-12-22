@@ -158,6 +158,7 @@ function FrontHead() {
 function WalkingPerson() {
   return (
     <g>
+      <ellipse cx="2" cy="1" rx="13" ry="2.6" fill="#000000" opacity="0.3" />
       <Arm back />
       <Leg back />
       <rect x="-8" y="-50" width="17" height="9" rx="3" fill={LOOK.trousers} />
@@ -334,6 +335,9 @@ export function LifeScene() {
         <clipPath id="loom-scene-window">
           <rect x="878" y="322" width="184" height="130" />
         </clipPath>
+        <pattern id="loom-scene-paving" width="36" height="20" patternUnits="userSpaceOnUse">
+          <path d="M0 0.5 H36 M35.5 0 V20" stroke="#000000" strokeOpacity="0.12" strokeWidth="1" fill="none" />
+        </pattern>
         <clipPath id="loom-scene-studio-window">
           <rect x="190" y="356" width="90" height="88" />
         </clipPath>
@@ -369,10 +373,14 @@ export function LifeScene() {
         <path d="M-1000 410 Q-800 370 -600 400 T-200 420 T200 395 T600 410 T1000 385 T1400 405 T1800 390 T2200 410 T2600 385 T3000 405 T3400 395 V500 H-1000Z" style={paint("hill-far")} />
         <path d="M-1000 445 Q-750 420 -500 440 T0 450 T500 435 T1000 448 T1500 432 T2000 446 T2500 434 T3000 448 T3500 438 V500 H-1000Z" style={paint("hill-near")} />
 
-        {/* Ground and road */}
+        {/* The street, back to front: pavement in front of the buildings, kerb, then a two-lane road. */}
         <rect x="-1000" y="470" width="4600" height="430" style={paint("ground")} />
-        <rect x="-1000" y="470" width="4600" height="34" style={paint("road")} />
-        <path d="M-1000 487 H3600" stroke="#b8923a" strokeWidth="2" strokeDasharray="26 22" opacity="0.7" />
+        <rect x="-1000" y="470" width="4600" height="20" style={paint("pavement")} />
+        <rect x="-1000" y="470" width="4600" height="20" fill="url(#loom-scene-paving)" />
+        <rect x="-1000" y="488" width="4600" height="4" style={paint("kerb")} />
+        <rect x="-1000" y="492" width="4600" height="64" style={paint("road")} />
+        <path d="M-1000 532 H3600" stroke="#b8923a" strokeWidth="2.5" strokeDasharray="30 26" opacity="0.75" />
+        <path d="M-1000 553 H3600" stroke="#ffffff" strokeWidth="1.5" opacity="0.25" />
 
         {[40, 700, 1300, 2010, 2720, 3000].map((x, index) => (
           <Tree key={x} x={x} scale={index % 2 ? 0.85 : 1} />
@@ -419,27 +427,30 @@ export function LifeScene() {
         </g>
 
         {/* Car */}
-        {/* Car: always faces the way it drives */}
-        <g className="loom-scene-car">
-          <g className="loom-scene-car-flip">
-            <path className="loom-scene-beam" d="M494 434 L640 414 V470 Z" fill="#ffe2b0" opacity="0.22" />
-            {/* Facing right: short boot at the back (left), cabin, sloped windscreen and a long bonnet at the front */}
-            <path d="M332 462 V436 Q332 428 342 427 L354 426 L372 400 Q375 396 382 396 H414 Q421 396 425 401 L446 424 L484 428 Q494 430 494 440 V462Z" fill="#2f6fd6" />
-            <path d="M375 424 L384 405 Q386 402 390 402 H399 V424Z M404 402 H413 Q418 402 421 406 L436 424 H404Z" fill="#bcd3f5" />
-            <path d="M401 424 V458 M446 424 V456" stroke="#24539f" strokeWidth="1.5" />
-            <rect x="389" y="430" width="8" height="2.5" rx="1" fill="#24539f" />
-            <rect x="487" y="432" width="7" height="6" rx="2" fill="#ffe2b0" />
-            <rect x="332" y="432" width="5" height="7" rx="2" fill="#d75a33" />
-            <Wheel x={362} />
-            <Wheel x={462} />
-          </g>
-        </g>
-
         {/* The person outside */}
         <g className="loom-scene-walker">
           <g transform="scale(0.9)">
             <g className="loom-scene-bob">
               <WalkingPerson />
+            </g>
+          </g>
+        </g>
+
+        {/* Car: in the kerbside lane, in front of the pavement, so the person walks behind it. It always faces the way it drives. */}
+        <g className="loom-scene-car">
+          <g transform="translate(0 46)">
+            <g className="loom-scene-car-flip">
+              <ellipse cx="412" cy="476" rx="86" ry="5" fill="#000000" opacity="0.35" />
+              <path className="loom-scene-beam" d="M494 434 L640 414 V470 Z" fill="#ffe2b0" opacity="0.22" />
+              {/* Facing right: short boot at the back (left), cabin, sloped windscreen and a long bonnet at the front */}
+              <path d="M332 462 V436 Q332 428 342 427 L354 426 L372 400 Q375 396 382 396 H414 Q421 396 425 401 L446 424 L484 428 Q494 430 494 440 V462Z" fill="#2f6fd6" />
+              <path d="M375 424 L384 405 Q386 402 390 402 H399 V424Z M404 402 H413 Q418 402 421 406 L436 424 H404Z" fill="#bcd3f5" />
+              <path d="M401 424 V458 M446 424 V456" stroke="#24539f" strokeWidth="1.5" />
+              <rect x="389" y="430" width="8" height="2.5" rx="1" fill="#24539f" />
+              <rect x="487" y="432" width="7" height="6" rx="2" fill="#ffe2b0" />
+              <rect x="332" y="432" width="5" height="7" rx="2" fill="#d75a33" />
+              <Wheel x={362} />
+              <Wheel x={462} />
             </g>
           </g>
         </g>

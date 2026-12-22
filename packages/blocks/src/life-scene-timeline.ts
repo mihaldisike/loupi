@@ -14,10 +14,18 @@ export const ROUTE: readonly Stop[] = ["work", "home", "hospital", "home", "work
 
 /** Seconds per leg, and moments within a leg. */
 const LEG = 8;
-const AT = { appear: 0.3, atCar: 1.3, inCar: 1.5, arrive: 4.3, outCar: 4.5, atDoor: 5.5, inside: 5.7 } as const;
+/**
+ * Moments within a leg: out of the door, along the pavement to the car, in, the car turns if it
+ * must, drives, parks, out, back along the pavement and in through the door.
+ */
+const AT = { appear: 0.3, atCar: 1.3, inCar: 1.5, go: 2.2, arrive: 4.7, outCar: 4.9, atDoor: 5.9, inside: 6.1 } as const;
 
 /** The car parks this far right of a door; the camera centres between door and car. */
 export const PARK = 110;
+/** The person gets in and out here: beside the driver's door, behind the car from the viewer. */
+const KERB = PARK - 24;
+/** The pavement line the person walks on, in front of the buildings and behind the road. */
+export const PAVEMENT = 482;
 const CAR_CENTRE = 412;
 const VIEW_CENTRE = 800;
 const SPIN_PER_LEG = 1080;
@@ -46,7 +54,7 @@ function rule(selector: string, name: string, timing = "linear"): string {
   return `${selector}{animation:${name} ${LOOP}s ${timing} infinite;}`;
 }
 
-const walkerAt = (x: number, dir: number, opacity: number) => `transform:translate(${x}px,470px) scale(${dir},1);opacity:${opacity};`;
+const walkerAt = (x: number, dir: number, opacity: number) => `transform:translate(${x}px,${PAVEMENT}px) scale(${dir},1);opacity:${opacity};`;
 const carAt = (x: number) => `transform:translateX(${x - CAR_CENTRE}px);`;
 const cameraAt = (door: number) => `transform:translateX(${VIEW_CENTRE - (door + PARK / 2)}px);`;
 
@@ -54,10 +62,10 @@ function walkerFrames(): Frame[] {
   const frames = legs.flatMap(({ a, b, t0 }) => [
     { t: t0, css: walkerAt(a, 1, 0) },
     { t: t0 + AT.appear, css: walkerAt(a, 1, 1) },
-    { t: t0 + AT.atCar, css: walkerAt(a + PARK, 1, 1) },
-    { t: t0 + AT.inCar, css: walkerAt(a + PARK, 1, 0) },
-    { t: t0 + AT.arrive, css: walkerAt(b + PARK, -1, 0) },
-    { t: t0 + AT.outCar, css: walkerAt(b + PARK, -1, 1) },
+    { t: t0 + AT.atCar, css: walkerAt(a + KERB, 1, 1) },
+    { t: t0 + AT.inCar, css: walkerAt(a + KERB, 1, 0) },
+    { t: t0 + AT.arrive, css: walkerAt(b + KERB, -1, 0) },
+    { t: t0 + AT.outCar, css: walkerAt(b + KERB, -1, 1) },
     { t: t0 + AT.atDoor, css: walkerAt(b, -1, 1) },
     { t: t0 + AT.inside, css: walkerAt(b, -1, 0) },
   ]);
@@ -68,20 +76,20 @@ function walkerFrames(): Frame[] {
 function travelFrames(at: (door: number) => string): Frame[] {
   const frames = legs.flatMap(({ a, b, t0 }) => [
     { t: t0, css: at(a) },
-    { t: t0 + AT.inCar, css: at(a) + ease },
+    { t: t0 + AT.go, css: at(a) + ease },
     { t: t0 + AT.arrive, css: at(b) },
   ]);
   return [...frames, { t: LOOP, css: at(DOORS[ROUTE[0] ?? "work"]) }];
 }
 
-/** The car turns to face the way it is about to drive, while the person gets in. */
+/** Once the person is in, the car turns to face the way it is about to drive. */
 function flipFrames(): Frame[] {
   const facing = (dir: number) => `transform:scaleX(${dir});`;
   const frames = legs.flatMap(({ index, dir, t0 }) => {
     const before = legs[(index + legs.length - 1) % legs.length]?.dir ?? dir;
     return [
-      { t: t0 + AT.atCar, css: facing(before) },
-      { t: t0 + AT.inCar, css: facing(dir) },
+      { t: t0 + AT.inCar, css: facing(before) + ease },
+      { t: t0 + AT.go, css: facing(dir) },
     ];
   });
   const last = legs[legs.length - 1]?.dir ?? 1;
@@ -93,7 +101,7 @@ function wheelFrames(): Frame[] {
   const spin = (turns: number) => `transform:rotate(${turns}deg);`;
   const frames = legs.flatMap(({ index, t0 }) => [
     { t: t0, css: spin(index * SPIN_PER_LEG) },
-    { t: t0 + AT.inCar, css: spin(index * SPIN_PER_LEG) + ease },
+    { t: t0 + AT.go, css: spin(index * SPIN_PER_LEG) + ease },
     { t: t0 + AT.arrive, css: spin((index + 1) * SPIN_PER_LEG) },
   ]);
   return [...frames, { t: LOOP, css: spin(legs.length * SPIN_PER_LEG) }];
