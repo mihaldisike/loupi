@@ -423,10 +423,13 @@ export function LifeScene() {
         <g className="loom-scene-car">
           <g className="loom-scene-car-flip">
             <path className="loom-scene-beam" d="M494 434 L640 414 V470 Z" fill="#ffe2b0" opacity="0.22" />
-            <path d="M330 462 V440 Q332 428 346 426 L372 424 L392 402 Q398 396 410 396 H448 Q458 396 464 404 L480 424 Q492 426 494 436 V462Z" fill="#2f6fd6" />
-            <path d="M380 424 L396 406 Q400 402 408 402 H426 V424Z M432 402 H446 Q452 402 456 408 L468 424 H432Z" fill="#bcd3f5" />
-            <rect x="488" y="434" width="7" height="6" rx="2" fill="#ffe2b0" />
-            <rect x="330" y="436" width="5" height="6" rx="2" fill="#d75a33" />
+            {/* Facing right: short boot at the back (left), cabin, sloped windscreen and a long bonnet at the front */}
+            <path d="M332 462 V436 Q332 428 342 427 L354 426 L372 400 Q375 396 382 396 H414 Q421 396 425 401 L446 424 L484 428 Q494 430 494 440 V462Z" fill="#2f6fd6" />
+            <path d="M375 424 L384 405 Q386 402 390 402 H399 V424Z M404 402 H413 Q418 402 421 406 L436 424 H404Z" fill="#bcd3f5" />
+            <path d="M401 424 V458 M446 424 V456" stroke="#24539f" strokeWidth="1.5" />
+            <rect x="389" y="430" width="8" height="2.5" rx="1" fill="#24539f" />
+            <rect x="487" y="432" width="7" height="6" rx="2" fill="#ffe2b0" />
+            <rect x="332" y="432" width="5" height="7" rx="2" fill="#d75a33" />
             <Wheel x={362} />
             <Wheel x={462} />
           </g>
